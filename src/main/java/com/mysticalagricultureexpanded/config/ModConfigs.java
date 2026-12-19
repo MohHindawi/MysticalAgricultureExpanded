@@ -1,0 +1,120 @@
+package com.mysticalagricultureexpanded.config;
+
+import com.mysticalagricultureexpanded.lib.DenseAcceleratorTier;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
+
+/**
+ * Registered as a STARTUP config ({@code config/mysticalagricultureexpanded-common.toml}), so values are readable during
+ * registry events and Mystical Agriculture plugin callbacks, not just after world load. Changes need a restart.
+ * <p>
+ * Every feature has its own section with an {@code enabled} switch. Turning a feature off removes its recipes and hides
+ * its items (creative tab and JEI); blocks already placed stop working but are kept, so worlds aren't damaged and
+ * turning it back on restores them.
+ */
+public final class ModConfigs {
+    /** Upper bound for the configurable range of a Dense Growth Accelerator tier, in blocks. */
+    public static final int MAX_DENSE_ACCELERATOR_RANGE = 32;
+
+    public static final ModConfigSpec COMMON;
+
+    public static final ModConfigSpec.BooleanValue DEBUG_LOGGING;
+
+    public static final ModConfigSpec.BooleanValue DENSE_ACCELERATORS_ENABLED;
+    public static final ModConfigSpec.IntValue DENSE_ACCELERATOR_RANDOM_TICKS;
+    public static final ModConfigSpec.BooleanValue DENSE_ACCELERATOR_OVERRIDES_NORMAL;
+    public static final ModConfigSpec.BooleanValue DENSE_ACCELERATOR_GLOW;
+    private static final Map<DenseAcceleratorTier, DenseAcceleratorTierConfig> DENSE_ACCELERATOR_TIERS;
+
+    /** Config values of one Dense Growth Accelerator tier. */
+    public record DenseAcceleratorTierConfig(ModConfigSpec.BooleanValue enabled, ModConfigSpec.IntValue range) { }
+
+    static {
+        final var common = new ModConfigSpec.Builder();
+
+        common.comment("General configuration options.").push("General");
+        DEBUG_LOGGING = common
+                .comment("Log extra information about what Mystical Agriculture: Expanded registers and integrates with.")
+                .define("debugLogging", false);
+        common.pop();
+
+        common.comment("Dense Growth Accelerators: 9 of MA's Growth Accelerators of one tier in a single block, with 1/9 of the range.")
+                .push("DenseGrowthAccelerators");
+        DENSE_ACCELERATORS_ENABLED = common
+                .comment("Turns all Dense Growth Accelerators on or off. When off, their recipes are removed, they're hidden",
+                        "from the creative tab and JEI, and placed ones stop working (they can still be uncrafted).")
+                .define("enabled", true);
+        DENSE_ACCELERATOR_RANDOM_TICKS = common
+                .comment("Random ticks each Dense Growth Accelerator gives its plant per growth cycle (a normal one gives 1).",
+                        "The growth cycle length is MA's growthAcceleratorCooldown. Doesn't change the crafting recipe.")
+                .defineInRange("randomTicksPerCycle", 9, 1, 64);
+        DENSE_ACCELERATOR_OVERRIDES_NORMAL = common
+                .comment("Whether MA's normal Growth Accelerators skip plants a Dense one is boosting, so the two can't be",
+                        "stacked on the same plant. When off, MA's accelerators are left completely unchanged.")
+                .define("overrideNormalAccelerators", true);
+        DENSE_ACCELERATOR_GLOW = common
+                .comment("Whether Dense Growth Accelerators light up (glowing vents) while they have a plant in range.")
+                .define("glowWhenActive", true);
+        DENSE_ACCELERATOR_TIERS = defineDenseAcceleratorTiers(common);
+        common.pop();
+
+        COMMON = common.build();
+    }
+
+    private ModConfigs() { }
+
+    private static Map<DenseAcceleratorTier, DenseAcceleratorTierConfig> defineDenseAcceleratorTiers(ModConfigSpec.Builder common) {
+        var tiers = new EnumMap<DenseAcceleratorTier, DenseAcceleratorTierConfig>(DenseAcceleratorTier.class);
+
+        for (var tier : DenseAcceleratorTier.values()) {
+            common.push(tier.getName());
+            var enabled = common
+                    .comment("Turns this tier on or off (see DenseGrowthAccelerators.enabled for what that means).")
+                    .define("enabled", true);
+            var range = common
+                    .comment("How many blocks below the plant's soil this tier still reaches. A crux or gap directly",
+                            "under the soil doesn't count. Default: MA's range for this tier divided by 9.")
+                    .defineInRange("range", tier.getDefaultRange(), 1, MAX_DENSE_ACCELERATOR_RANGE);
+            common.pop();
+            tiers.put(tier, new DenseAcceleratorTierConfig(enabled, range));
+        }
+
+        return Collections.unmodifiableMap(tiers);
+    }
+
+    public static DenseAcceleratorTierConfig denseAccelerator(DenseAcceleratorTier tier) {
+        return DENSE_ACCELERATOR_TIERS.get(tier);
+    }
+
+    /** Whether this Dense Growth Accelerator tier is on: both the feature and the tier are enabled. */
+    public static boolean isDenseAcceleratorEnabled(DenseAcceleratorTier tier) {
+        return DENSE_ACCELERATORS_ENABLED.get() && denseAccelerator(tier).enabled().get();
+    }
+
+    /** The longest range of any enabled Dense Growth Accelerator tier, or 0 if none is enabled. */
+    public static int maxDenseAcceleratorRange() {
+        return Arrays.stream(DenseAcceleratorTier.values())
+                .filter(ModConfigs::isDenseAcceleratorEnabled)
+                .mapToInt(tier -> denseAccelerator(tier).range().get())
+                .max()
+                .orElse(0);
+    }
+
+    /** Whether MA's normal Growth Accelerators should check for Dense ones boosting their plant. */
+    public static boolean denseAcceleratorsOverrideNormal() {
+        return DENSE_ACCELERATORS_ENABLED.get() && DENSE_ACCELERATOR_OVERRIDES_NORMAL.get();
+    }
+
+    public static boolean isAgradditionsInstalled() {
+        return ModList.get().isLoaded("mysticalagradditions");
+    }
+
+    public static boolean isAutomationInstalled() {
+        return ModList.get().isLoaded("mysticalautomation");
+    }
+}

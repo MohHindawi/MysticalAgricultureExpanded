@@ -1,0 +1,10 @@
+{
+  "type": "crafting_shapeless",
+  "ingredients": [
+    "mysticalagricultureexpanded:dense_supremium_growth_accelerator"
+  ],
+  "result": {
+    "id": "mysticalagriculture:supremium_growth_accelerator",
+    "count": 9
+  }
+}

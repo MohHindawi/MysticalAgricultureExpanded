@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "mysticalagricultureexpanded:block/dense_supremium_growth_accelerator"
+  }
+}

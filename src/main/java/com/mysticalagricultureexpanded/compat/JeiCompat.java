@@ -1,0 +1,56 @@
+package com.mysticalagricultureexpanded.compat;
+
+import com.blakebr0.cucumber.util.FeatureFlag;
+import com.mysticalagricultureexpanded.MysticalAgricultureExpanded;
+import com.mysticalagricultureexpanded.config.ModFeatureFlags;
+import com.mysticalagricultureexpanded.init.ModItems;
+import mezz.jei.api.IModPlugin;
+import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.VanillaTypes;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
+import mezz.jei.api.registration.IRecipeCategoryRegistration;
+import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.runtime.IJeiRuntime;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.Arrays;
+
+/**
+ * JEI integration. JEI discovers this via {@link JeiPlugin}; the class is only loaded when JEI is installed,
+ * since JEI is a compileOnly dependency.
+ */
+@JeiPlugin
+public final class JeiCompat implements IModPlugin {
+    public static final Identifier UID = MysticalAgricultureExpanded.resource("jei_plugin");
+
+    @Override
+    public Identifier getPluginUid() {
+        return UID;
+    }
+
+    @Override
+    public void registerCategories(IRecipeCategoryRegistration registration) {
+    }
+
+    @Override
+    public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+    }
+
+    @Override
+    public void registerRecipes(IRecipeRegistration registration) {
+    }
+
+    /** Hides items whose feature is turned off in the config, the same ones the creative tab leaves out. */
+    @Override
+    public void onRuntimeAvailable(IJeiRuntime runtime) {
+        var disabled = ModItems.REGISTRY.getEntries().stream()
+                .filter(item -> !Arrays.stream(ModFeatureFlags.forItem(item.get())).allMatch(FeatureFlag::isEnabled))
+                .map(item -> new ItemStack(item.get()))
+                .toList();
+
+        if (!disabled.isEmpty()) {
+            runtime.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, disabled);
+        }
+    }
+}

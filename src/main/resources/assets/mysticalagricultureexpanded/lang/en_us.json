@@ -1,0 +1,15 @@
+{
+  "itemGroup.mysticalagricultureexpanded": "Mystical Agriculture: Expanded",
+
+  "block.mysticalagricultureexpanded.dense_inferium_growth_accelerator": "Dense Inferium Growth Accelerator",
+  "block.mysticalagricultureexpanded.dense_prudentium_growth_accelerator": "Dense Prudentium Growth Accelerator",
+  "block.mysticalagricultureexpanded.dense_tertium_growth_accelerator": "Dense Tertium Growth Accelerator",
+  "block.mysticalagricultureexpanded.dense_imperium_growth_accelerator": "Dense Imperium Growth Accelerator",
+  "block.mysticalagricultureexpanded.dense_supremium_growth_accelerator": "Dense Supremium Growth Accelerator",
+  "block.mysticalagricultureexpanded.dense_awakened_supremium_growth_accelerator": "Dense Awakened Supremium Growth Accelerator",
+
+  "tooltip.mysticalagricultureexpanded.dense_growth_accelerator": "Grows the plant above it %s as fast as a Growth Accelerator.",
+  "tooltip.mysticalagricultureexpanded.dense_growth_accelerator_range": "Range: %s Blocks",
+  "tooltip.mysticalagricultureexpanded.dense_growth_accelerator_override": "Normal Growth Accelerators stop affecting plants this boosts.",
+  "tooltip.mysticalagricultureexpanded.disabled": "Disabled in the config."
+}

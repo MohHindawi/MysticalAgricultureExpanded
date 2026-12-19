@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    { "type": "cucumber:feature_flag", "flag": "mysticalagricultureexpanded:dense_supremium_growth_accelerator" }
+  ],
+  "type": "crafting_shaped",
+  "pattern": [
+    "AAA",
+    "AAA",
+    "AAA"
+  ],
+  "key": {
+    "A": "mysticalagriculture:supremium_growth_accelerator"
+  },
+  "result": {
+    "id": "mysticalagricultureexpanded:dense_supremium_growth_accelerator",
+    "count": 1
+  }
+}

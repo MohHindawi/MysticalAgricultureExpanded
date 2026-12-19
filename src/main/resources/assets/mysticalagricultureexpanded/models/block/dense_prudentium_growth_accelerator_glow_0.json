@@ -1,0 +1,7 @@
+{
+  "parent": "mysticalagricultureexpanded:block/dense_growth_accelerator_glow",
+  "textures": {
+    "glow": "mysticalagricultureexpanded:block/dense_prudentium_growth_accelerator_glow_0",
+    "glow_end": "mysticalagricultureexpanded:block/dense_prudentium_growth_accelerator_glow_end"
+  }
+}

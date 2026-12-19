@@ -1,0 +1,10 @@
+{
+  "type": "crafting_shapeless",
+  "ingredients": [
+    "mysticalagricultureexpanded:dense_tertium_growth_accelerator"
+  ],
+  "result": {
+    "id": "mysticalagriculture:tertium_growth_accelerator",
+    "count": 9
+  }
+}
