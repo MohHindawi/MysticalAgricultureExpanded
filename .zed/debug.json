@@ -1,0 +1,11 @@
+// Breakpoints: start the "Run Client (debugger on port 5005)" task first, then pick this config from the debug panel
+// ("debugger: start", F4 by default). Needs the Java extension.
+[
+  {
+    "label": "Attach to Minecraft (port 5005)",
+    "adapter": "Java",
+    "request": "attach",
+    "hostName": "127.0.0.1",
+    "port": 5005
+  }
+]

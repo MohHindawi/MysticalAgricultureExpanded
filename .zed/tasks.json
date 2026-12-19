@@ -1,0 +1,63 @@
+// Run these from Zed's command palette: "task: spawn" (alt-shift-t by default).
+// Typical loop: start "Run Client", then "Hot swap: watch & recompile". Saving a .java file recompiles it and the
+// hot swap agent pushes the change into the running game.
+[
+  {
+    "label": "Run Client",
+    "command": "./gradlew.bat",
+    "args": ["runClient", "--console=plain"],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "Run Client (debugger on port 5005)",
+    "command": "./gradlew.bat",
+    "args": ["runClient", "-PdebugPort=5005", "--console=plain"],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "Run Server",
+    "command": "./gradlew.bat",
+    "args": ["runServer", "--console=plain"],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "Hot swap: watch & recompile",
+    // scripts/watch.ps1 polls for changes; Gradle's --continuous can't watch exFAT drives
+    "command": "powershell",
+    "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/watch.ps1"],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "Compile once",
+    "command": "./gradlew.bat",
+    "args": ["compileJava", "processResources", "--console=plain"],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "reveal": "always"
+  },
+  {
+    "label": "Run Data (datagen)",
+    "command": "./gradlew.bat",
+    "args": ["runData", "--console=plain"],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "reveal": "always"
+  },
+  {
+    "label": "Build jar",
+    "command": "./gradlew.bat",
+    "args": ["build", "--console=plain"],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "reveal": "always"
+  }
+]
