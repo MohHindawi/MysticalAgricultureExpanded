@@ -79,7 +79,7 @@ neoForge {
                 taskBefore hotswapAgentJar
                 jvmArgument "-javaagent:${hotswapAgentPath}=${mainClassesDir}"
 
-                // ./gradlew runClient -PdebugPort=5005 opens a debugger port that Zed can attach to (.zed/debug.json)
+                // ./gradlew runClient -PdebugPort=5005 opens a debugger port to attach to
                 if (project.hasProperty('debugPort')) {
                     jvmArgument "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:${project.property('debugPort')}"
                 }
@@ -132,6 +132,11 @@ dependencies {
 }
 
 java.withSourcesJar()
+
+// Ship the license (with Mystical Agriculture's notice for the derived textures) in both jars
+def licenseFileName = "LICENSE_${mod_id}"
+tasks.named('jar', Jar) { from('LICENSE') { rename { licenseFileName } } }
+tasks.named('sourcesJar', Jar) { from('LICENSE') { rename { licenseFileName } } }
 
 tasks.withType(ProcessResources).configureEach {
     var replaceProperties = [
