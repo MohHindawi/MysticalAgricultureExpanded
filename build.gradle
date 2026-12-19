@@ -1,0 +1,165 @@
+plugins {
+    id 'java-library'
+    id 'eclipse'
+    id 'idea'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = "${minecraft_version}-${mod_version}"
+group = mod_group
+
+base {
+    archivesName = mod_name.replaceAll('[^A-Za-z0-9]', '')
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+repositories {
+    // Mystical Agriculture + Cucumber
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter {
+            includeGroup 'maven.modrinth'
+        }
+    }
+    // JEI, Patchouli
+    maven { url = 'https://maven.blamejared.com' }
+    // Jade
+    exclusiveContent {
+        forRepository {
+            maven { url = 'https://cursemaven.com' }
+        }
+        filter {
+            includeGroup 'curse.maven'
+        }
+    }
+    mavenLocal()
+}
+
+// Dev-only hot swap agent (src/hotswap). Not included in the mod jar.
+sourceSets {
+    hotswap
+}
+
+def hotswapAgentJar = tasks.register('hotswapAgentJar', Jar) {
+    from sourceSets.hotswap.output
+    archiveFileName = 'hotswap-agent.jar'
+    destinationDirectory = layout.buildDirectory.dir('hotswap')
+    manifest {
+        attributes(
+                'Premain-Class': 'com.mysticalagricultureexpanded.hotswap.HotSwapAgent',
+                'Can-Redefine-Classes': 'true'
+        )
+    }
+}
+
+def hotswapAgentPath = layout.buildDirectory.file('hotswap/hotswap-agent.jar').get().asFile.absolutePath
+def mainClassesDir = sourceSets.main.java.classesDirectory.get().asFile.absolutePath
+
+neoForge {
+    version = neo_version
+
+    runs {
+        client {
+            client()
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+        }
+
+        configureEach {
+            if (it.name != 'data') {
+                taskBefore hotswapAgentJar
+                jvmArgument "-javaagent:${hotswapAgentPath}=${mainClassesDir}"
+
+                // ./gradlew runClient -PdebugPort=5005 opens a debugger port that Zed can attach to (.zed/debug.json)
+                if (project.hasProperty('debugPort')) {
+                    jvmArgument "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:${project.property('debugPort')}"
+                }
+            }
+        }
+
+        data {
+            clientData()
+
+            programArguments.addAll '--mod', mod_id, '--all',
+                    '--output', file('src/generated/resources/').getAbsolutePath(),
+                    '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            systemProperty 'terminal.jline', 'true'
+            logLevel = org.slf4j.event.Level.DEBUG
+            ideName = "${mod_name} - ${it.ideName.get()}"
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+sourceSets.main.resources {
+    srcDirs 'src/generated/resources'
+    exclude '.cache'
+}
+
+dependencies {
+    implementation "maven.modrinth:cucumber:${cucumber_version}"
+    implementation "maven.modrinth:mystical-agriculture:${mysticalagriculture_version}"
+
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+
+    // Only present in the dev environment, not required by the mod at runtime
+    localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    localRuntime "curse.maven:jade-324717:${jade_version}"
+    localRuntime "vazkii.patchouli:patchouli-neoforge:${patchouli_version}"
+}
+
+java.withSourcesJar()
+
+tasks.withType(ProcessResources).configureEach {
+    var replaceProperties = [
+            mod_id                       : mod_id,
+            mod_name                     : mod_name,
+            mod_version                  : mod_version,
+            mod_authors                  : mod_authors,
+            mod_license                  : mod_license,
+            mod_description              : mod_description,
+            minecraft_version_range      : minecraft_version_range,
+            neo_version_range            : neo_version_range,
+            cucumber_version             : cucumber_version,
+            mysticalagriculture_version  : mysticalagriculture_version,
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/neoforge.mods.toml']) {
+        expand replaceProperties
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}

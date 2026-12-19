@@ -1,0 +1,35 @@
+# Gradle
+.gradle/
+build/
+out/
+bin/
+
+# Run directories
+run/
+runs/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+
+# Datagen cache
+src/generated/resources/.cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Local run output
+*-log.txt
+
+# Personal notes
+scratch.md
