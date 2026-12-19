@@ -1,0 +1,54 @@
+# Development
+
+## Building and running
+
+```sh
+./gradlew build        # jar -> build/libs/
+./gradlew runClient    # dev client (JEI, Jade, Patchouli included)
+./gradlew runServer
+./gradlew runData      # datagen -> src/generated/resources
+```
+
+Mod name, id, version and dependency versions live in `gradle.properties`.
+
+## Live testing
+
+The client/server runs load a small dev-only Java agent (`src/hotswap/`, never shipped in the jar) that watches
+`build/classes/java/main` and hot-swaps recompiled classes into the running game.
+
+1. Start the game with `./gradlew runClient`.
+2. Edit, then recompile with `./gradlew classes` (or your IDE's build).
+3. The game console prints `[HotSwap] Reloaded N class(es)` when the change is live.
+
+| Change | How to see it |
+|---|---|
+| Code inside an existing method | Live, automatically |
+| Textures, models, lang (`assets/`) | Press **F3+T** in game |
+| Recipes, loot tables, tags (`data/`) | `/reload` in game |
+| New/removed methods, fields or lambdas, changed signatures | Restart. The console prints `[HotSwap] RESTART NEEDED for ...` |
+| New blocks/items/crops/augments, registry or config changes | Restart (registration only happens at startup) |
+
+Breakpoints: start with `./gradlew runClient -PdebugPort=5005`, then attach a Java debugger to port 5005.
+
+## Layout
+
+Paths are under `src/main/java/com/mysticalagricultureexpanded/`.
+
+| Path | Purpose |
+|---|---|
+| `MysticalAgricultureExpanded.java` | Entrypoint: registers DeferredRegisters, config, client handlers |
+| `init/` | Vanilla/NeoForge registries: blocks (+ auto block items), items, block entities, menus, recipe types/serializers, data components, creative tab |
+| `block/` | Block classes |
+| `lib/ModCorePlugin.java` | `@MysticalAgriculturePlugin`, our hook into the MA API |
+| `lib/ModCrops`, `ModCropTiers`, `ModAugments`, `ModMobSoulTypes` | Content registered *through MA* (MA owns the resulting seeds/essence/augment items, in the `mysticalagriculture` namespace) |
+| `config/ModConfigs.java` | STARTUP config, see [configuration](configuration.md) |
+| `config/FeatureGated.java` | Marks blocks/items that a config switch can turn off (creative tab + JEI hide them) |
+| `config/ModFeatureFlags.java` | Cucumber feature flags: config toggles usable in creative tabs and recipe conditions (`cucumber:feature_flag`) |
+| `mixin/` | Mixins into Mystical Agriculture |
+| `client/` | Client-only mod bus handlers (screens, renderers) |
+| `compat/JeiCompat.java` | JEI plugin |
+| `data/` | Datagen |
+
+Asset notes for MA-API crops: blockstates/models/textures for `<name>_crop`, `<name>_seeds`, and `<name>_essence` go
+under `assets/mysticalagriculture/`, and the display name goes in our lang file as
+`crop.mysticalagricultureexpanded.<name>`.
