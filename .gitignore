@@ -33,3 +33,8 @@ Thumbs.db
 
 # Personal notes
 scratch.md
+
+# Local tooling
+.zed/
+scripts/
+design/
