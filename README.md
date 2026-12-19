@@ -50,4 +50,4 @@ License).
 
 ## License
 
-[MIT](LICENSE). The license file also carries Mystical Agriculture's notice for the derived textures.
+[MIT](LICENSE). Third-party notices, including Mystical Agriculture's for the derived textures, are in [NOTICE](NOTICE).

@@ -133,10 +133,11 @@ dependencies {
 
 java.withSourcesJar()
 
-// Ship the license (with Mystical Agriculture's notice for the derived textures) in both jars
-def licenseFileName = "LICENSE_${mod_id}"
-tasks.named('jar', Jar) { from('LICENSE') { rename { licenseFileName } } }
-tasks.named('sourcesJar', Jar) { from('LICENSE') { rename { licenseFileName } } }
+// Ship the license and third-party notices (Mystical Agriculture's, for the derived textures) in both jars
+def legalSuffix = "_${mod_id}"
+['jar', 'sourcesJar'].each { jarTask ->
+    tasks.named(jarTask, Jar) { from(['LICENSE', 'NOTICE']) { rename { it + legalSuffix } } }
+}
 
 tasks.withType(ProcessResources).configureEach {
     var replaceProperties = [
