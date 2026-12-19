@@ -14,11 +14,40 @@ Awakened Supremium. Each gives the plant above it 9× the boost of a normal acce
 farm column needs a ninth of the blocks. They light up while a plant is in range.
 [Details](docs/dense-growth-accelerators.md)
 
+![The six Dense Growth Accelerators, Inferium to Awakened Supremium, lit, with ranges 1 to 6](docs/images/dense-showcase.png)
+
+## Behavior changes
+
+Changes to Mystical Agriculture's own Growth Accelerators. They make them lighter on the server and easier to read,
+without changing how fast plants grow. Dense Growth Accelerators work the same way.
+[Details](docs/growth-accelerator-changes.md)
+
+- **Light when active**: an accelerator glows while it has a plant in range, so you can see at a glance which blocks
+  of a column reach the plant.
+
+  ![Mystical Agriculture's six Growth Accelerators glowing along the seam of their texture](docs/images/accelerators-lit.png)
+
+- **Grouped runs**: an unbroken column of accelerators is ticked as one unit by its top block, which searches the
+  column once per growth cycle instead of once per block. The blocks below it only check in every 10 minutes.
+- **No ticks for grown plants**: accelerators stop giving random ticks to a fully grown plant, where they did nothing.
+
+For a full column under a crux, that's about 92% fewer blocks checked while the plant grows and 96% fewer once it's
+grown, with the same growth:
+
+![Work per growth cycle for one full column: Mystical Agriculture checks 1593 blocks; with this mod, 120 while the plant grows and 67 once it's grown; 6 Dense Growth Accelerators, 65 and 12. Scheduled ticks drop from 54 to about 2, or 1 with dense ones. Random ticks while growing stay at 54; once grown, Mystical Agriculture still gives 54 and this mod none](docs/images/accelerator-comparison.png)
+
 ## Configuration
 
 `config/mysticalagricultureexpanded-common.toml` (restart to apply):
 
 ```toml
+[GrowthAccelerators]
+	enabled = true                    # all behavior changes on/off
+	groupRuns = true
+	skipGrownPlants = true
+	glowWhenActive = true
+	sleepCheckSeconds = 600           # how often the blocks under the top of a run check in
+
 [DenseGrowthAccelerators]
 	enabled = true                    # all tiers on/off
 	randomTicksPerCycle = 9           # boost per block
@@ -36,17 +65,19 @@ working. [All options](docs/configuration.md)
 ## Docs
 
 - [Dense Growth Accelerators](docs/dense-growth-accelerators.md)
+- [Growth Accelerator changes](docs/growth-accelerator-changes.md)
 - [Configuration](docs/configuration.md)
 - [Development](docs/development.md)
 
 ## Credits
 
-The Dense Growth Accelerator textures are built from Mystical Agriculture's Growth Accelerator textures by BlakeBr0,
-used under the [MIT License](https://github.com/BlakeBr0/MysticalAgriculture/blob/26.1/LICENSE) (Copyright (c) 2018 BlakeBr0).
+The Dense Growth Accelerator textures and the Growth Accelerator glow textures are built from Mystical Agriculture's
+Growth Accelerator textures by BlakeBr0, used under the
+[MIT License](https://github.com/BlakeBr0/MysticalAgriculture/blob/26.1/LICENSE) (Copyright (c) 2018 BlakeBr0).
 
-The example images in `docs/images/` also show Mystical Agriculture's Growth Accelerator textures, Minecraft's
-farmland and wheat textures (Mojang Studios), and Mystical Agradditions' Nether Star Crux texture by BlakeBr0 (MIT
-License).
+The images in `docs/images/` also show Mystical Agriculture's Growth Accelerator textures, Mystical Agradditions'
+Nether Star Crux texture by BlakeBr0 (MIT License), and Minecraft's farmland, wheat and dirt textures, font and
+tooltip style (Mojang Studios).
 
 ## License
 

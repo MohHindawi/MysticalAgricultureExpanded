@@ -1,5 +1,5 @@
 {
-  "parent": "mysticalagricultureexpanded:block/dense_growth_accelerator_glow",
+  "parent": "mysticalagricultureexpanded:block/growth_accelerator_glow",
   "textures": {
     "glow": "mysticalagricultureexpanded:block/dense_tertium_growth_accelerator_glow_0",
     "glow_end": "mysticalagricultureexpanded:block/dense_tertium_growth_accelerator_glow_end"

@@ -90,22 +90,31 @@ worked out with each mod's own rule and the default ranges.
 ### Mixing with normal accelerators
 
 Normal Growth Accelerators stop affecting any plant a dense accelerator is boosting, so the two can't be stacked on
-the same plant. This can be turned off with `overrideNormalAccelerators`, which leaves MA's accelerators untouched.
+the same plant. This can be turned off with `overrideNormalAccelerators`.
 
 ### Light
 
 A block that had a plant in range on its last cycle, fully grown or not, lights up: its vent slits glow, and a bright
 band rises slit by slit up the stack. Can be turned off with `glowWhenActive`.
 
+### Fully grown plants
+
+Once its plant is fully grown, a dense accelerator stops giving it random ticks (they would do nothing) but stays lit,
+and starts again when it's replanted. MA's own accelerators do the same with this mod, see
+[Growth Accelerator changes](growth-accelerator-changes.md).
+
 ## Implementation notes
 
 - Code: `block/DenseGrowthAcceleratorBlock`, `lib/DenseAcceleratorStack` (plant and slot rules),
-  `lib/DenseAcceleratorTier` (tier list), `lib/GrowthAccelerators` (rules shared with MA's accelerators) and
-  `mixin/GrowthAcceleratorBlockMixin` (makes MA's accelerators skip boosted plants).
+  `lib/DenseAcceleratorTier` (tier list), `lib/DenseAcceleratorKind` (the dense rules for `lib/AcceleratorRun`,
+  which ticks a run and is shared with MA's accelerators), `lib/AcceleratorLight` (the light block states),
+  `lib/GrowthAccelerators` (other shared rules) and `mixin/GrowthAcceleratorBlockMixin` (makes MA's accelerators
+  skip boosted plants).
 - An unbroken run of dense accelerators is ticked as one unit. Only the top one (the head) has a scheduled tick. Once
-  per cycle it goes down the run and each block boosts its own plant. The blocks below have no scheduled tick until
-  the block above them changes. Runs separated by gaps each have their own head. Growth is the same as if each block
-  ran on its own, mixed tiers included.
+  per cycle it searches the column once for the whole run, then gives the plant the random ticks of every block
+  that reaches it, all at once. The blocks below have no scheduled tick until the block above them changes. Runs
+  separated by gaps each have their own head. Growth is the same as if each block ran on its own, mixed tiers
+  included.
 - Lighting uses the `active` block state and `light_phase` (y mod 3), which picks which third of the band's path a
   block shows so the animation flows from block to block. The glow is a separate full-bright model layer
   (`light_emission`) that the blockstate adds only while active.

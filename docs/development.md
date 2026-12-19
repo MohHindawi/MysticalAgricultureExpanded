@@ -44,11 +44,16 @@ Paths are under `src/main/java/com/mysticalagricultureexpanded/`.
 | `config/ModConfigs.java` | STARTUP config, see [configuration](configuration.md) |
 | `config/FeatureGated.java` | Marks blocks/items that a config switch can turn off (creative tab + JEI hide them) |
 | `config/ModFeatureFlags.java` | Cucumber feature flags: config toggles usable in creative tabs and recipe conditions (`cucumber:feature_flag`) |
-| `mixin/` | Mixins into Mystical Agriculture |
+| `mixin/` | Mixins into Mystical Agriculture: `GrowthAcceleratorBlockMixin` ([changes to MA's Growth Accelerators](growth-accelerator-changes.md)) and `GrowthAcceleratorBlockAccessor` (reads a block's range) |
+| `lib/AcceleratorRun`, `AcceleratorLight`, `NormalAcceleratorKind`, `DenseAcceleratorKind` | Growth cycle of a run of accelerators and their light, shared by MA's and the dense ones |
 | `client/` | Client-only mod bus handlers (screens, renderers) |
 | `compat/JeiCompat.java` | JEI plugin |
 | `data/` | Datagen |
 
-Asset notes for MA-API crops: blockstates/models/textures for `<name>_crop`, `<name>_seeds`, and `<name>_essence` go
+Asset notes: `assets/mysticalagriculture/blockstates/<tier>_growth_accelerator.json` override MA's blockstates (this
+mod loads after MA) to add the glow layer to MA's unchanged models; the glow textures and models are in our own
+namespace.
+
+For MA-API crops: blockstates/models/textures for `<name>_crop`, `<name>_seeds`, and `<name>_essence` go
 under `assets/mysticalagriculture/`, and the display name goes in our lang file as
 `crop.mysticalagricultureexpanded.<name>`.

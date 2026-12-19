@@ -1,0 +1,7 @@
+{
+  "parent": "mysticalagricultureexpanded:block/growth_accelerator_glow",
+  "textures": {
+    "glow": "mysticalagricultureexpanded:block/imperium_growth_accelerator_glow_0",
+    "glow_end": "mysticalagricultureexpanded:block/imperium_growth_accelerator_glow_end"
+  }
+}

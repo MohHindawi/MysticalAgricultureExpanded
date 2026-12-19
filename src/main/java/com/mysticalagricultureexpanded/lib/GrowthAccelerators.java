@@ -10,14 +10,18 @@ import org.jspecify.annotations.Nullable;
 /**
  * Rules shared by MA's Growth Accelerators and our Dense Growth Accelerators: what counts as a plant, the growth
  * cycle length, and the target search MA's accelerators use. Stack rules for dense accelerators live in
- * {@link DenseAcceleratorStack}.
+ * {@link DenseAcceleratorStack}, and how a run of either kind is ticked in {@link AcceleratorRun}.
  */
 public final class GrowthAccelerators {
     private GrowthAccelerators() { }
 
     /** Whether accelerators can target the block at {@code pos}. Same check as MA's: anything bonemealable. */
     public static boolean isPlant(BlockGetter level, BlockPos pos) {
-        return level.getBlockState(pos).getBlock() instanceof BonemealableBlock;
+        return isPlant(level.getBlockState(pos));
+    }
+
+    public static boolean isPlant(BlockState state) {
+        return state.getBlock() instanceof BonemealableBlock;
     }
 
     /** Whether a random tick can still do something to this plant (false once it's fully grown or turned into something else). */
@@ -32,9 +36,15 @@ public final class GrowthAccelerators {
      */
     @Nullable
     public static BlockPos findTarget(BlockGetter level, BlockPos accelerator, int range) {
-        var cursor = accelerator.mutable();
-        for (int dy = 2; dy <= range + 2; dy++) {
-            cursor.setY(accelerator.getY() + dy);
+        return findPlant(level, accelerator, 2, range + 2);
+    }
+
+    /** The first plant from {@code from} to {@code to} blocks above {@code pos}, or null if there is none. */
+    @Nullable
+    public static BlockPos findPlant(BlockGetter level, BlockPos pos, int from, int to) {
+        var cursor = pos.mutable();
+        for (int dy = from; dy <= to; dy++) {
+            cursor.setY(pos.getY() + dy);
             if (isPlant(level, cursor)) {
                 return cursor.immutable();
             }

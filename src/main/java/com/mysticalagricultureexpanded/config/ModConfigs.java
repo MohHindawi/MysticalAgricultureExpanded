@@ -25,6 +25,12 @@ public final class ModConfigs {
 
     public static final ModConfigSpec.BooleanValue DEBUG_LOGGING;
 
+    public static final ModConfigSpec.BooleanValue GROWTH_ACCELERATOR_CHANGES_ENABLED;
+    public static final ModConfigSpec.BooleanValue GROWTH_ACCELERATOR_GROUP_RUNS;
+    public static final ModConfigSpec.BooleanValue GROWTH_ACCELERATOR_SKIP_GROWN_PLANTS;
+    public static final ModConfigSpec.BooleanValue GROWTH_ACCELERATOR_GLOW;
+    public static final ModConfigSpec.IntValue GROWTH_ACCELERATOR_SLEEP_CHECK_SECONDS;
+
     public static final ModConfigSpec.BooleanValue DENSE_ACCELERATORS_ENABLED;
     public static final ModConfigSpec.IntValue DENSE_ACCELERATOR_RANDOM_TICKS;
     public static final ModConfigSpec.BooleanValue DENSE_ACCELERATOR_OVERRIDES_NORMAL;
@@ -43,6 +49,31 @@ public final class ModConfigs {
                 .define("debugLogging", false);
         common.pop();
 
+        common.comment("Performance and quality-of-life changes to Mystical Agriculture's own Growth Accelerators. Growth",
+                        "speed is unchanged.")
+                .push("GrowthAccelerators");
+        GROWTH_ACCELERATOR_CHANGES_ENABLED = common
+                .comment("Turns all of these changes on or off. When off, MA's Growth Accelerators work exactly as in MA",
+                        "(apart from DenseGrowthAccelerators.overrideNormalAccelerators).")
+                .define("enabled", true);
+        GROWTH_ACCELERATOR_GROUP_RUNS = common
+                .comment("Whether an unbroken vertical run of Growth Accelerators is ticked as one unit by its top block,",
+                        "searching the column once per cycle instead of once per block. The blocks below the top one",
+                        "only check in every sleepCheckSeconds.")
+                .define("groupRuns", true);
+        GROWTH_ACCELERATOR_SKIP_GROWN_PLANTS = common
+                .comment("Whether Growth Accelerators stop giving random ticks to a plant once it's fully grown.")
+                .define("skipGrownPlants", true);
+        GROWTH_ACCELERATOR_GLOW = common
+                .comment("Whether Growth Accelerators light up while they have a plant in range.")
+                .define("glowWhenActive", true);
+        GROWTH_ACCELERATOR_SLEEP_CHECK_SECONDS = common
+                .comment("How often, in seconds, the Growth Accelerators below the top of a run check in while groupRuns is",
+                        "on. They do nothing then; it only makes them pick up again on their own if groupRuns is turned",
+                        "off or this mod is removed.")
+                .defineInRange("sleepCheckSeconds", 600, 30, 3600);
+        common.pop();
+
         common.comment("Dense Growth Accelerators: 9 of MA's Growth Accelerators of one tier in a single block, with 1/9 of the range.")
                 .push("DenseGrowthAccelerators");
         DENSE_ACCELERATORS_ENABLED = common
@@ -55,7 +86,7 @@ public final class ModConfigs {
                 .defineInRange("randomTicksPerCycle", 9, 1, 64);
         DENSE_ACCELERATOR_OVERRIDES_NORMAL = common
                 .comment("Whether MA's normal Growth Accelerators skip plants a Dense one is boosting, so the two can't be",
-                        "stacked on the same plant. When off, MA's accelerators are left completely unchanged.")
+                        "stacked on the same plant.")
                 .define("overrideNormalAccelerators", true);
         DENSE_ACCELERATOR_GLOW = common
                 .comment("Whether Dense Growth Accelerators light up (glowing vents) while they have a plant in range.")
@@ -108,6 +139,26 @@ public final class ModConfigs {
     /** Whether MA's normal Growth Accelerators should check for Dense ones boosting their plant. */
     public static boolean denseAcceleratorsOverrideNormal() {
         return DENSE_ACCELERATORS_ENABLED.get() && DENSE_ACCELERATOR_OVERRIDES_NORMAL.get();
+    }
+
+    /** Whether MA's Growth Accelerators are ticked a run at a time (see {@code GrowthAcceleratorBlockMixin}). */
+    public static boolean groupsAcceleratorRuns() {
+        return GROWTH_ACCELERATOR_CHANGES_ENABLED.get() && GROWTH_ACCELERATOR_GROUP_RUNS.get();
+    }
+
+    /** Whether MA's Growth Accelerators stop giving random ticks to fully grown plants. */
+    public static boolean acceleratorsSkipGrownPlants() {
+        return GROWTH_ACCELERATOR_CHANGES_ENABLED.get() && GROWTH_ACCELERATOR_SKIP_GROWN_PLANTS.get();
+    }
+
+    /** Whether MA's Growth Accelerators light up while they have a plant in range. */
+    public static boolean acceleratorsGlow() {
+        return GROWTH_ACCELERATOR_CHANGES_ENABLED.get() && GROWTH_ACCELERATOR_GLOW.get();
+    }
+
+    /** How often the blocks below the top of a run of MA's Growth Accelerators check in, in ticks. */
+    public static int acceleratorSleepCheckTicks() {
+        return GROWTH_ACCELERATOR_SLEEP_CHECK_SECONDS.get() * 20;
     }
 
     public static boolean isAgradditionsInstalled() {

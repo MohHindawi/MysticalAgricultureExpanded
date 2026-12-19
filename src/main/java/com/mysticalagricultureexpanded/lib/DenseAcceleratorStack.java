@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
  * accelerators get one extra slot ({@code 9 × R + 1}); dense ones don't, since one slot is worth 9 ticks to them.
  * <p>
  * The top block of each unbroken run of dense accelerators is its <b>head</b>, which runs the whole run (see
- * {@link DenseGrowthAcceleratorBlock}). Runs separated by gaps work independently.
+ * {@link DenseGrowthAcceleratorBlock} and {@link AcceleratorRun}). Runs separated by gaps work independently.
  */
 public final class DenseAcceleratorStack {
     private DenseAcceleratorStack() { }
@@ -43,7 +43,13 @@ public final class DenseAcceleratorStack {
     @Nullable
     public static BlockPos findPlant(BlockGetter level, BlockPos accelerator, int range) {
         var plant = GrowthAccelerators.findTarget(level, accelerator, range);
-        return plant != null && slotBelow(level, plant, accelerator) < range ? plant : null;
+        return plant != null && firstSlotY(level, plant) - accelerator.getY() < range ? plant : null;
+    }
+
+    /** The height of the first slot under {@code plant} (see the class docs); slot {@code n} is {@code n} blocks below it. */
+    public static int firstSlotY(BlockGetter level, BlockPos plant) {
+        var underSoil = plant.below(2);
+        return isDense(level, underSoil) ? underSoil.getY() : underSoil.getY() - 1;
     }
 
     /**
@@ -64,12 +70,5 @@ public final class DenseAcceleratorStack {
         }
 
         return false;
-    }
-
-    /** Which slot under {@code plant} the accelerator is in, from 0 (see the class docs). */
-    private static int slotBelow(BlockGetter level, BlockPos plant, BlockPos accelerator) {
-        var underSoil = plant.below(2);
-        var firstSlot = isDense(level, underSoil) ? underSoil : underSoil.below();
-        return firstSlot.getY() - accelerator.getY();
     }
 }

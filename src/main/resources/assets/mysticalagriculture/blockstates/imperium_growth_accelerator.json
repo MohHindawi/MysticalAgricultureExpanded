@@ -1,0 +1,8 @@
+{
+  "multipart": [
+    { "apply": { "model": "mysticalagriculture:block/imperium_growth_accelerator" } },
+    { "when": { "active": "true", "light_phase": "0" }, "apply": { "model": "mysticalagricultureexpanded:block/imperium_growth_accelerator_glow_0" } },
+    { "when": { "active": "true", "light_phase": "1" }, "apply": { "model": "mysticalagricultureexpanded:block/imperium_growth_accelerator_glow_1" } },
+    { "when": { "active": "true", "light_phase": "2" }, "apply": { "model": "mysticalagricultureexpanded:block/imperium_growth_accelerator_glow_2" } }
+  ]
+}
