@@ -1,0 +1,29 @@
+name: Bug report
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: "Minecraft, NeoForge, Mystical Agriculture: Expanded, Mystical Agriculture and Cucumber."
+      placeholder: MC 26.1.2, NeoForge 26.1.2.130, MAE 0.1.0, MA 9.0.12, Cucumber 9.0.8
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Config changes
+      description: Any options you changed in config/mysticalagricultureexpanded-common.toml.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: A link to latest.log or the crash report (e.g. on mclo.gs).
