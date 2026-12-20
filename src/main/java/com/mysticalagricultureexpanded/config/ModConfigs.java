@@ -40,6 +40,9 @@ public final class ModConfigs {
     public static final ModConfigSpec.BooleanValue MACHINE_CHANGES_ENABLED;
     public static final ModConfigSpec.BooleanValue MACHINE_SKIP_CLIENT_SYNC;
     public static final ModConfigSpec.BooleanValue HARVESTER_FIX_DUPLICATION;
+    public static final ModConfigSpec.BooleanValue MACHINE_REDSTONE_CONTROL;
+    public static final ModConfigSpec.BooleanValue MACHINE_CACHE_REDSTONE_SIGNAL;
+    public static final ModConfigSpec.BooleanValue MACHINE_JADE_REDSTONE_LINE;
 
     /** Config values of one Dense Growth Accelerator tier. */
     public record DenseAcceleratorTierConfig(ModConfigSpec.BooleanValue enabled, ModConfigSpec.IntValue range) { }
@@ -98,10 +101,11 @@ public final class ModConfigs {
         DENSE_ACCELERATOR_TIERS = defineDenseAcceleratorTiers(common);
         common.pop();
 
-        common.comment("Performance and bug fixes for Mystical Agriculture's machines. How they work is unchanged.")
+        common.comment("Performance, bug fixes and redstone control for the machines of Mystical Agriculture and Mystical",
+                        "Automation.")
                 .push("Machines");
         MACHINE_CHANGES_ENABLED = common
-                .comment("Turns all of these changes on or off. When off, MA's machines work exactly as in MA.")
+                .comment("Turns all of these changes on or off. When off, the machines work exactly as in their own mods.")
                 .define("enabled", true);
         MACHINE_SKIP_CLIENT_SYNC = common
                 .comment("Stops the Harvester, Essence Furnace, Soul Extractor, Seed Reprocessor and Ore Infuser sending",
@@ -113,6 +117,20 @@ public final class ModConfigs {
                 .comment("Fixes MA's Harvester creating extra items when a drop is split between a partly filled slot",
                         "and an empty one.")
                 .define("fixHarvesterItemDuplication", true);
+        MACHINE_REDSTONE_CONTROL = common
+                .comment("Makes the Essence Furnace, Seed Reprocessor, Soul Extractor and Ore Infuser, and Mystical",
+                        "Automation's Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator and",
+                        "Enchanternator pause while they get a redstone signal, like MA's Harvester and Soulium Spawner",
+                        "and Automation's Fertilizer already do. They keep burning fuel and keep their progress.")
+                .define("redstoneControl", true);
+        MACHINE_CACHE_REDSTONE_SIGNAL = common
+                .comment("Machines that pause on a redstone signal remember it and only check it again when a block next",
+                        "to them changes, instead of checking every tick.")
+                .define("cacheRedstoneSignal", true);
+        MACHINE_JADE_REDSTONE_LINE = common
+                .comment("Shows \"Disabled by redstone\" in Jade when looking at a machine a redstone signal is pausing.",
+                        "Needs Jade on the client; it can also be turned off in Jade's own settings.")
+                .define("showRedstoneInJade", true);
         common.pop();
 
         COMMON = common.build();
@@ -190,6 +208,21 @@ public final class ModConfigs {
     /** Whether MA's machines skip the client updates nothing reads (see {@code MachineClientSync}). */
     public static boolean machinesSkipUnusedClientSync() {
         return MACHINE_CHANGES_ENABLED.get() && MACHINE_SKIP_CLIENT_SYNC.get();
+    }
+
+    /** Whether the machines that ignore redstone in their own mods pause on a signal (see {@code MachineRedstone}). */
+    public static boolean machinesHaveRedstoneControl() {
+        return MACHINE_CHANGES_ENABLED.get() && MACHINE_REDSTONE_CONTROL.get();
+    }
+
+    /** Whether machines remember their redstone signal between neighbor changes (see {@code MachineRedstone}). */
+    public static boolean machinesCacheRedstoneSignal() {
+        return MACHINE_CHANGES_ENABLED.get() && MACHINE_CACHE_REDSTONE_SIGNAL.get();
+    }
+
+    /** Whether Jade shows a line on machines a redstone signal is pausing. */
+    public static boolean machinesShowRedstoneInJade() {
+        return MACHINE_CHANGES_ENABLED.get() && MACHINE_JADE_REDSTONE_LINE.get();
     }
 
     public static boolean isAgradditionsInstalled() {

@@ -11,5 +11,8 @@
   "tooltip.mysticalagricultureexpanded.dense_growth_accelerator": "Grows the plant above it %s as fast as a Growth Accelerator.",
   "tooltip.mysticalagricultureexpanded.dense_growth_accelerator_range": "Range: %s Blocks",
   "tooltip.mysticalagricultureexpanded.dense_growth_accelerator_override": "Normal Growth Accelerators stop affecting plants this boosts.",
-  "tooltip.mysticalagricultureexpanded.disabled": "Disabled in the config."
+  "tooltip.mysticalagricultureexpanded.disabled": "Disabled in the config.",
+
+  "jade.mysticalagricultureexpanded.redstone_disabled": "Disabled by redstone",
+  "config.jade.plugin_mysticalagricultureexpanded.redstone_disabled": "Disabled by Redstone"
 }

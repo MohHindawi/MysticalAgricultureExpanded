@@ -14,6 +14,11 @@ license="${mod_license}"
 [[mixins]]
     config="${mod_id}.mixins.json"
 
+# Only applied when Mystical Automation is installed
+[[mixins]]
+    config="${mod_id}.automation.mixins.json"
+    requiredMods=["mysticalautomation"]
+
     [[dependencies.${mod_id}]]
         modId="neoforge"
         type="required"

@@ -124,10 +124,14 @@ dependencies {
 
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    // Optional integrations: compiled against, only used when installed
+    compileOnly "maven.modrinth:mystical-automation:${mysticalautomation_version}"
+    compileOnly "curse.maven:jade-324717:${jade_version}"
 
     // Only present in the dev environment, not required by the mod at runtime
     localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
     localRuntime "curse.maven:jade-324717:${jade_version}"
+    localRuntime "maven.modrinth:mystical-automation:${mysticalautomation_version}"
     localRuntime "vazkii.patchouli:patchouli-neoforge:${patchouli_version}"
 }
 

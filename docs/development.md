@@ -9,7 +9,10 @@
 ./gradlew runData      # datagen -> src/generated/resources
 ```
 
-Mod name, id, version and dependency versions live in `gradle.properties`.
+Mod name, id, version and dependency versions live in `gradle.properties`. Jade and Mystical Automation are
+`compileOnly`: the mod builds against them but runs without them. Only classes in `compat/jade/` and
+`compat/automation/` may reference them, and those are only loaded when the mod is installed. Automation is also on
+the dev runtime classpath, so the dev client and server have it.
 
 ## Live testing
 
@@ -44,11 +47,14 @@ Paths are under `src/main/java/com/mysticalagricultureexpanded/`.
 | `config/ModConfigs.java` | STARTUP config, see [configuration](configuration.md) |
 | `config/FeatureGated.java` | Marks blocks/items that a config switch can turn off (creative tab + JEI hide them) |
 | `config/ModFeatureFlags.java` | Cucumber feature flags: config toggles usable in creative tabs and recipe conditions (`cucumber:feature_flag`) |
-| `mixin/` | Mixins into Mystical Agriculture and Cucumber: `GrowthAcceleratorBlockMixin` ([changes to MA's Growth Accelerators](growth-accelerator-changes.md)) and `GrowthAcceleratorBlockAccessor` (reads a block's range); `HarvesterTileEntityMixin` (Harvester duplication fix); `BaseTileEntityMixin` (Cucumber's `BaseTileEntity`) and `SouliumSpawnerTileEntityMixin` ([machine client sync](performance-and-behavior-changes.md#machines)) |
+| `mixin/` | Mixins into Mystical Agriculture and Cucumber: `GrowthAcceleratorBlockMixin` ([changes to MA's Growth Accelerators](growth-accelerator-changes.md)) and `GrowthAcceleratorBlockAccessor` (reads a block's range); `HarvesterTileEntityMixin` (Harvester duplication fix); `BaseTileEntityMixin` (Cucumber's `BaseTileEntity`) and `SouliumSpawnerTileEntityMixin` ([machine client sync](performance-and-behavior-changes.md#machines)); `MachineRedstoneControlMixin` (pauses MA's fuel machines on redstone through their `energy >= fuel usage` check, a MixinExtras `@Expression`), `MachineRedstoneSignalMixin` (Harvester and Soulium Spawner read the cached signal), `BaseTileEntityRedstoneMixin` (the cache on every Cucumber block entity) and `BaseTileEntityBlockMixin` (adds `neighborChanged` to Cucumber's `BaseTileEntityBlock` to drop it) ([redstone control](performance-and-behavior-changes.md#redstone-control)) |
 | `lib/MachineClientSync`, `RecipeSyncTracker` | Which of MA's machines skip their per-tick client updates, and how the Soulium Spawner tells its recipe changed |
+| `lib/MachineRedstone`, `RedstoneSignalCache`, `RedstoneMachines` | Redstone check shared by all machine mixins, the cached signal, and the list of machines with redstone control (used by the Jade plugin) |
 | `lib/AcceleratorRun`, `AcceleratorLight`, `NormalAcceleratorKind`, `DenseAcceleratorKind` | Growth cycle of a run of accelerators and their light, shared by MA's and the dense ones |
 | `client/` | Client-only mod bus handlers (screens, renderers) |
 | `compat/JeiCompat.java` | JEI plugin |
+| `compat/jade/` | Jade plugin: the "Disabled by redstone" line. `RedstoneDisabledDataProvider` runs on the server, `RedstoneDisabledComponentProvider` on the client |
+| `compat/automation/` | Mystical Automation: `AutomationRedstoneMachines` (its machines with redstone control) and `mixin/` (`AutomationRedstoneControlMixin`, `FertilizerTileEntityMixin`). These mixins are in their own config, `mysticalagricultureexpanded.automation.mixins.json`, which `neoforge.mods.toml` only applies when Automation is installed (`requiredMods`) |
 | `data/` | Datagen |
 
 Asset notes: `assets/mysticalagriculture/blockstates/<tier>_growth_accelerator.json` override MA's blockstates (this

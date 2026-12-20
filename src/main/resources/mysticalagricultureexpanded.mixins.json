@@ -3,13 +3,20 @@
   "package": "com.mysticalagricultureexpanded.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "BaseTileEntityBlockMixin",
     "BaseTileEntityMixin",
+    "BaseTileEntityRedstoneMixin",
     "GrowthAcceleratorBlockAccessor",
     "GrowthAcceleratorBlockMixin",
     "HarvesterTileEntityMixin",
+    "MachineRedstoneControlMixin",
+    "MachineRedstoneSignalMixin",
     "SouliumSpawnerTileEntityMixin"
   ],
   "minVersion": "0.8",
+  "mixinextras": {
+    "minVersion": "0.5.5"
+  },
   "injectors": {
     "defaultRequire": 1
   }
