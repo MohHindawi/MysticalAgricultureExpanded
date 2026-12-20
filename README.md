@@ -27,7 +27,6 @@ Changes to existing blocks of Mystical Agriculture and Mystical Automation. Each
 | [Grouped runs](#growth-accelerators) | Performance | Growth Accelerators |
 | [No ticks for grown plants](#growth-accelerators) | Performance | Growth Accelerators |
 | [Redstone control](#redstone-control) | Behavior | 10 machines of MA and Mystical Automation |
-| [Item duplication fix](#bug-fix-item-duplication) | Bug fix | Harvester |
 | [No per-tick client updates](#performance) | Performance | Harvester, Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner |
 | [Cached redstone signal](#performance) | Performance | Machines that pause on redstone |
 
@@ -63,14 +62,6 @@ Dense Growth Accelerators get the same changes. Plants grow exactly as fast as b
 
 [Details](docs/performance-and-behavior-changes.md#redstone-control)
 
-#### Bug fix: item duplication
-
-- **Harvester**: a drop split between a partly filled slot and an empty one no longer creates extra items.
-
-![62 wheat in the Harvester's first slot and a harvest drop of 3: Mystical Agriculture ends with 64 and 3, 67 wheat with 2 created; with this mod 64 and 1, 65 wheat](docs/images/harvester-duplication.png)
-
-[Details](docs/performance-and-behavior-changes.md#item-duplication-fix)
-
 #### Performance
 
 - **No per-tick client updates**: the Harvester, Essence Furnace, Seed Reprocessor, Soul Extractor and Ore Infuser
@@ -84,6 +75,23 @@ Dense Growth Accelerators get the same changes. Plants grow exactly as fast as b
 ![Work one running machine does per second: client updates sent drop from 20 to 0, the Soulium Spawner's mob rebuilt on clients from 20 to 0, and blocks read for redstone from 120-840 to 0](docs/images/machine-performance.png)
 
 [Details](docs/performance-and-behavior-changes.md#machines)
+
+## Bug fixes
+
+Fixes to bugs in Mystical Agriculture. Each one has its own config option.
+
+| Fix | Block |
+|---|---|
+| [Item duplication](#harvester-item-duplication) | Harvester |
+
+### Harvester item duplication
+
+- **Bug**: a drop split between a partly filled slot and an empty one created extra items.
+- **Fix**: the empty slot only gets what's left of the drop.
+
+![62 wheat in the Harvester's first slot and a harvest drop of 3: Mystical Agriculture ends with 64 and 3, 67 wheat with 2 created; with this mod 64 and 1, 65 wheat](docs/images/harvester-duplication.png)
+
+[Details](docs/performance-and-behavior-changes.md#item-duplication-fix)
 
 ## Configuration
 
