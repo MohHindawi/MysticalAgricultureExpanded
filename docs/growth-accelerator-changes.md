@@ -47,11 +47,11 @@ Option: `skipGrownPlants`.
 
 ## How much work it saves
 
-![Work per growth cycle for one full column under a crux: Mystical Agriculture's 54 accelerators schedule 54 ticks and check 1593 blocks; with this mod they schedule about 2 ticks and check 120 blocks while the plant grows and 67 once it's grown; 6 Dense Growth Accelerators schedule 1 tick and check 65 and 12 blocks. All three give 54 random ticks while the plant grows; once it's grown, Mystical Agriculture still gives 54 and this mod none](images/accelerator-comparison.png)
+![Work per growth cycle for one full column under a crux: Mystical Agriculture's 54 accelerators schedule 54 ticks and check 1593 blocks; with MA: Expanded they schedule about 2 ticks and check 120 blocks while the plant grows and 67 once it's grown; 6 Dense Growth Accelerators schedule 1 tick and check 65 and 12 blocks. All three give 54 random ticks while the plant grows; once it's grown, Mystical Agriculture still gives 54 and MA: Expanded none](images/accelerator-comparison.png)
 
 Counted per growth cycle for the cheapest full column under a crux (54 accelerators, 9 of each tier, or 6 dense
 ones) boosting one plant, with the default config. "Blocks checked" counts every block state the accelerators read.
-The "With Expanded" column includes the check-ins of the 53 blocks under the head, spread over the cycles between
+The "MA: Expanded" column includes the check-ins of the 53 blocks under the head, spread over the cycles between
 them.
 
 ## Turning it off

@@ -31,7 +31,7 @@ With this mod, an unbroken column is ticked as one unit by its top block, which 
 grown plants stop getting random ticks. For a full column under a crux that's 92% fewer blocks checked while the plant
 grows, 96% fewer once it's grown, and about 2 scheduled ticks per cycle instead of 54:
 
-![Work per growth cycle for one full column: Mystical Agriculture checks 1593 blocks; with this mod, 120 while the plant grows and 67 once it's grown; 6 Dense Growth Accelerators, 65 and 12. Scheduled ticks drop from 54 to about 2, or 1 with dense ones. Random ticks while growing stay at 54; once grown, Mystical Agriculture still gives 54 and this mod none](images/accelerator-comparison.png)
+![Work per growth cycle for one full column: Mystical Agriculture checks 1593 blocks; MA: Expanded, 120 while the plant grows and 67 once it's grown; 6 Dense Growth Accelerators, 65 and 12. Scheduled ticks drop from 54 to about 2, or 1 with dense ones. Random ticks while growing stay at 54; once grown, Mystical Agriculture still gives 54 and MA: Expanded none](images/accelerator-comparison.png)
 
 How it works, how the numbers are counted and the edge cases: [Growth Accelerator changes](growth-accelerator-changes.md).
 
@@ -63,7 +63,7 @@ when they start or stop running. The altars, pedestals, Enchanter, Tinkering Tab
 send when their contents change, and their renderers need it, so they're unchanged. Mystical Automation's machines
 never sent these packets.
 
-![Work one running machine does per second: client updates sent drop from 20 to 0, the Soulium Spawner's mob rebuilt on clients from 20 to 0, and blocks read for redstone from 120-840 to 0](images/machine-performance.png)
+![Work one running machine does per second: client updates sent drop from 20 to 0 for the Harvester, Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser and Soulium Spawner; the Soulium Spawner's mob rebuilt on clients from 20 to 0; and blocks read for redstone from 120-840 to 0 for the 13 machines that pause on redstone](images/machine-performance.png)
 
 Option: `Machines.skipUnusedClientSync`.
 
@@ -98,7 +98,7 @@ With [Jade](https://modrinth.com/mod/jade) installed, looking at a machine a sig
 "Disabled by redstone" line, for these machines and the three that already paused. It can be turned off with
 `Machines.showRedstoneInJade` or in Jade's plugin settings.
 
-![An Essence Furnace next to a redstone block: in Mystical Agriculture it keeps working; with this mod it shows its off face and Jade says "Disabled by redstone". Below, the machines that pause on a signal with and without this mod](images/machine-redstone.png)
+![An Essence Furnace next to a redstone block: in Mystical Agriculture it keeps working; in MA: Expanded it shows its off face and Jade says "Disabled by redstone". Below, the machines that pause on a signal in Mystical Agriculture and in MA: Expanded](images/machine-redstone.png)
 
 Options: `Machines.redstoneControl`, `Machines.showRedstoneInJade`.
 
@@ -128,7 +128,7 @@ When a harvest drop didn't fit in a slot already holding that item, MA's Harvest
 the drop's full count, not what was left, into the next empty slot. The part already added was created twice: 62 wheat
 in a slot plus a drop of 3 became 64 + 3. Now the empty slot only gets what's left.
 
-![62 wheat in the Harvester's first slot and a harvest drop of 3: Mystical Agriculture ends with 64 and 3, 67 wheat with 2 created; with this mod 64 and 1, 65 wheat](images/harvester-duplication.png)
+![62 wheat in the Harvester's first slot and a harvest drop of 3: Mystical Agriculture ends with 64 and 3, 67 wheat with 2 created; MA: Expanded with 64 and 1, 65 wheat](images/harvester-duplication.png)
 
 Option: `Machines.fixHarvesterItemDuplication`.
 
