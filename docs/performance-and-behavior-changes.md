@@ -1,0 +1,117 @@
+# Performance and behavior changes
+
+Besides adding new content, this mod changes how some of Mystical Agriculture's existing blocks work. This page lists
+every such change, what it affects and how to turn it off. None of them change how fast plants grow or are harvested.
+
+| Change | Type | Applies to | Config | Details |
+|---|---|---|---|---|
+| Grouped runs | Performance | MA's Growth Accelerators, Dense Growth Accelerators (always) | `GrowthAccelerators.groupRuns`, `sleepCheckSeconds` | [Grouped runs](growth-accelerator-changes.md#grouped-runs) |
+| No ticks for grown plants | Performance | MA's Growth Accelerators, Dense Growth Accelerators (always) | `GrowthAccelerators.skipGrownPlants` | [No ticks for grown plants](growth-accelerator-changes.md#no-ticks-for-grown-plants) |
+| Light when active | Behavior | MA's Growth Accelerators, Dense Growth Accelerators | `GrowthAccelerators.glowWhenActive`, `DenseGrowthAccelerators.glowWhenActive` | [Light when active](growth-accelerator-changes.md#light-when-active), [dense light](dense-growth-accelerators.md#light) |
+| Dense accelerators take over | Behavior | MA's Growth Accelerators | `DenseGrowthAccelerators.overrideNormalAccelerators` | [Mixing with normal accelerators](dense-growth-accelerators.md#mixing-with-normal-accelerators) |
+| No zero-delay cycles | Behavior | MA's Growth Accelerators, Dense Growth Accelerators | none, see below | [Below](#no-zero-delay-cycles) |
+| No per-tick client sync | Performance | MA's Harvester, Essence Furnace, Soul Extractor, Seed Reprocessor, Ore Infuser and Soulium Spawner | `Machines.skipUnusedClientSync` | [Below](#machines) |
+| Item duplication fix | Bug fix | MA's Harvester | `Machines.fixHarvesterItemDuplication` | [Below](#item-duplication-fix) |
+
+The `GrowthAccelerators` options sit under one master switch, `GrowthAccelerators.enabled`, and the `Machines` ones
+under `Machines.enabled`. See [Configuration](configuration.md) for every option and its range.
+
+## Performance optimizations
+
+### Growth Accelerators
+
+In Mystical Agriculture each Growth Accelerator ticks on its own and reads every block between itself and its plant,
+once per growth cycle. A full column checks more than 1,500 blocks per cycle for one plant, and keeps giving the
+plant random ticks after it's fully grown.
+
+With this mod, an unbroken column is ticked as one unit by its top block, which searches the column once, and fully
+grown plants stop getting random ticks. For a full column under a crux that's 92% fewer blocks checked while the plant
+grows, 96% fewer once it's grown, and about 2 scheduled ticks per cycle instead of 54:
+
+![Work per growth cycle for one full column: Mystical Agriculture checks 1593 blocks; with this mod, 120 while the plant grows and 67 once it's grown; 6 Dense Growth Accelerators, 65 and 12. Scheduled ticks drop from 54 to about 2, or 1 with dense ones. Random ticks while growing stay at 54; once grown, Mystical Agriculture still gives 54 and this mod none](images/accelerator-comparison.png)
+
+How it works, how the numbers are counted and the edge cases: [Growth Accelerator changes](growth-accelerator-changes.md).
+
+### Dense Growth Accelerators
+
+A [Dense Growth Accelerator](dense-growth-accelerators.md) does the work of nine normal ones, so a full column is 6
+blocks instead of 54: fewer blocks to tick, load and save, on top of the savings above. Dense columns always use
+grouped runs and skip grown plants, and the blocks under the top one have no scheduled tick at all.
+
+### Machines
+
+While MA's Harvester, Essence Furnace, Soul Extractor, Seed Reprocessor, Ore Infuser and Soulium Spawner run or burn
+fuel, they mark themselves changed on every tick. So every tick each one saves its whole contents (items, energy,
+progress, upgrade) into a packet and sends it to every player within 64 blocks. The packet is built even when no
+player is near.
+
+That packet exists to keep the block's copy on the client up to date, which matters for blocks that draw their
+contents in the world, such as the Infusion Altar and pedestals. For these machines:
+
+- **Harvester, Essence Furnace, Soul Extractor, Seed Reprocessor, Ore Infuser**: nothing on the client reads that
+  copy. Their screens get items, energy and progress through the menu, only while open, and whether they're running is
+  a block state. With this mod they skip the packet.
+- **Soulium Spawner**: the client only uses its recipe, to show the mob spinning in its cage and in its screen. Each
+  packet also made the client create that mob again, 20 times a second. With this mod it only sends when the recipe
+  changes.
+
+The machines still save with the chunk as before, and the client still gets their data when the chunk loads and
+when they start or stop running. The altars, pedestals, Enchanter, Tinkering Table and Essence Vessel already only
+send when their contents change, and their renderers need it, so they're unchanged. Mystical Automation's machines
+never sent these packets.
+
+Option: `Machines.skipUnusedClientSync`.
+
+## Behavior changes
+
+### Light when active
+
+Growth Accelerators, MA's and dense ones, glow while they have a plant in range, so you can see which blocks of a
+column reach it. The glow is only visual: it doesn't light up the area.
+[Light when active](growth-accelerator-changes.md#light-when-active)
+
+### Dense accelerators take over
+
+MA's Growth Accelerators skip any plant a Dense Growth Accelerator is boosting, so the two can't be stacked on the same
+plant. [Mixing with normal accelerators](dense-growth-accelerators.md#mixing-with-normal-accelerators)
+
+### No zero-delay cycles
+
+Accelerators use MA's growth cycle length (`growthAcceleratorCooldown` in MA's config, with its ±10% variance). With
+the cooldown set to 1 second, MA can schedule the next cycle with no delay at all; with this mod it's always at least
+one game tick later. MA's accelerators only keep MA's timing when `GrowthAccelerators.enabled` and
+`overrideNormalAccelerators` are both off, since their own tick then runs unchanged.
+
+## Bug fixes
+
+### Item duplication fix
+
+When a harvest drop didn't fit in a slot already holding that item, MA's Harvester topped that slot up and then put
+the drop's full count, not what was left, into the next empty slot. The part already added was created twice: 62 wheat
+in a slot plus a drop of 3 became 64 + 3. Now the empty slot only gets what's left.
+
+Option: `Machines.fixHarvesterItemDuplication`.
+
+## What stays the same
+
+- Growth speed: every plant gets the same random ticks per cycle as before, mixed tiers included.
+- Ranges, MA's cycle length and its config, and which blocks count as plants.
+- How a crux works with MA's accelerators.
+- How MA's machines work: their speed, range, fuel use and recipes, and how the Harvester checks its area.
+
+## Adding or removing the mod
+
+- **Adding it to an existing world**: MA's accelerators switch over on their next growth cycle. The blocks under the
+  top of a column go to sleep, and lights turn on once a cycle finds a plant.
+- **Removing it**: MA's accelerators lose the light block states and go back to MA's behavior. Sleeping blocks pick up
+  again at their next check-in, within `sleepCheckSeconds` (10 minutes by default). Dense Growth Accelerators are
+  removed with the mod, so uncraft them first to keep the accelerators.
+- **Servers**: the mod is needed on both the server and the clients, since it changes MA's block states. The machine
+  fixes only run on the server.
+
+## Related docs
+
+- [Growth Accelerator changes](growth-accelerator-changes.md): the changes to MA's Growth Accelerators in detail
+- [Dense Growth Accelerators](dense-growth-accelerators.md): the dense blocks and their rules
+- [Configuration](configuration.md): every option
+- [Development](development.md): code layout, including the mixins and shared accelerator code

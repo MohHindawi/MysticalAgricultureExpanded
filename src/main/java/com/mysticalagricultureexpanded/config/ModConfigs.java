@@ -37,6 +37,10 @@ public final class ModConfigs {
     public static final ModConfigSpec.BooleanValue DENSE_ACCELERATOR_GLOW;
     private static final Map<DenseAcceleratorTier, DenseAcceleratorTierConfig> DENSE_ACCELERATOR_TIERS;
 
+    public static final ModConfigSpec.BooleanValue MACHINE_CHANGES_ENABLED;
+    public static final ModConfigSpec.BooleanValue MACHINE_SKIP_CLIENT_SYNC;
+    public static final ModConfigSpec.BooleanValue HARVESTER_FIX_DUPLICATION;
+
     /** Config values of one Dense Growth Accelerator tier. */
     public record DenseAcceleratorTierConfig(ModConfigSpec.BooleanValue enabled, ModConfigSpec.IntValue range) { }
 
@@ -92,6 +96,23 @@ public final class ModConfigs {
                 .comment("Whether Dense Growth Accelerators light up (glowing vents) while they have a plant in range.")
                 .define("glowWhenActive", true);
         DENSE_ACCELERATOR_TIERS = defineDenseAcceleratorTiers(common);
+        common.pop();
+
+        common.comment("Performance and bug fixes for Mystical Agriculture's machines. How they work is unchanged.")
+                .push("Machines");
+        MACHINE_CHANGES_ENABLED = common
+                .comment("Turns all of these changes on or off. When off, MA's machines work exactly as in MA.")
+                .define("enabled", true);
+        MACHINE_SKIP_CLIENT_SYNC = common
+                .comment("Stops the Harvester, Essence Furnace, Soul Extractor, Seed Reprocessor and Ore Infuser sending",
+                        "their whole contents to nearby players every tick while they run, which nothing on the client",
+                        "uses (their screens are synced separately). The Soulium Spawner only sends when its recipe,",
+                        "the mob shown in its cage, changes.")
+                .define("skipUnusedClientSync", true);
+        HARVESTER_FIX_DUPLICATION = common
+                .comment("Fixes MA's Harvester creating extra items when a drop is split between a partly filled slot",
+                        "and an empty one.")
+                .define("fixHarvesterItemDuplication", true);
         common.pop();
 
         COMMON = common.build();
@@ -159,6 +180,16 @@ public final class ModConfigs {
     /** How often the blocks below the top of a run of MA's Growth Accelerators check in, in ticks. */
     public static int acceleratorSleepCheckTicks() {
         return GROWTH_ACCELERATOR_SLEEP_CHECK_SECONDS.get() * 20;
+    }
+
+    /** Whether MA's Harvester puts only the rest of a split drop into an empty slot (see {@code HarvesterTileEntityMixin}). */
+    public static boolean harvesterFixesDuplication() {
+        return MACHINE_CHANGES_ENABLED.get() && HARVESTER_FIX_DUPLICATION.get();
+    }
+
+    /** Whether MA's machines skip the client updates nothing reads (see {@code MachineClientSync}). */
+    public static boolean machinesSkipUnusedClientSync() {
+        return MACHINE_CHANGES_ENABLED.get() && MACHINE_SKIP_CLIENT_SYNC.get();
     }
 
     public static boolean isAgradditionsInstalled() {

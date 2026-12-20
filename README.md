@@ -16,11 +16,13 @@ farm column needs a ninth of the blocks. They light up while a plant is in range
 
 ![The six Dense Growth Accelerators, Inferium to Awakened Supremium, lit, with ranges 1 to 6](docs/images/dense-showcase.png)
 
-## Behavior changes
+## Performance and behavior changes
 
-Changes to Mystical Agriculture's own Growth Accelerators. They make them lighter on the server and easier to read,
-without changing how fast plants grow. Dense Growth Accelerators work the same way.
-[Details](docs/growth-accelerator-changes.md)
+Changes to Mystical Agriculture's own blocks.
+
+**Growth Accelerators**: lighter on the server and easier to read, without changing how fast plants grow. Dense Growth
+Accelerators work the same way.
+[Overview](docs/performance-and-behavior-changes.md), [details](docs/growth-accelerator-changes.md)
 
 - **Light when active**: an accelerator glows while it has a plant in range, so you can see at a glance which blocks
   of a column reach the plant.
@@ -35,6 +37,11 @@ For a full column under a crux, that's about 92% fewer blocks checked while the 
 grown, with the same growth:
 
 ![Work per growth cycle for one full column: Mystical Agriculture checks 1593 blocks; with this mod, 120 while the plant grows and 67 once it's grown; 6 Dense Growth Accelerators, 65 and 12. Scheduled ticks drop from 54 to about 2, or 1 with dense ones. Random ticks while growing stay at 54; once grown, Mystical Agriculture still gives 54 and this mod none](docs/images/accelerator-comparison.png)
+
+**Machines**: the Harvester, Essence Furnace, Soul Extractor, Seed Reprocessor and Ore Infuser no longer send their
+whole contents to nearby players every tick while they run, which nothing on the client used, and the Soulium Spawner
+only does when its mob changes. The Harvester no longer creates extra items when a drop is split between two slots.
+How the machines work is unchanged. [Details](docs/performance-and-behavior-changes.md#machines)
 
 ## Configuration
 
@@ -57,6 +64,11 @@ grown, with the same growth:
 		enabled = true
 		range = 1
 	# ... one section per tier
+
+[Machines]
+	enabled = true                    # all fixes on/off
+	skipUnusedClientSync = true
+	fixHarvesterItemDuplication = true
 ```
 
 Disabled features lose their recipes and are hidden from the creative tab and JEI; placed blocks stay but stop
@@ -64,8 +76,19 @@ working. [All options](docs/configuration.md)
 
 ## Docs
 
+**Features**
+
 - [Dense Growth Accelerators](docs/dense-growth-accelerators.md)
-- [Growth Accelerator changes](docs/growth-accelerator-changes.md)
+
+**Performance and behavior changes**
+
+- [Overview](docs/performance-and-behavior-changes.md): every change to Mystical Agriculture's existing blocks,
+  including the machine fixes
+- [Growth Accelerator changes](docs/growth-accelerator-changes.md): grouped runs, no ticks for grown plants, light
+  when active
+
+**Reference**
+
 - [Configuration](docs/configuration.md)
 - [Development](docs/development.md)
 

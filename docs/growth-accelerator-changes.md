@@ -3,6 +3,8 @@
 Performance and quality-of-life changes to Mystical Agriculture's own Growth Accelerators. Dense Growth Accelerators
 work the same way. **Growth speed doesn't change**: every plant gets exactly the random ticks it got before, mixed
 tiers included. Each change can be turned off in the `GrowthAccelerators` section of the [config](configuration.md).
+For an overview of every change this mod makes to existing blocks, see
+[Performance and behavior changes](performance-and-behavior-changes.md).
 
 ## Light when active
 

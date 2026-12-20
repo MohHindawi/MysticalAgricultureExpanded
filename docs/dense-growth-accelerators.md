@@ -90,7 +90,8 @@ worked out with each mod's own rule and the default ranges.
 ### Mixing with normal accelerators
 
 Normal Growth Accelerators stop affecting any plant a dense accelerator is boosting, so the two can't be stacked on
-the same plant. This can be turned off with `overrideNormalAccelerators`.
+the same plant. This can be turned off with `overrideNormalAccelerators`. This and the other changes to MA's own
+blocks are listed in [Performance and behavior changes](performance-and-behavior-changes.md).
 
 ### Light
 
