@@ -5,7 +5,7 @@ and enhancements. Every feature can be turned off or tuned in the config.
 
 - Minecraft **26.1.2**, NeoForge **26.1.2.x**
 - Requires: Mystical Agriculture 9.0.12+, Cucumber 9.0.8+
-- Optional: JEI
+- Optional: JEI, Jade, Mystical Automation 2.0.8+ (its machines get redstone control)
 
 ## Features
 
@@ -18,30 +18,72 @@ farm column needs a ninth of the blocks. They light up while a plant is in range
 
 ## Performance and behavior changes
 
-Changes to Mystical Agriculture's own blocks.
+Changes to existing blocks of Mystical Agriculture and Mystical Automation. Each one has its own config option.
+[Overview](docs/performance-and-behavior-changes.md)
 
-**Growth Accelerators**: lighter on the server and easier to read, without changing how fast plants grow. Dense Growth
-Accelerators work the same way.
-[Overview](docs/performance-and-behavior-changes.md), [details](docs/growth-accelerator-changes.md)
+| Change | Type | Blocks |
+|---|---|---|
+| [Light when active](#growth-accelerators) | Behavior | Growth Accelerators |
+| [Grouped runs](#growth-accelerators) | Performance | Growth Accelerators |
+| [No ticks for grown plants](#growth-accelerators) | Performance | Growth Accelerators |
+| [Redstone control](#redstone-control) | Behavior | 10 machines of MA and Mystical Automation |
+| [Item duplication fix](#bug-fix-item-duplication) | Bug fix | Harvester |
+| [No per-tick client updates](#performance) | Performance | Harvester, Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner |
+| [Cached redstone signal](#performance) | Performance | Machines that pause on redstone |
 
-- **Light when active**: an accelerator glows while it has a plant in range, so you can see at a glance which blocks
-  of a column reach the plant.
+### Growth Accelerators
+
+Dense Growth Accelerators get the same changes. Plants grow exactly as fast as before.
+[Details](docs/growth-accelerator-changes.md)
+
+- **Light when active**: an accelerator glows while it has a plant in range.
 
   ![Mystical Agriculture's six Growth Accelerators glowing along the seam of their texture](docs/images/accelerators-lit.png)
 
-- **Grouped runs**: an unbroken column of accelerators is ticked as one unit by its top block, which searches the
-  column once per growth cycle instead of once per block. The blocks below it only check in every 10 minutes.
-- **No ticks for grown plants**: accelerators stop giving random ticks to a fully grown plant, where they did nothing.
+- **Grouped runs**: an unbroken column is ticked as one unit by its top block, which searches the column once per
+  growth cycle instead of once per block. The blocks below only check in every 10 minutes.
+- **No ticks for grown plants**: a fully grown plant gets no more random ticks, which did nothing.
+- **Result**, for a full column under a crux: 92% fewer blocks checked while the plant grows, 96% fewer once it's
+  grown.
 
-For a full column under a crux, that's about 92% fewer blocks checked while the plant grows and 96% fewer once it's
-grown, with the same growth:
+  ![Work per growth cycle for one full column: Mystical Agriculture checks 1593 blocks; with this mod, 120 while the plant grows and 67 once it's grown; 6 Dense Growth Accelerators, 65 and 12. Scheduled ticks drop from 54 to about 2, or 1 with dense ones. Random ticks while growing stay at 54; once grown, Mystical Agriculture still gives 54 and this mod none](docs/images/accelerator-comparison.png)
 
-![Work per growth cycle for one full column: Mystical Agriculture checks 1593 blocks; with this mod, 120 while the plant grows and 67 once it's grown; 6 Dense Growth Accelerators, 65 and 12. Scheduled ticks drop from 54 to about 2, or 1 with dense ones. Random ticks while growing stay at 54; once grown, Mystical Agriculture still gives 54 and this mod none](docs/images/accelerator-comparison.png)
+### Machines
 
-**Machines**: the Harvester, Essence Furnace, Soul Extractor, Seed Reprocessor and Ore Infuser no longer send their
-whole contents to nearby players every tick while they run, which nothing on the client used, and the Soulium Spawner
-only does when its mob changes. The Harvester no longer creates extra items when a drop is split between two slots.
-How the machines work is unchanged. [Details](docs/performance-and-behavior-changes.md#machines)
+#### Redstone control
+
+- **10 more machines pause on a redstone signal**:
+  - Mystical Agriculture: Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser
+  - Mystical Automation: Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator, Enchanternator
+- **Already paused, unchanged**: Harvester, Soulium Spawner, Fertilizer.
+- **While paused**: the machine shows its off face, keeps burning fuel into its energy and keeps its progress.
+- **Jade**: "Disabled by redstone" on every paused machine.
+
+![An Essence Furnace next to a redstone block: in Mystical Agriculture it keeps working; with this mod it shows its off face and Jade says "Disabled by redstone". Below, a table of the machines that pause on a signal: the Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator and Enchanternator go from No to Yes; the Harvester, Soulium Spawner and Fertilizer already did](docs/images/machine-redstone.png)
+
+[Details](docs/performance-and-behavior-changes.md#redstone-control)
+
+#### Bug fix: item duplication
+
+- **Harvester**: a drop split between a partly filled slot and an empty one no longer creates extra items.
+
+![62 wheat in the Harvester's first slot and a harvest drop of 3: Mystical Agriculture ends with 64 and 3, 67 wheat with 2 created; with this mod 64 and 1, 65 wheat](docs/images/harvester-duplication.png)
+
+[Details](docs/performance-and-behavior-changes.md#item-duplication-fix)
+
+#### Performance
+
+- **No per-tick client updates**: the Harvester, Essence Furnace, Seed Reprocessor, Soul Extractor and Ore Infuser
+  no longer send their whole contents to nearby players every tick while they run. Nothing on the client used them.
+- **Soulium Spawner**: sends an update only when its mob changes, so clients no longer rebuild the mob 20 times a
+  second.
+- **Cached redstone signal**: machines that pause on redstone check the signal only when a block next to them
+  changes, instead of every tick.
+- **Unchanged**: speed, range, fuel use and recipes.
+
+![Work one running machine does per second: client updates sent drop from 20 to 0, the Soulium Spawner's mob rebuilt on clients from 20 to 0, and blocks read for redstone from 120-840 to 0](docs/images/machine-performance.png)
+
+[Details](docs/performance-and-behavior-changes.md#machines)
 
 ## Configuration
 
@@ -69,6 +111,9 @@ How the machines work is unchanged. [Details](docs/performance-and-behavior-chan
 	enabled = true                    # all fixes on/off
 	skipUnusedClientSync = true
 	fixHarvesterItemDuplication = true
+	redstoneControl = true
+	cacheRedstoneSignal = true
+	showRedstoneInJade = true
 ```
 
 Disabled features lose their recipes and are hidden from the creative tab and JEI; placed blocks stay but stop
@@ -82,8 +127,8 @@ working. [All options](docs/configuration.md)
 
 **Performance and behavior changes**
 
-- [Overview](docs/performance-and-behavior-changes.md): every change to Mystical Agriculture's existing blocks,
-  including the machine fixes
+- [Overview](docs/performance-and-behavior-changes.md): every change to existing blocks of Mystical Agriculture and
+  Mystical Automation, including the machine changes
 - [Growth Accelerator changes](docs/growth-accelerator-changes.md): grouped runs, no ticks for grown plants, light
   when active
 
@@ -98,9 +143,10 @@ The Dense Growth Accelerator textures and the Growth Accelerator glow textures a
 Growth Accelerator textures by BlakeBr0, used under the
 [MIT License](https://github.com/BlakeBr0/MysticalAgriculture/blob/26.1/LICENSE) (Copyright (c) 2018 BlakeBr0).
 
-The images in `docs/images/` also show Mystical Agriculture's Growth Accelerator textures, Mystical Agradditions'
-Nether Star Crux texture by BlakeBr0 (MIT License), and Minecraft's farmland, wheat and dirt textures, font and
-tooltip style (Mojang Studios).
+The images in `docs/images/` also show Mystical Agriculture's Growth Accelerator and machine textures, Mystical
+Agradditions' Nether Star Crux texture and Mystical Automation's machine textures by BlakeBr0 (MIT License),
+Minecraft's farmland, wheat, dirt and redstone block textures, font, tooltip and inventory slot style (Mojang
+Studios), and the tooltip layout of [Jade](https://modrinth.com/mod/jade).
 
 ## License
 

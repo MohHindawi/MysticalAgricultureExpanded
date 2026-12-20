@@ -4,8 +4,8 @@ The Dense Growth Accelerator textures and the Growth Accelerator glow textures
 (src/main/resources/assets/mysticalagricultureexpanded/textures/block/) are
 derived from the Growth Accelerator textures of Mystical Agriculture
 (https://github.com/BlakeBr0/MysticalAgriculture). The images in
-docs/images/ show Mystical Agriculture's Growth Accelerator textures and the
-Nether Star Crux texture of Mystical Agradditions
+docs/images/ show Mystical Agriculture's Growth Accelerator and machine textures
+and the Nether Star Crux texture of Mystical Agradditions
 (https://github.com/BlakeBr0/MysticalAgradditions). Both are used under the
 following license:
 
@@ -31,6 +31,12 @@ following license:
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE.
 
-The images in docs/images/ also show Minecraft textures, its font and its
-tooltip style, which are the property of Mojang Studios and are not covered by
-this license.
+The images in docs/images/ also show the machine textures of Mystical
+Automation (https://github.com/BlakeBr0/MysticalAutomation), used under the
+same MIT License text as above with this copyright notice:
+
+    Copyright (c) 2025 BlakeBr0
+
+The images in docs/images/ also show Minecraft textures, its font, its tooltip
+and inventory slot style, which are the property of Mojang Studios and are not
+covered by these licenses.

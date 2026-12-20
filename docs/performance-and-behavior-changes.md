@@ -1,7 +1,8 @@
 # Performance and behavior changes
 
-Besides adding new content, this mod changes how some of Mystical Agriculture's existing blocks work. This page lists
-every such change, what it affects and how to turn it off. None of them change how fast plants grow or are harvested.
+Besides adding new content, this mod changes how some existing blocks of Mystical Agriculture and Mystical Automation
+work. This page lists every such change, what it affects and how to turn it off. None of them change how fast plants
+grow or are harvested.
 
 | Change | Type | Applies to | Config | Details |
 |---|---|---|---|---|
@@ -12,6 +13,8 @@ every such change, what it affects and how to turn it off. None of them change h
 | No zero-delay cycles | Behavior | MA's Growth Accelerators, Dense Growth Accelerators | none, see below | [Below](#no-zero-delay-cycles) |
 | No per-tick client sync | Performance | MA's Harvester, Essence Furnace, Soul Extractor, Seed Reprocessor, Ore Infuser and Soulium Spawner | `Machines.skipUnusedClientSync` | [Below](#machines) |
 | Item duplication fix | Bug fix | MA's Harvester | `Machines.fixHarvesterItemDuplication` | [Below](#item-duplication-fix) |
+| Cached redstone signal | Performance | Machines that pause on redstone | `Machines.cacheRedstoneSignal` | [Below](#cached-redstone-signal) |
+| Redstone control | Behavior | MA's Essence Furnace, Seed Reprocessor, Soul Extractor and Ore Infuser; Mystical Automation's Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator and Enchanternator | `Machines.redstoneControl`, `showRedstoneInJade` | [Below](#redstone-control) |
 
 The `GrowthAccelerators` options sit under one master switch, `GrowthAccelerators.enabled`, and the `Machines` ones
 under `Machines.enabled`. See [Configuration](configuration.md) for every option and its range.
@@ -60,9 +63,44 @@ when they start or stop running. The altars, pedestals, Enchanter, Tinkering Tab
 send when their contents change, and their renderers need it, so they're unchanged. Mystical Automation's machines
 never sent these packets.
 
+![Work one running machine does per second: client updates sent drop from 20 to 0, the Soulium Spawner's mob rebuilt on clients from 20 to 0, and blocks read for redstone from 120-840 to 0](images/machine-performance.png)
+
 Option: `Machines.skipUnusedClientSync`.
 
+### Cached redstone signal
+
+Machines that pause on redstone check for a signal every tick, and each check reads the 6 blocks around the machine
+plus the 6 around any solid one among them: 6 to 42 block reads per machine per tick. With this mod the machine
+remembers the result and only checks again when a block next to it changes. Redstone always tells the blocks it
+powers when it turns on or off, which is also how redstone lamps and pistons react, so the machine still pauses and
+resumes on the same tick as before.
+
+This applies to MA's Harvester and Soulium Spawner and Mystical Automation's Fertilizer, and to the machines that
+pause on redstone with this mod (see [Redstone control](#redstone-control)).
+
+Option: `Machines.cacheRedstoneSignal`.
+
 ## Behavior changes
+
+### Redstone control
+
+MA's Harvester and Soulium Spawner and Mystical Automation's Fertilizer pause while they get a redstone signal; the
+other machines with a fuel slot ignore redstone. With this mod these pause too:
+
+- **Mystical Agriculture**: Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser
+- **Mystical Automation**: Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator, Enchanternator
+
+A powered machine acts as if it had run out of energy: it shows its off face, keeps burning fuel into its energy
+buffer and keeps its progress, and carries on where it stopped once the signal is gone. Any redstone signal works,
+from a lever or redstone block next to it to a repeater powering a block next to it.
+
+With [Jade](https://modrinth.com/mod/jade) installed, looking at a machine a signal is pausing shows a red
+"Disabled by redstone" line, for these machines and the three that already paused. It can be turned off with
+`Machines.showRedstoneInJade` or in Jade's plugin settings.
+
+![An Essence Furnace next to a redstone block: in Mystical Agriculture it keeps working; with this mod it shows its off face and Jade says "Disabled by redstone". Below, the machines that pause on a signal with and without this mod](images/machine-redstone.png)
+
+Options: `Machines.redstoneControl`, `Machines.showRedstoneInJade`.
 
 ### Light when active
 
@@ -90,6 +128,8 @@ When a harvest drop didn't fit in a slot already holding that item, MA's Harvest
 the drop's full count, not what was left, into the next empty slot. The part already added was created twice: 62 wheat
 in a slot plus a drop of 3 became 64 + 3. Now the empty slot only gets what's left.
 
+![62 wheat in the Harvester's first slot and a harvest drop of 3: Mystical Agriculture ends with 64 and 3, 67 wheat with 2 created; with this mod 64 and 1, 65 wheat](images/harvester-duplication.png)
+
 Option: `Machines.fixHarvesterItemDuplication`.
 
 ## What stays the same
@@ -97,7 +137,8 @@ Option: `Machines.fixHarvesterItemDuplication`.
 - Growth speed: every plant gets the same random ticks per cycle as before, mixed tiers included.
 - Ranges, MA's cycle length and its config, and which blocks count as plants.
 - How a crux works with MA's accelerators.
-- How MA's machines work: their speed, range, fuel use and recipes, and how the Harvester checks its area.
+- How MA's and Mystical Automation's machines work: their speed, range, fuel use and recipes, and how the Harvester
+  checks its area. The only difference is that more of them [pause on redstone](#redstone-control).
 
 ## Adding or removing the mod
 
