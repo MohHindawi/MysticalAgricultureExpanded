@@ -20,7 +20,8 @@
     "client.AbstractContainerScreenMixin",
     "client.MachineScreenMixin",
     "client.MachineScreenProgressMixin",
-    "client.SouliumSpawnerScreenMixin"
+    "client.SouliumSpawnerScreenMixin",
+    "client.StationScreenTitleMixin"
   ],
   "minVersion": "0.8",
   "mixinextras": {
