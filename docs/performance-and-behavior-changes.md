@@ -121,19 +121,21 @@ Machines nobody has picked a mode for use `defaultRedstoneMode`, so changing tha
 Breaking a machine resets its mode. The server only accepts a change from a player who has that machine's screen
 open, and the tab only shows when the server has full redstone control on, whatever the client's own config says.
 
+![The Essence Furnace's screen with the redstone mode tab on its right edge, showing a redstone torch, and its tooltip: "Redstone: Pause When Powered. Works until it gets a redstone signal. Left-click: next mode, right-click: previous". Below, whether the machine works without and with a signal in each mode: Ignore Redstone yes and yes, Pause When Powered (default) yes and no, Run When Powered no and yes, Always Off no and no; and Jade on a powered Furnace: "Redstone: Pause When Powered", "Disabled by redstone"](images/full-redstone-control.png)
+
 #### Basic redstone control
 
 With `fullRedstoneControl` off, every machine above pauses while it gets a signal, as the Harvester does in Mystical
 Agriculture. There's no tab. Modes picked earlier are kept, and come back if full redstone control is turned on
 again.
 
+![Basic redstone control: an Essence Furnace next to a redstone block. In Mystical Agriculture it keeps working; in MA: Expanded it shows its off face and Jade says "Disabled by redstone". Below, the machines that pause on a signal in Mystical Agriculture and in MA: Expanded](images/machine-redstone.png)
+
 #### Jade
 
 With [Jade](https://modrinth.com/mod/jade) installed, looking at a machine shows its mode (with full redstone control)
 and, in red, why redstone is stopping it: "Disabled by redstone", "Needs a redstone signal" or "Turned off". It can be
 turned off with `Machines.showRedstoneInJade` or in Jade's plugin settings.
-
-![An Essence Furnace next to a redstone block: in Mystical Agriculture it keeps working; in MA: Expanded it shows its off face and Jade says "Disabled by redstone". Below, the machines that pause on a signal in Mystical Agriculture and in MA: Expanded](images/machine-redstone.png)
 
 Options: `Machines.fullRedstoneControl`, `Machines.defaultRedstoneMode`, `Machines.basicRedstoneControl`,
 `Machines.showRedstoneInJade`.
