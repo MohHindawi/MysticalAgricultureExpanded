@@ -16,6 +16,8 @@
     "SouliumSpawnerTileEntityMixin"
   ],
   "client": [
+    "client.AbstractContainerScreenAccessor",
+    "client.AbstractContainerScreenMixin",
     "client.MachineScreenMixin",
     "client.MachineScreenProgressMixin",
     "client.SouliumSpawnerScreenMixin"

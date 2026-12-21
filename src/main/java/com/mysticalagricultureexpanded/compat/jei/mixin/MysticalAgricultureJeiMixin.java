@@ -19,6 +19,7 @@ public abstract class MysticalAgricultureJeiMixin {
             target = "Lmezz/jei/api/registration/IGuiHandlerRegistration;addRecipeClickArea(Ljava/lang/Class;IIII[Lmezz/jei/api/recipe/types/IRecipeType;)V"))
     private void mysticalagricultureexpanded$moveClickArea(IGuiHandlerRegistration registration, Class<?> screen, int x, int y,
             int width, int height, IRecipeType<?>[] recipeTypes, Operation<Void> original) {
-        original.call(registration, screen, x + MachineScreenLayout.workOffsetOf(screen), y, width, height, recipeTypes);
+        original.call(registration, screen, MachineScreenLayout.workX(screen, x), MachineScreenLayout.workY(screen, y), width, height,
+                recipeTypes);
     }
 }

@@ -19,7 +19,13 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 public abstract class MachineScreenProgressMixin {
     @ModifyArg(method = "extractBackground", index = 2, at = @At(value = "INVOKE", ordinal = 1,
             target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V"))
-    private int mysticalagricultureexpanded$moveArrow(int x) {
-        return x + MachineScreenLayout.workOffset(this);
+    private int mysticalagricultureexpanded$moveArrowX(int x) {
+        return MachineScreenLayout.workX(this.getClass(), x);
+    }
+
+    @ModifyArg(method = "extractBackground", index = 3, at = @At(value = "INVOKE", ordinal = 1,
+            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V"))
+    private int mysticalagricultureexpanded$moveArrowY(int y) {
+        return MachineScreenLayout.workY(this.getClass(), y);
     }
 }

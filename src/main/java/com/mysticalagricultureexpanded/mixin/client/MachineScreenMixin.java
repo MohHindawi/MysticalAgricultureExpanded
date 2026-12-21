@@ -32,10 +32,10 @@ import java.util.function.IntSupplier;
 
 /**
  * Lays out MA's machine screens as {@link MachineScreenLayout} says, with {@code Machines.rearrangeScreens}: moves the
- * slots, swaps the energy bar for a shorter one, lowers the title, redraws the background, drops the burn flame and
- * moves the fuel tooltip to the fuel slot. The progress arrow and the Soulium Spawner's mob are moved by
- * {@code MachineScreenProgressMixin} and {@code SouliumSpawnerScreenMixin}. All six screens are built the same way; if
- * MA changes one, the injections fail loudly at startup (defaultRequire = 1).
+ * slots, makes the screen shorter, swaps the energy bar for a shorter one, lowers the title, redraws the background,
+ * drops the burn flame and moves the fuel tooltip to the fuel slot. The progress arrow and the Soulium Spawner's mob
+ * are moved by {@code MachineScreenProgressMixin} and {@code SouliumSpawnerScreenMixin}. All six screens are built the
+ * same way; if MA changes one, the injections fail loudly at startup (defaultRequire = 1).
  */
 @Mixin({EssenceFurnaceScreen.class, ReprocessorScreen.class, SoulExtractorScreen.class, OreInfuserScreen.class,
         SouliumSpawnerScreen.class, HarvesterScreen.class})
@@ -51,14 +51,18 @@ public abstract class MachineScreenMixin extends BaseContainerScreen<AbstractCon
     @Inject(method = "<init>", at = @At("TAIL"))
     private void mysticalagricultureexpanded$arrangeSlots(CallbackInfo ci) {
         var layout = MachineScreenLayout.of(this);
-        if (layout != null)
+        if (layout != null) {
+            ((AbstractContainerScreenAccessor) this).mysticalagricultureexpanded$setImageHeight(layout.height());
+            this.bgHeight = layout.height();
             this.mysticalagricultureexpanded$fuelSlot = layout.arrange(this.menu);
+        }
     }
 
     @WrapOperation(method = "init", at = @At(value = "NEW", target = "com/blakebr0/cucumber/client/screen/widget/EnergyBarWidget"))
     private EnergyBarWidget mysticalagricultureexpanded$energyBar(int x, int y, IntSupplier energy, IntSupplier capacity, Operation<EnergyBarWidget> original) {
-        return MachineScreenLayout.of(this) != null
-                ? MachineScreenLayout.energyBar(this.leftPos, this.topPos, energy, capacity)
+        var layout = MachineScreenLayout.of(this);
+        return layout != null
+                ? layout.energyBar(this.leftPos, this.topPos, energy, capacity)
                 : original.call(x, y, energy, capacity);
     }
 
@@ -100,12 +104,14 @@ public abstract class MachineScreenMixin extends BaseContainerScreen<AbstractCon
 
     @ModifyExpressionValue(method = "extractTooltip", at = @At(value = "CONSTANT", args = "intValue=39"))
     private int mysticalagricultureexpanded$fuelTooltipTop(int top) {
-        return MachineScreenLayout.of(this) != null ? MachineScreenLayout.FUEL_HOVER_TOP : top;
+        var layout = MachineScreenLayout.of(this);
+        return layout != null ? layout.fuelHoverTop() : top;
     }
 
     @ModifyExpressionValue(method = "extractTooltip", at = @At(value = "CONSTANT", args = "intValue=53"))
     private int mysticalagricultureexpanded$fuelTooltipBottom(int bottom) {
-        return MachineScreenLayout.of(this) != null ? MachineScreenLayout.FUEL_HOVER_BOTTOM : bottom;
+        var layout = MachineScreenLayout.of(this);
+        return layout != null ? layout.fuelHoverBottom() : bottom;
     }
 
     /** Over the fuel slot, an item in it shows its own tooltip instead. */

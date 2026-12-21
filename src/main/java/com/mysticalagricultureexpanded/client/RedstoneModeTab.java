@@ -32,9 +32,10 @@ import java.util.Optional;
 
 /**
  * The redstone mode tab on top of a machine's screen, under full redstone control, drawn like the creative
- * inventory's tabs: it sits behind the screen's top edge and comes forward while the mouse is over it (or it has
- * keyboard focus), so a click doesn't leave it highlighted. The icon is an item. Left-click (or Enter/Space) picks the
- * next mode, right-click or Shift the previous one.
+ * inventory's tabs but a few rows shorter: it sits behind the screen's top edge and comes forward while the mouse is
+ * over it (or it has keyboard focus), so a click doesn't leave it highlighted. The screen moves down to make room for
+ * it when the window has the room. The icon is an item. Left-click (or Enter/Space) picks the next mode, right-click or
+ * Shift the previous one.
  */
 public final class RedstoneModeTab extends AbstractButton {
     private static final Identifier SPRITE = Identifier.withDefaultNamespace("container/creative_inventory/tab_top_unselected_7");
@@ -42,9 +43,14 @@ public final class RedstoneModeTab extends AbstractButton {
     private static final int WIDTH = 26;
     private static final int SPRITE_HEIGHT = 32;
     /** Rows of the tab above the screen; the rest are behind its top edge, or over it when highlighted. */
-    private static final int HEIGHT = 28;
+    private static final int HEIGHT = 24;
+    /** Rows over the screen's top edge when highlighted. */
+    private static final int OVERLAP = 4;
+    /** The sprite is drawn without these rows of its plain middle, starting this many rows from its top. */
+    private static final int CUT_ROWS = SPRITE_HEIGHT - OVERLAP - HEIGHT;
+    private static final int CUT_FROM = 12;
     private static final int ICON_X = 5;
-    private static final int ICON_Y = 9;
+    private static final int ICON_Y = 5;
     /** How long a picked mode is shown before the server's answer, if it never comes. */
     private static final long PENDING_MILLIS = 1000;
 
@@ -62,21 +68,43 @@ public final class RedstoneModeTab extends AbstractButton {
         this.tile = tile;
     }
 
-    /** The tab for this screen, or {@code null} if it isn't a redstone machine's or the server has no full control. */
+    /** Whether this screen gets a tab: it's a redstone machine's and the server has full control. */
+    public static boolean appliesTo(AbstractContainerScreen<?> screen) {
+        return machineOf(screen) != null;
+    }
+
+    /**
+     * Where the top of a screen with a tab goes: the tab and the screen centred together, as far as the window lets
+     * the screen move down without going past its bottom.
+     *
+     * @param windowHeight the window's height, in GUI pixels
+     * @param imageHeight  the screen's height
+     * @param topPos       where vanilla puts it, centred on its own
+     */
+    public static int topPosWithRoom(int windowHeight, int imageHeight, int topPos) {
+        int room = windowHeight - imageHeight;
+        return room > 0 ? Math.max(topPos, Math.min((room + HEIGHT) / 2, room)) : topPos;
+    }
+
+    /** The tab for this screen, or {@code null} if it doesn't get one ({@link #appliesTo}). */
     public static @Nullable RedstoneModeTab forScreen(AbstractContainerScreen<?> screen) {
-        if (!ServerRedstoneSettings.hasFullControl() || !(screen.getMenu() instanceof BaseContainerMenu menu))
-            return null;
-
-        var level = Minecraft.getInstance().level;
-        var tile = level == null ? null : level.getBlockEntity(menu.getBlockPos());
-
-        if (tile == null || RedstoneMachines.byTile(tile) == null)
+        var tile = machineOf(screen);
+        if (tile == null)
             return null;
 
         // Right-aligned like the creative inventory's last tab; the button ends at the screen, so clicks on the screen
         // still go to it
         var x = screen.getLeftPos() + screen.getImageWidth() - WIDTH;
         return new RedstoneModeTab(x, screen.getTopPos() - HEIGHT, tile);
+    }
+
+    private static @Nullable BlockEntity machineOf(AbstractContainerScreen<?> screen) {
+        if (!ServerRedstoneSettings.hasFullControl() || !(screen.getMenu() instanceof BaseContainerMenu menu))
+            return null;
+
+        var level = Minecraft.getInstance().level;
+        var tile = level == null ? null : level.getBlockEntity(menu.getBlockPos());
+        return tile != null && RedstoneMachines.byTile(tile) != null ? tile : null;
     }
 
     /** The area the tab covers, for JEI to keep its overlays out of. */
@@ -123,10 +151,12 @@ public final class RedstoneModeTab extends AbstractButton {
         int y = this.getY();
         var mode = this.mode();
 
+        // Highlighted it comes over the screen's top edge; otherwise only the rows above the screen show, as if the rest
+        // were behind it
         if (this.isHighlighted())
-            gfx.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITE_HIGHLIGHTED, x, y, WIDTH, SPRITE_HEIGHT);
-        else // only the rows above the screen, as if the rest were behind it
-            gfx.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITE, WIDTH, SPRITE_HEIGHT, 0, 0, x, y, WIDTH, HEIGHT);
+            extractSprite(gfx, SPRITE_HIGHLIGHTED, x, y, HEIGHT + OVERLAP);
+        else
+            extractSprite(gfx, SPRITE, x, y, HEIGHT);
 
         gfx.fakeItem(icon(mode), x + ICON_X, y + ICON_Y);
 
@@ -139,6 +169,12 @@ public final class RedstoneModeTab extends AbstractButton {
             );
             gfx.setTooltipForNextFrame(font, lines, Optional.empty(), mouseX, mouseY);
         }
+    }
+
+    /** The sprite's top, then its rows after the cut, down to this height. */
+    private static void extractSprite(GuiGraphicsExtractor gfx, Identifier sprite, int x, int y, int height) {
+        gfx.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, WIDTH, SPRITE_HEIGHT, 0, 0, x, y, WIDTH, CUT_FROM);
+        gfx.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, WIDTH, SPRITE_HEIGHT, 0, CUT_FROM + CUT_ROWS, x, y + CUT_FROM, WIDTH, height - CUT_FROM);
     }
 
     /** Hovered, or focused by keyboard; focus left over from a click doesn't count. */

@@ -145,9 +145,13 @@ Options: `Machines.fullRedstoneControl`, `Machines.defaultRedstoneMode`, `Machin
 
 The screens of MA's Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner and Harvester
 are rearranged: the energy bar is shorter and sits above the fuel slot in a column on the left, the title lines up
-with the top of the bar, and the machine's own slots, progress arrow and output are centred in the space left. The
-burn flame is left out; an empty fuel slot shows a coal outline instead, and hovering it shows the fuel left, as the
+with the top of the bar, and the machine's own slots, progress arrow and output are centred in the space left and
+moved up under the title. The screens get 16 rows shorter (the Harvester's 19), and the player's inventory moves up
+with them. The burn flame is left out; an empty fuel slot shows a coal outline instead, and hovering it shows the fuel left, as the
 flame did. JEI's recipe click areas move with the arrows. The upgrade slot stays where it was.
+
+The redstone mode tab is a few rows shorter than the creative inventory's tabs, and a screen with a tab moves down
+so the tab fits in the window too, as far as the window's height allows.
 
 Only the client's config matters, so players can turn it off for themselves.
 
