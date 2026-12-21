@@ -68,8 +68,10 @@ Dense Growth Accelerators get the same changes. Plants grow exactly as fast as b
 #### [Screen layout](docs/performance-and-behavior-changes.md#screen-layout)
 
 - **Tidier screens** for the Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner and
-  Harvester, and for Mystical Automation's machines: energy bar and fuel slot in a column on the left, the machine's slots centred and moved up, so the
-  screens are shorter and fit small windows with the redstone tab. No burn flame.
+  Harvester, and for Mystical Automation's machines: energy bar and fuel slot in a column on the left, the
+  machine's slots centred and moved up, so the screens are shorter and fit small windows with the redstone tab. No
+  burn flame.
+- **Infuser**: the selected essence is green, and without Mystical Agradditions the unusable Insanium slot is left out.
 - **Empty fuel slot**: shows a coal outline, and the fuel left on hover.
 - **Matching titles**: the Enchanter and Tinkering Table titles line up with the machines'.
 

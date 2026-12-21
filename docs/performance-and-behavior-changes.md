@@ -155,7 +155,9 @@ Altarnator and Enchanternator get the same layout. Their progress bars, the Infu
 Enchanternator's level buttons move with the slots, and so do the faded items in empty recipe slots. The Crafter's and
 altarnators' buffer row stays above the player's inventory. The screens get 7 to 20 rows shorter, depending on how
 much space their slots leave under the title. The altarnators' input ring already starts just under the title, so
-those two screens keep their height.
+those two screens keep their height. The Infuser's selected essence button is green instead of black. Without Mystical
+Agradditions, the Infuser can't make Insanium essence, so its Insanium slot, progress bar and button are left out and
+the essence row ends at Supremium.
 
 The Enchanter's and Tinkering Table's titles are lowered to the same height, so all of MA's screens match.
 

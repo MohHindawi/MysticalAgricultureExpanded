@@ -7,6 +7,7 @@ import com.blakebr0.mysticalautomation.client.screen.FarmerScreen;
 import com.blakebr0.mysticalautomation.client.screen.FertilizerScreen;
 import com.blakebr0.mysticalautomation.client.screen.InfuserScreen;
 import com.blakebr0.mysticalautomation.client.screen.InfusionAltarnatorScreen;
+import com.blakebr0.mysticalautomation.util.EssenceTier;
 import com.mysticalagricultureexpanded.client.MachineScreenLayout;
 import com.mysticalagricultureexpanded.client.MachineScreenLayout.Region;
 
@@ -32,12 +33,7 @@ public final class AutomationScreenLayouts {
             // The crafting grid, the arrow and the output box; the buffer row below goes with the lower half
             CrafterScreen.class, new MachineScreenLayout(176, 217, List.of(
                     new Region(55, 29, 54, 54), new Region(114, 48, 24, 16), new Region(143, 43, 26, 26)), 7),
-            // Crystal, the arrow to the essences, the essence row with its progress bars and selection marks,
-            // the seed slot and the output box
-            InfuserScreen.class, new MachineScreenLayout(217, 194, List.of(
-                    new Region(61, 32, 18, 18), new Region(84, 35, 12, 12), new Region(101, 32, 108, 18),
-                    new Region(103, 52, 104, 3), new Region(125, 57, 78, 7), new Region(131, 74, 18, 15),
-                    new Region(157, 69, 26, 26)), 10),
+            InfuserScreen.class, infuser(),
             // Two rows of three slots with the plus between, the arrow, the output box and the level buttons
             EnchanternatorScreen.class, new MachineScreenLayout(206, 194, List.of(
                     new Region(55, 46, 18, 18), new Region(77, 46, 18, 18), new Region(117, 46, 18, 18),
@@ -48,6 +44,28 @@ public final class AutomationScreenLayouts {
             InfusionAltarnatorScreen.class, ALTARNATOR,
             AwakeningAltarnatorScreen.class, ALTARNATOR
     );
+
+    /**
+     * Whether the Infuser can infuse Supremium essence into Insanium, which needs Mystical Agradditions. Without it,
+     * the Infuser's screen leaves out the Insanium slot, with its progress bar and selection button.
+     */
+    public static boolean infusesInsanium() {
+        var insanium = EssenceTier.SUPREMIUM.getNextTier();
+        return insanium != null && insanium.getItem() != null;
+    }
+
+    /**
+     * The crystal, the plus, the essence row with its progress bars and selection buttons, the arrow and the output
+     * box. Its upgrade slot is a pixel further left than on the other screens.
+     */
+    private static MachineScreenLayout infuser() {
+        int essences = infusesInsanium() ? 6 : 5;
+        int row = essences * 18;
+        return new MachineScreenLayout(217, 194, 192, List.of(
+                new Region(61, 32, 18, 18), new Region(84, 35, 12, 12), new Region(101, 32, row, 18),
+                new Region(103, 52, row - 4, 3), new Region(125, 57, row - 30, 7), new Region(131, 74, 18, 15),
+                new Region(157, 69, 26, 26)), 10);
+    }
 
     private AutomationScreenLayouts() { }
 }

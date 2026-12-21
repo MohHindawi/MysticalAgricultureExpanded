@@ -9,7 +9,9 @@
     "InfuserTileEntityMixin"
   ],
   "client": [
-    "client.AutomationMachineScreenMixin"
+    "client.AutomationMachineScreenMixin",
+    "client.InfuserScreenMixin",
+    "client.InfuserSelectedWidgetMixin"
   ],
   "minVersion": "0.8",
   "mixinextras": {

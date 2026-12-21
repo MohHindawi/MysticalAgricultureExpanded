@@ -38,13 +38,14 @@ import java.util.function.IntSupplier;
  * textures are reused: the machine half is painted over in its background colour, the lower half is drawn again
  * higher up, then the fuel slot and the work area are copied back from the texture to their new places.
  *
- * @param width  the screen's width, as its mod has it
- * @param height the screen's height, as its mod has it
- * @param work   the parts of the texture that make up the machine's work area (slots, arrow, output box), moved as one
- * @param rise   how many rows the work area and everything below it move up, and so how much shorter the screen gets:
- *               enough to centre the work area on the left column, as long as it stays a few rows under the title
+ * @param width    the screen's width, as its mod has it
+ * @param height   the screen's height, as its mod has it
+ * @param upgradeX where the screen's upgrade slot is, left to right; it stays there
+ * @param work     the parts of the texture that make up the machine's work area (slots, arrow, output box), moved as one
+ * @param rise     how many rows the work area and everything below it move up, and so how much shorter the screen gets:
+ *                 enough to centre the work area on the left column, as long as it stays a few rows under the title
  */
-public record MachineScreenLayout(int width, int height, List<Region> work, int rise) {
+public record MachineScreenLayout(int width, int height, int upgradeX, List<Region> work, int rise) {
     /** A rectangle of the screen's texture, in texture pixels, which are also screen pixels. */
     public record Region(int x, int y, int width, int height) { }
 
@@ -57,7 +58,7 @@ public record MachineScreenLayout(int width, int height, List<Region> work, int 
 
     private static final int MA_FUEL_X = 30;
     private static final int MA_FUEL_Y = 56;
-    /** The upgrade slot is this far from the screen's right edge. */
+    /** The upgrade slot is usually this far from the screen's right edge. */
     private static final int MA_UPGRADE_RIGHT = 24;
     private static final int MA_UPGRADE_Y = 9;
     private static final int SLOT_FRAME = 18;
@@ -94,6 +95,11 @@ public record MachineScreenLayout(int width, int height, List<Region> work, int 
             OreInfuserScreen.class, ORE_INFUSER,
             HarvesterScreen.class, HARVESTER
     );
+
+    /** A layout with the upgrade slot where the screens usually have it, {@link #MA_UPGRADE_RIGHT} from the right edge. */
+    public MachineScreenLayout(int width, int height, List<Region> work, int rise) {
+        this(width, height, width - MA_UPGRADE_RIGHT, work, rise);
+    }
 
     /** The layout for this screen, or {@code null} if it isn't one of the machine screens or the option is off. */
     public static @Nullable MachineScreenLayout of(Object screen) {
@@ -153,10 +159,6 @@ public record MachineScreenLayout(int width, int height, List<Region> work, int 
         return this.fuelY() + 17;
     }
 
-    private int upgradeX() {
-        return this.width - MA_UPGRADE_RIGHT;
-    }
-
     /**
      * Moves the screen's slots in this client's copy of the menu (the server doesn't use slot positions): the fuel
      * slot to the left column, the machine's other slots with the work area and the ones below it up with the lower
@@ -174,7 +176,7 @@ public record MachineScreenLayout(int width, int height, List<Region> work, int 
                 fuel = slot;
                 accessor.mysticalagricultureexpanded$setX(FUEL_X);
                 accessor.mysticalagricultureexpanded$setY(this.fuelY());
-            } else if ((slot.x != this.upgradeX() || slot.y != MA_UPGRADE_Y) && slot.x >= BORDER && slot.y >= BORDER) {
+            } else if ((slot.x != this.upgradeX || slot.y != MA_UPGRADE_Y) && slot.x >= BORDER && slot.y >= BORDER) {
                 accessor.mysticalagricultureexpanded$setX(this.moveX(slot.x, slot.y));
                 accessor.mysticalagricultureexpanded$setY(this.moveY(slot.y));
             }
@@ -211,7 +213,7 @@ public record MachineScreenLayout(int width, int height, List<Region> work, int 
         gfx.fill(leftPos + BORDER, topPos + BORDER, leftPos + right, topPos + LOWER_TOP - this.rise, BACKGROUND_COLOR);
 
         var lower = new Region(0, LOWER_TOP, this.width, this.height - LOWER_TOP);
-        var upgrade = new Region(this.upgradeX() - 1, MA_UPGRADE_Y - 1, SLOT_FRAME, SLOT_FRAME);
+        var upgrade = new Region(this.upgradeX - 1, MA_UPGRADE_Y - 1, SLOT_FRAME, SLOT_FRAME);
         copy(gfx, texture, leftPos, topPos, lower, lower.x(), this.moveY(lower.y()));
         copy(gfx, texture, leftPos, topPos, upgrade, upgrade.x(), upgrade.y());
         copy(gfx, texture, leftPos, topPos, FUEL_FRAME, FUEL_X - 1, this.fuelY() - 1);
