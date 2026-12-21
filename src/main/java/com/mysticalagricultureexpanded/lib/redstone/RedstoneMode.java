@@ -6,7 +6,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StringRepresentable;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
-import org.jspecify.annotations.Nullable;
 
 /** How a machine reacts to redstone under full redstone control ({@link RedstoneControl#FULL}). */
 public enum RedstoneMode implements StringRepresentable {
@@ -28,16 +27,6 @@ public enum RedstoneMode implements StringRepresentable {
 
     RedstoneMode(String name) {
         this.name = name;
-    }
-
-    /** The mode with this serialized name, or {@code null} if there's none. */
-    public static @Nullable RedstoneMode byName(String name) {
-        for (var mode : VALUES) {
-            if (mode.name.equals(name))
-                return mode;
-        }
-
-        return null;
     }
 
     @Override

@@ -46,7 +46,6 @@ public final class ModConfigs {
     public static final ModConfigSpec.EnumValue<RedstoneMode> MACHINE_DEFAULT_REDSTONE_MODE;
     public static final ModConfigSpec.BooleanValue MACHINE_BASIC_REDSTONE_CONTROL;
     public static final ModConfigSpec.BooleanValue MACHINE_CACHE_REDSTONE_SIGNAL;
-    public static final ModConfigSpec.BooleanValue MACHINE_JADE_REDSTONE_LINE;
 
     /** Config values of one Dense Growth Accelerator tier. */
     public record DenseAcceleratorTierConfig(ModConfigSpec.BooleanValue enabled, ModConfigSpec.IntValue range) { }
@@ -144,11 +143,6 @@ public final class ModConfigs {
                 .comment("Machines that pause on a redstone signal remember it and only check it again when a block next",
                         "to them changes, instead of checking every tick.")
                 .define("cacheRedstoneSignal", true);
-        MACHINE_JADE_REDSTONE_LINE = common
-                .comment("Shows a machine's redstone mode in Jade, and why redstone stops it when it does (for example",
-                        "\"Disabled by redstone\"). Needs Jade on the client; it can also be turned off in Jade's own",
-                        "settings.")
-                .define("showRedstoneInJade", true);
         common.pop();
 
         COMMON = common.build();
@@ -247,11 +241,6 @@ public final class ModConfigs {
     /** Whether machines remember their redstone signal between neighbor changes (see {@code MachineRedstone}). */
     public static boolean machinesCacheRedstoneSignal() {
         return MACHINE_CHANGES_ENABLED.get() && MACHINE_CACHE_REDSTONE_SIGNAL.get();
-    }
-
-    /** Whether Jade shows the machines' redstone mode and why redstone stops them. */
-    public static boolean machinesShowRedstoneInJade() {
-        return MACHINE_CHANGES_ENABLED.get() && MACHINE_JADE_REDSTONE_LINE.get();
     }
 
     public static boolean isAgradditionsInstalled() {

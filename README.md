@@ -5,7 +5,7 @@ and enhancements. Every feature can be turned off or tuned in the config. Sectio
 
 - Minecraft **26.1.2**, NeoForge **26.1.2.x**
 - Requires: Mystical Agriculture 9.0.12+, Cucumber 9.0.8+
-- Optional: JEI, Jade, Mystical Automation 2.0.8+ (its machines get redstone control)
+- Optional: JEI, Mystical Automation 2.0.8+ (its machines get redstone control)
 
 ## Features
 
@@ -59,11 +59,10 @@ Dense Growth Accelerators get the same changes. Plants grow exactly as fast as b
 - **Basic redstone control**: with `fullRedstoneControl` off, all 13 pause while powered and there's no tab. With
   both off, machines react to redstone as in their own mods.
 - **While stopped**: the machine shows its off face, keeps burning fuel into its energy and keeps its progress.
-- **Jade**: the machine's mode, and why redstone is stopping it.
 
-![The Essence Furnace's screen with the redstone mode tab on its right edge, showing a redstone torch, and its tooltip: "Redstone: Pause When Powered. Works until it gets a redstone signal. Left-click: next mode, right-click: previous". Below, whether the machine works without and with a signal in each mode: Ignore Redstone yes and yes, Pause When Powered (default) yes and no, Run When Powered no and yes, Always Off no and no; and Jade on a powered Furnace: "Redstone: Pause When Powered", "Disabled by redstone"](docs/images/full-redstone-control.png)
+![The Essence Furnace's screen with the redstone mode tab on its right edge, showing a redstone torch, and its tooltip: "Redstone: Pause When Powered. Works until it gets a redstone signal. Left-click: next mode, right-click: previous". Below, whether the machine works without and with a signal in each mode: Ignore Redstone yes and yes, Pause When Powered (default) yes and no, Run When Powered no and yes, Always Off no and no](docs/images/full-redstone-control.png)
 
-![Basic redstone control: an Essence Furnace next to a redstone block. In Mystical Agriculture it keeps working; in MA: Expanded it shows its off face and Jade says "Disabled by redstone". Below, a table of the machines that pause on a signal: the Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator and Enchanternator go from No to Yes; the Harvester, Soulium Spawner and Fertilizer already did](docs/images/machine-redstone.png)
+![Basic redstone control: an Essence Furnace next to a redstone block. In Mystical Agriculture it keeps working; in MA: Expanded it shows its off face and pauses. Below, a table of the machines that pause on a signal: the Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator and Enchanternator go from No to Yes; the Harvester, Soulium Spawner and Fertilizer already did](docs/images/machine-redstone.png)
 
 #### [Performance](docs/performance-and-behavior-changes.md#machines)
 
@@ -122,7 +121,6 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 	defaultRedstoneMode = "PAUSE_WHEN_POWERED"
 	basicRedstoneControl = true       # when full is off: every machine pauses while powered
 	cacheRedstoneSignal = true
-	showRedstoneInJade = true
 ```
 
 Disabled features lose their recipes and are hidden from the creative tab and JEI; placed blocks stay but stop
@@ -155,8 +153,7 @@ Growth Accelerator textures by BlakeBr0, used under the
 The images in `docs/images/` also show Mystical Agriculture's Growth Accelerator and machine textures and Essence
 Furnace screen, Mystical Agradditions' Nether Star Crux texture and Mystical Automation's machine textures by BlakeBr0
 (MIT License), Minecraft's farmland, wheat, dirt, redstone block, gunpowder, redstone torch, redstone dust and barrier
-textures, font, tooltip and inventory slot style (Mojang Studios), and the tooltip layout of
-[Jade](https://modrinth.com/mod/jade).
+textures, font, tooltip and inventory slot style (Mojang Studios).
 
 ## License
 

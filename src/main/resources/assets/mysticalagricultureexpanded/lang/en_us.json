@@ -23,13 +23,5 @@
   "redstone_mode.mysticalagricultureexpanded.run_when_powered": "Run When Powered",
   "redstone_mode.mysticalagricultureexpanded.run_when_powered.desc": "Works only while it gets a redstone signal.",
   "redstone_mode.mysticalagricultureexpanded.off": "Always Off",
-  "redstone_mode.mysticalagricultureexpanded.off.desc": "Never works.",
-
-  "redstone_status.mysticalagricultureexpanded.allowed": "Running",
-  "redstone_status.mysticalagricultureexpanded.disabled_by_signal": "Disabled by redstone",
-  "redstone_status.mysticalagricultureexpanded.waiting_for_signal": "Needs a redstone signal",
-  "redstone_status.mysticalagricultureexpanded.turned_off": "Turned off",
-
-  "jade.mysticalagricultureexpanded.redstone_mode": "Redstone: %s",
-  "config.jade.plugin_mysticalagricultureexpanded.redstone": "Redstone Mode and Status"
+  "redstone_mode.mysticalagricultureexpanded.off.desc": "Never works."
 }

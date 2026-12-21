@@ -17,7 +17,7 @@ import java.util.Set;
  * whole saved data to every player within 64 blocks 20 times a second. That only matters for blocks whose client copy
  * is read:
  * <ul>
- *     <li>the machines in {@link #UNREAD_ON_CLIENT} have no renderer, no Jade/TOP info and a screen synced through its
+ *     <li>the machines in {@link #UNREAD_ON_CLIENT} have no renderer, no in-world info and a screen synced through its
  *     menu, so their client copy is never read and the dispatch is skipped;</li>
  *     <li>the Soulium Spawner's renderer and screen only use its recipe (the mob shown in the cage), so it dispatches
  *     only when that changes ({@link RecipeSyncTracker});</li>

@@ -4,15 +4,15 @@
 
 ```sh
 ./gradlew build        # jar -> build/libs/
-./gradlew runClient    # dev client (JEI, Jade, Patchouli included)
+./gradlew runClient    # dev client (JEI, Patchouli included)
 ./gradlew runServer
 ./gradlew runData      # datagen -> src/generated/resources
 ```
 
-Mod name, id, version and dependency versions live in `gradle.properties`. Jade and Mystical Automation are
-`compileOnly`: the mod builds against them but runs without them. Only classes in `compat/jade/` and
-`compat/automation/` may reference them, and those are only loaded when the mod is installed. Automation is also on
-the dev runtime classpath, so the dev client and server have it.
+Mod name, id, version and dependency versions live in `gradle.properties`. Mystical Automation is
+`compileOnly`: the mod builds against it but runs without it. Only classes in `compat/automation/` may reference it,
+and those are only loaded when Automation is installed. It's also on the dev runtime classpath, so the dev client and
+server have it.
 
 ## Live testing
 
@@ -49,12 +49,11 @@ Paths are under `src/main/java/com/mysticalagricultureexpanded/`.
 | `config/ModFeatureFlags.java` | Cucumber feature flags: config toggles usable in creative tabs and recipe conditions (`cucumber:feature_flag`) |
 | `mixin/` | Mixins into Mystical Agriculture and Cucumber: `GrowthAcceleratorBlockMixin` ([changes to MA's Growth Accelerators](growth-accelerator-changes.md)) and `GrowthAcceleratorBlockAccessor` (reads a block's range); `HarvesterTileEntityMixin` (Harvester duplication fix); `BaseTileEntityMixin` (Cucumber's `BaseTileEntity`) and `SouliumSpawnerTileEntityMixin` ([machine client sync](performance-and-behavior-changes.md#machines)); `MachineRedstoneControlMixin` (pauses MA's fuel machines on redstone through their `energy >= fuel usage` check, a MixinExtras `@Expression`), `MachineRedstoneSignalMixin` (Harvester and Soulium Spawner read the cached signal), `BaseTileEntityRedstoneMixin` (the cache on every Cucumber block entity) and `BaseTileEntityBlockMixin` (adds `neighborChanged` to Cucumber's `BaseTileEntityBlock` to drop it) ([redstone control](performance-and-behavior-changes.md#redstone-control)) |
 | `lib/MachineClientSync`, `RecipeSyncTracker` | Which of MA's machines skip their per-tick client updates, and how the Soulium Spawner tells its recipe changed |
-| `lib/redstone/` | [Redstone control](performance-and-behavior-changes.md#redstone-control): `RedstoneControl` (full, basic or native, from the config), `RedstoneMode` (a machine's mode under full control), `RedstoneStatus` (why redstone stops a machine), `MachineRedstone` (the check shared by all machine mixins, and reading/setting a machine's mode), `RedstoneSignalCache` (the cached signal), `RedstoneMachines` (the machines with redstone control), `ServerRedstoneSettings` (the server's redstone settings as the client knows them) |
+| `lib/redstone/` | [Redstone control](performance-and-behavior-changes.md#redstone-control): `RedstoneControl` (full, basic or native, from the config), `RedstoneMode` (a machine's mode under full control), `MachineRedstone` (the check shared by all machine mixins, and setting a machine's mode), `RedstoneSignalCache` (the cached signal), `RedstoneMachines` (the machines with redstone control), `ServerRedstoneSettings` (the server's redstone settings as the client knows them) |
 | `network/` | `ModNetwork` registers the payloads: `SetRedstoneModePayload` (client to server, a new mode from the tab, checked on the server) and `RedstoneSettingsPayload` (server to client on login, sent by `RedstoneSettingsSync`) |
 | `lib/AcceleratorRun`, `AcceleratorLight`, `NormalAcceleratorKind`, `DenseAcceleratorKind` | Growth cycle of a run of accelerators and their light, shared by MA's and the dense ones |
 | `client/` | Client-only handlers: `ModClientEvents` (mod bus: screens, renderers), `RedstoneModeTab` (the redstone mode tab on machine screens, drawn from `textures/gui/redstone_tab.png`) and `RedstoneModeTabEvents` (game bus: adds the tab, forgets the server's settings on logout) |
 | `compat/JeiCompat.java` | JEI plugin, including a GUI handler that keeps JEI's item list clear of the redstone mode tab |
-| `compat/jade/` | Jade plugin: the machine's redstone mode and why redstone stops it. `RedstoneDataProvider` runs on the server, `RedstoneComponentProvider` on the client |
 | `compat/automation/` | Mystical Automation: `AutomationRedstoneMachines` (its machines with redstone control) and `mixin/` (`AutomationRedstoneControlMixin`, `FertilizerTileEntityMixin`). These mixins are in their own config, `mysticalagricultureexpanded.automation.mixins.json`, which `neoforge.mods.toml` only applies when Automation is installed (`requiredMods`) |
 | `data/` | Datagen |
 

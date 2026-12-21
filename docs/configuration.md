@@ -27,7 +27,6 @@ and its players the same file. Every value is commented and range-checked in the
 | `Machines.defaultRedstoneMode` | `PAUSE_WHEN_POWERED` (`IGNORE`, `PAUSE_WHEN_POWERED`, `RUN_WHEN_POWERED`, `OFF`) | With `fullRedstoneControl`, the mode of machines nobody has picked one for. Changing it also changes those machines |
 | `Machines.basicRedstoneControl` | `true` | Only when `fullRedstoneControl` is off: the Essence Furnace, Seed Reprocessor, Soul Extractor and Ore Infuser, and Mystical Automation's Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator and Enchanternator pause while they get a redstone signal, like the Harvester, Soulium Spawner and Fertilizer already do. With both off, every machine reacts to redstone as in its own mod. [Basic redstone control](performance-and-behavior-changes.md#basic-redstone-control) |
 | `Machines.cacheRedstoneSignal` | `true` | Machines whose work depends on a redstone signal remember the signal and only check it again when a block next to them changes, instead of every tick |
-| `Machines.showRedstoneInJade` | `true` | Shows a machine's redstone mode in Jade (with `fullRedstoneControl`), and in red why redstone stops it: "Disabled by redstone", "Needs a redstone signal" or "Turned off". Also in Jade's own plugin settings |
 
 ## Turning features off
 

@@ -31,23 +31,9 @@ public final class MachineRedstone {
      * @param ownControl whether the machine pauses on redstone in its own mod
      */
     public static boolean isPaused(Level level, BlockPos pos, boolean ownControl) {
-        return status(level, pos, ownControl) != RedstoneStatus.ALLOWED;
-    }
-
-    /**
-     * Whether redstone lets the machine at this position work, and if not, why.
-     *
-     * @param ownControl whether the machine pauses on redstone in its own mod
-     */
-    public static RedstoneStatus status(Level level, BlockPos pos, boolean ownControl) {
         var tile = level.getBlockEntity(pos);
         var mode = ModConfigs.redstoneControl().modeOf(tile, ownControl);
-        return RedstoneStatus.of(mode, mode.readsSignal() && isPowered(level, pos, tile));
-    }
-
-    /** The mode the machine works by under full redstone control. */
-    public static RedstoneMode modeOf(BlockEntity tile) {
-        return RedstoneControl.FULL.modeOf(tile, false);
+        return !mode.allowsWork(mode.readsSignal() && isPowered(level, pos, tile));
     }
 
     /** Sets the machine's mode, saves it and sends it to the players who can see the machine. Server only. */

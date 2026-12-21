@@ -14,7 +14,7 @@ grow or are harvested.
 | No per-tick client sync | Performance | MA's Harvester, Essence Furnace, Soul Extractor, Seed Reprocessor, Ore Infuser and Soulium Spawner | `Machines.skipUnusedClientSync` | [Below](#machines) |
 | Item duplication fix | Bug fix | MA's Harvester | `Machines.fixHarvesterItemDuplication` | [Below](#item-duplication-fix) |
 | Cached redstone signal | Performance | Machines whose work depends on a redstone signal | `Machines.cacheRedstoneSignal` | [Below](#cached-redstone-signal) |
-| Redstone control | Behavior | MA's Harvester, Soulium Spawner, Essence Furnace, Seed Reprocessor, Soul Extractor and Ore Infuser; Mystical Automation's Fertilizer, Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator and Enchanternator | `Machines.fullRedstoneControl`, `defaultRedstoneMode`, `basicRedstoneControl`, `showRedstoneInJade` | [Below](#redstone-control) |
+| Redstone control | Behavior | MA's Harvester, Soulium Spawner, Essence Furnace, Seed Reprocessor, Soul Extractor and Ore Infuser; Mystical Automation's Fertilizer, Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator and Enchanternator | `Machines.fullRedstoneControl`, `defaultRedstoneMode`, `basicRedstoneControl` | [Below](#redstone-control) |
 
 The `GrowthAccelerators` options sit under one master switch, `GrowthAccelerators.enabled`, and the `Machines` ones
 under `Machines.enabled`. See [Configuration](configuration.md) for every option and its range.
@@ -121,7 +121,7 @@ Machines nobody has picked a mode for use `defaultRedstoneMode`, so changing tha
 Breaking a machine resets its mode. The server only accepts a change from a player who has that machine's screen
 open, and the tab only shows when the server has full redstone control on, whatever the client's own config says.
 
-![The Essence Furnace's screen with the redstone mode tab on its right edge, showing a redstone torch, and its tooltip: "Redstone: Pause When Powered. Works until it gets a redstone signal. Left-click: next mode, right-click: previous". Below, whether the machine works without and with a signal in each mode: Ignore Redstone yes and yes, Pause When Powered (default) yes and no, Run When Powered no and yes, Always Off no and no; and Jade on a powered Furnace: "Redstone: Pause When Powered", "Disabled by redstone"](images/full-redstone-control.png)
+![The Essence Furnace's screen with the redstone mode tab on its right edge, showing a redstone torch, and its tooltip: "Redstone: Pause When Powered. Works until it gets a redstone signal. Left-click: next mode, right-click: previous". Below, whether the machine works without and with a signal in each mode: Ignore Redstone yes and yes, Pause When Powered (default) yes and no, Run When Powered no and yes, Always Off no and no](images/full-redstone-control.png)
 
 #### Basic redstone control
 
@@ -129,16 +129,9 @@ With `fullRedstoneControl` off, every machine above pauses while it gets a signa
 Agriculture. There's no tab. Modes picked earlier are kept, and come back if full redstone control is turned on
 again.
 
-![Basic redstone control: an Essence Furnace next to a redstone block. In Mystical Agriculture it keeps working; in MA: Expanded it shows its off face and Jade says "Disabled by redstone". Below, the machines that pause on a signal in Mystical Agriculture and in MA: Expanded](images/machine-redstone.png)
+![Basic redstone control: an Essence Furnace next to a redstone block. In Mystical Agriculture it keeps working; in MA: Expanded it shows its off face and pauses. Below, the machines that pause on a signal in Mystical Agriculture and in MA: Expanded](images/machine-redstone.png)
 
-#### Jade
-
-With [Jade](https://modrinth.com/mod/jade) installed, looking at a machine shows its mode (with full redstone control)
-and, in red, why redstone is stopping it: "Disabled by redstone", "Needs a redstone signal" or "Turned off". It can be
-turned off with `Machines.showRedstoneInJade` or in Jade's plugin settings.
-
-Options: `Machines.fullRedstoneControl`, `Machines.defaultRedstoneMode`, `Machines.basicRedstoneControl`,
-`Machines.showRedstoneInJade`.
+Options: `Machines.fullRedstoneControl`, `Machines.defaultRedstoneMode`, `Machines.basicRedstoneControl`.
 
 ### Light when active
 

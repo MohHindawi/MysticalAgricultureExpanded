@@ -24,7 +24,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-/** The machines that pause on a redstone signal (see {@link MachineRedstone}), for the Jade integration. */
+/** The machines that pause on a redstone signal (see {@link MachineRedstone}): the machine mixins, the redstone mode tab and the server's check of a new mode. */
 public final class RedstoneMachines {
     /**
      * @param ownControl whether it pauses on redstone in its own mod, rather than through {@code Machines.redstoneControl}
