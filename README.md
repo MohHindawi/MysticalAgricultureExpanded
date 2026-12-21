@@ -27,6 +27,7 @@ Changes to existing blocks of Mystical Agriculture and Mystical Automation. Each
 | [Grouped runs](#growth-accelerators) | Performance | Growth Accelerators |
 | [No ticks for grown plants](#growth-accelerators) | Performance | Growth Accelerators |
 | [Redstone control](#redstone-control) | Behavior | 13 machines of MA and Mystical Automation |
+| [Screen layout](#screen-layout) | Behavior | Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner, Harvester |
 | [No per-tick client updates](#performance) | Performance | Harvester, Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner |
 | [Cached redstone signal](#performance) | Performance | Machines whose work depends on redstone |
 
@@ -51,7 +52,7 @@ Dense Growth Accelerators get the same changes. Plants grow exactly as fast as b
 #### [Redstone control](docs/performance-and-behavior-changes.md#redstone-control)
 
 - **A redstone mode per machine**: a tab on top of the machine's screen picks Ignore Redstone, Pause When
-  Powered (the default), Run When Powered or Always Off. Click for the next mode, right-click or Shift-click for the previous one.
+  Powered (the default), Run When Powered, Pulse (one operation per redstone pulse) or Always Off. Click for the next mode, right-click or Shift-click for the previous one.
 - **Covers 13 machines**:
   - Mystical Agriculture: Harvester, Soulium Spawner, Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser
   - Mystical Automation: Fertilizer, Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator,
@@ -60,9 +61,15 @@ Dense Growth Accelerators get the same changes. Plants grow exactly as fast as b
   both off, machines react to redstone as in their own mods.
 - **While stopped**: the machine shows its off face, keeps burning fuel into its energy and keeps its progress.
 
-![The Essence Furnace's screen with the redstone mode tab on top, showing a redstone torch, and its tooltip: "Redstone: Pause When Powered. Works until it gets a redstone signal. Left-click: next mode, right-click: previous". Below, whether the machine works without and with a signal in each mode: Ignore Redstone yes and yes, Pause When Powered (default) yes and no, Run When Powered no and yes, Always Off no and no](docs/images/full-redstone-control.png)
+![The Essence Furnace's rearranged screen, its energy bar above an empty fuel slot showing a coal outline on the left, with the redstone mode tab on top, showing a redstone torch, and its tooltip: "Redstone: Pause When Powered. Works until it gets a redstone signal. Left-click: next mode, right-click: previous". Below, whether the machine works without and with a signal in each mode: Ignore Redstone yes and yes, Pause When Powered (default) yes and no, Run When Powered no and yes, Pulse no and once per pulse, Always Off no and no](docs/images/full-redstone-control.png)
 
 ![Basic redstone control: an Essence Furnace next to a redstone block. In Mystical Agriculture it keeps working; in MA: Expanded it shows its off face and pauses. Below, a table of the machines that pause on a signal: the Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator and Enchanternator go from No to Yes; the Harvester, Soulium Spawner and Fertilizer already did](docs/images/machine-redstone.png)
+
+#### [Screen layout](docs/performance-and-behavior-changes.md#screen-layout)
+
+- **Tidier screens** for the Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner and
+  Harvester: energy bar and fuel slot in a column on the left, the machine's slots centred, no burn flame.
+- **Empty fuel slot**: shows a coal outline, and the fuel left on hover.
 
 #### [Performance](docs/performance-and-behavior-changes.md#machines)
 
@@ -117,6 +124,7 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 	enabled = true                    # all fixes on/off
 	skipUnusedClientSync = true
 	fixHarvesterItemDuplication = true
+	rearrangeScreens = true           # tidier machine screens
 	fullRedstoneControl = true        # a redstone mode per machine
 	defaultRedstoneMode = "PAUSE_WHEN_POWERED"
 	basicRedstoneControl = true       # when full is off: every machine pauses while powered

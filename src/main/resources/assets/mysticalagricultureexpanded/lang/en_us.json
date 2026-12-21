@@ -22,6 +22,8 @@
   "redstone_mode.mysticalagricultureexpanded.pause_when_powered.desc": "Works until it gets a redstone signal.",
   "redstone_mode.mysticalagricultureexpanded.run_when_powered": "Run When Powered",
   "redstone_mode.mysticalagricultureexpanded.run_when_powered.desc": "Works only while it gets a redstone signal.",
+  "redstone_mode.mysticalagricultureexpanded.pulse": "Pulse",
+  "redstone_mode.mysticalagricultureexpanded.pulse.desc": "Does one operation for each redstone pulse.",
   "redstone_mode.mysticalagricultureexpanded.off": "Always Off",
   "redstone_mode.mysticalagricultureexpanded.off.desc": "Never works."
 }

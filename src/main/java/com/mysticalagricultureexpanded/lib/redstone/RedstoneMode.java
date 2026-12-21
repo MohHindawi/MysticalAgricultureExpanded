@@ -15,6 +15,8 @@ public enum RedstoneMode implements StringRepresentable {
     PAUSE_WHEN_POWERED("pause_when_powered"),
     /** Works only while it gets a signal. */
     RUN_WHEN_POWERED("run_when_powered"),
+    /** Does one operation for each redstone pulse: a signal that turns on after being off. */
+    PULSE("pulse"),
     /** Never works. */
     OFF("off");
 
@@ -39,6 +41,11 @@ public enum RedstoneMode implements StringRepresentable {
         return this == PAUSE_WHEN_POWERED || this == RUN_WHEN_POWERED;
     }
 
+    /** Whether the machine works one operation at a time, on redstone pulses ({@link PulseState}). */
+    public boolean countsPulses() {
+        return this == PULSE;
+    }
+
     /** Whether the machine may work with this signal. */
     public boolean allowsWork(boolean powered) {
         return switch (this) {
@@ -46,6 +53,8 @@ public enum RedstoneMode implements StringRepresentable {
             case PAUSE_WHEN_POWERED -> !powered;
             case RUN_WHEN_POWERED -> powered;
             case OFF -> false;
+            // Decided by its charge, not the signal: see MachineRedstone
+            case PULSE -> false;
         };
     }
 

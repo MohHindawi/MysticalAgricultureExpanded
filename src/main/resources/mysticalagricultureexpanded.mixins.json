@@ -9,9 +9,16 @@
     "GrowthAcceleratorBlockAccessor",
     "GrowthAcceleratorBlockMixin",
     "HarvesterTileEntityMixin",
+    "MachinePulseMixin",
     "MachineRedstoneControlMixin",
     "MachineRedstoneSignalMixin",
+    "SlotAccessor",
     "SouliumSpawnerTileEntityMixin"
+  ],
+  "client": [
+    "client.MachineScreenMixin",
+    "client.MachineScreenProgressMixin",
+    "client.SouliumSpawnerScreenMixin"
   ],
   "minVersion": "0.8",
   "mixinextras": {

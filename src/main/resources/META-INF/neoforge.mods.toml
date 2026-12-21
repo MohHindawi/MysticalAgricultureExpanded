@@ -19,6 +19,11 @@ license="${mod_license}"
     config="${mod_id}.automation.mixins.json"
     requiredMods=["mysticalautomation"]
 
+# Only applied when JEI is installed
+[[mixins]]
+    config="${mod_id}.jei.mixins.json"
+    requiredMods=["jei"]
+
     [[dependencies.${mod_id}]]
         modId="neoforge"
         type="required"

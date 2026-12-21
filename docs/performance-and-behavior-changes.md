@@ -13,6 +13,7 @@ grow or are harvested.
 | No zero-delay cycles | Behavior | MA's Growth Accelerators, Dense Growth Accelerators | none, see below | [Below](#no-zero-delay-cycles) |
 | No per-tick client sync | Performance | MA's Harvester, Essence Furnace, Soul Extractor, Seed Reprocessor, Ore Infuser and Soulium Spawner | `Machines.skipUnusedClientSync` | [Below](#machines) |
 | Item duplication fix | Bug fix | MA's Harvester | `Machines.fixHarvesterItemDuplication` | [Below](#item-duplication-fix) |
+| Screen layout | Behavior | MA's Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner and Harvester | `Machines.rearrangeScreens` | [Below](#screen-layout) |
 | Cached redstone signal | Performance | Machines whose work depends on a redstone signal | `Machines.cacheRedstoneSignal` | [Below](#cached-redstone-signal) |
 | Redstone control | Behavior | MA's Harvester, Soulium Spawner, Essence Furnace, Seed Reprocessor, Soul Extractor and Ore Infuser; Mystical Automation's Fertilizer, Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator and Enchanternator | `Machines.fullRedstoneControl`, `defaultRedstoneMode`, `basicRedstoneControl` | [Below](#redstone-control) |
 
@@ -76,7 +77,8 @@ powers when it turns on or off, which is also how redstone lamps and pistons rea
 resumes on the same tick as before.
 
 This applies to every machine whose redstone mode reads the signal (Pause When Powered or Run When Powered, see
-[Redstone control](#redstone-control)); machines set to Ignore Redstone or Always Off don't check it at all.
+[Redstone control](#redstone-control)); machines set to Ignore Redstone or Always Off don't check it at all, and
+machines set to Pulse only check it when a block next to them changes, whatever this option says.
 
 Option: `Machines.cacheRedstoneSignal`.
 
@@ -115,13 +117,19 @@ it does.
 | Ignore Redstone | Gunpowder | With or without a signal |
 | Pause When Powered (default) | Redstone Torch | Until it gets a signal |
 | Run When Powered | Redstone Dust | Only while it gets a signal |
+| Pulse | Redstone Repeater | One operation for each redstone pulse |
 | Always Off | Barrier | Never |
+
+In Pulse mode a signal that turns on after being off charges the machine, and it does one operation (smelts one item,
+spawns one mob, harvests one plant and so on) as soon as it can, then waits for the next pulse. Pulses that come in
+before the charge is used are not counted, and a signal that is already on when the mode is picked doesn't count as
+one.
 
 Machines nobody has picked a mode for use `defaultRedstoneMode`, so changing that option changes all of them.
 Breaking a machine resets its mode. The server only accepts a change from a player who has that machine's screen
 open, and the tab only shows when the server has full redstone control on, whatever the client's own config says.
 
-![The Essence Furnace's screen with the redstone mode tab on top, showing a redstone torch, and its tooltip: "Redstone: Pause When Powered. Works until it gets a redstone signal. Left-click: next mode, right-click: previous". Below, whether the machine works without and with a signal in each mode: Ignore Redstone yes and yes, Pause When Powered (default) yes and no, Run When Powered no and yes, Always Off no and no](images/full-redstone-control.png)
+![The Essence Furnace's rearranged screen, its energy bar above an empty fuel slot showing a coal outline on the left, with the redstone mode tab on top, showing a redstone torch, and its tooltip: "Redstone: Pause When Powered. Works until it gets a redstone signal. Left-click: next mode, right-click: previous". Below, whether the machine works without and with a signal in each mode: Ignore Redstone yes and yes, Pause When Powered (default) yes and no, Run When Powered no and yes, Pulse no and once per pulse, Always Off no and no](images/full-redstone-control.png)
 
 #### Basic redstone control
 
@@ -132,6 +140,18 @@ again.
 ![Basic redstone control: an Essence Furnace next to a redstone block. In Mystical Agriculture it keeps working; in MA: Expanded it shows its off face and pauses. Below, the machines that pause on a signal in Mystical Agriculture and in MA: Expanded](images/machine-redstone.png)
 
 Options: `Machines.fullRedstoneControl`, `Machines.defaultRedstoneMode`, `Machines.basicRedstoneControl`.
+
+### Screen layout
+
+The screens of MA's Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner and Harvester
+are rearranged: the energy bar is shorter and sits above the fuel slot in a column on the left, the title lines up
+with the top of the bar, and the machine's own slots, progress arrow and output are centred in the space left. The
+burn flame is left out; an empty fuel slot shows a coal outline instead, and hovering it shows the fuel left, as the
+flame did. JEI's recipe click areas move with the arrows. The upgrade slot stays where it was.
+
+Only the client's config matters, so players can turn it off for themselves.
+
+Option: `Machines.rearrangeScreens`.
 
 ### Light when active
 
@@ -169,7 +189,7 @@ Option: `Machines.fixHarvesterItemDuplication`.
 - Ranges, MA's cycle length and its config, and which blocks count as plants.
 - How a crux works with MA's accelerators.
 - How MA's and Mystical Automation's machines work: their speed, range, fuel use and recipes, and how the Harvester
-  checks its area. The only difference is how they [react to redstone](#redstone-control).
+  checks its area. The only differences are how they [react to redstone](#redstone-control) and [how their screens look](#screen-layout).
 
 ## Adding or removing the mod
 

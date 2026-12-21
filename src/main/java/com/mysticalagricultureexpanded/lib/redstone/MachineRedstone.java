@@ -21,6 +21,10 @@ import org.jspecify.annotations.Nullable;
  * tick. With {@code Machines.cacheRedstoneSignal} the block entity remembers the result ({@link RedstoneSignalCache})
  * until a block next to it changes. Vanilla redstone always notifies the blocks it powers that way, which is also what
  * redstone lamps and pistons rely on. Modes that don't depend on the signal don't check it at all.
+ * <p>
+ * In {@link RedstoneMode#PULSE} the signal is only read when a block next to the machine changes: a signal turning on
+ * charges the machine ({@link PulseState}), which then works until the machine mixins report a finished operation
+ * ({@link #onOperationDone}).
  */
 public final class MachineRedstone {
     private MachineRedstone() { }
@@ -33,6 +37,10 @@ public final class MachineRedstone {
     public static boolean isPaused(Level level, BlockPos pos, boolean ownControl) {
         var tile = level.getBlockEntity(pos);
         var mode = ModConfigs.redstoneControl().modeOf(tile, ownControl);
+
+        if (mode.countsPulses())
+            return tile == null || !pulseState(tile).charged();
+
         return !mode.allowsWork(mode.readsSignal() && isPowered(level, pos, tile));
     }
 
@@ -40,12 +48,54 @@ public final class MachineRedstone {
     public static void setMode(BlockEntity tile, RedstoneMode mode) {
         tile.setData(ModAttachmentTypes.REDSTONE_MODE, mode);
         tile.syncData(ModAttachmentTypes.REDSTONE_MODE);
+
+        // A signal that's already on when pulse mode is picked isn't a pulse
+        var level = tile.getLevel();
+        if (mode.countsPulses() && level != null)
+            tile.setData(ModAttachmentTypes.PULSE_STATE, new PulseState(false, level.hasNeighborSignal(tile.getBlockPos())));
+        else
+            tile.removeData(ModAttachmentTypes.PULSE_STATE);
     }
 
-    /** Called when a block next to a Cucumber block changes; drops the signal its block entity remembers. */
+    /**
+     * Called when a block next to a Cucumber block changes: drops the signal its block entity remembers, and charges a
+     * machine in pulse mode if its signal just turned on.
+     */
     public static void onNeighborChanged(Level level, BlockPos pos) {
-        if (ModConfigs.machinesCacheRedstoneSignal() && level.getBlockEntity(pos) instanceof RedstoneSignalCache cache)
+        var tile = level.getBlockEntity(pos);
+
+        if (ModConfigs.machinesCacheRedstoneSignal() && tile instanceof RedstoneSignalCache cache)
             cache.mysticalagricultureexpanded$forgetNeighborSignal();
+
+        if (!level.isClientSide() && tile != null && countsPulses(tile)) {
+            var state = pulseState(tile);
+            var next = state.withSignal(level.hasNeighborSignal(pos));
+
+            if (!next.equals(state))
+                tile.setData(ModAttachmentTypes.PULSE_STATE, next);
+        }
+    }
+
+    /**
+     * Called by the machine mixins when the machine at this position finishes an operation; a machine in pulse mode
+     * uses up its charge.
+     */
+    public static void onOperationDone(Level level, BlockPos pos) {
+        var tile = level.getBlockEntity(pos);
+
+        if (tile != null && countsPulses(tile) && pulseState(tile).charged())
+            tile.setData(ModAttachmentTypes.PULSE_STATE, pulseState(tile).discharged());
+    }
+
+    /** Whether this is one of the machines and works by pulses. */
+    private static boolean countsPulses(BlockEntity tile) {
+        var machine = RedstoneMachines.byTile(tile);
+        return machine != null && ModConfigs.redstoneControl().modeOf(tile, machine.ownControl()).countsPulses();
+    }
+
+    private static PulseState pulseState(BlockEntity tile) {
+        var state = tile.getExistingDataOrNull(ModAttachmentTypes.PULSE_STATE);
+        return state != null ? state : PulseState.NONE;
     }
 
     /** Whether the machine gets a redstone signal, from its block entity's cache when that's on. */

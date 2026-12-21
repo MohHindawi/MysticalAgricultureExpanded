@@ -1,6 +1,7 @@
 package com.mysticalagricultureexpanded.init;
 
 import com.mysticalagricultureexpanded.MysticalAgricultureExpanded;
+import com.mysticalagricultureexpanded.lib.redstone.PulseState;
 import com.mysticalagricultureexpanded.lib.redstone.RedstoneMode;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -19,6 +20,12 @@ public final class ModAttachmentTypes {
             () -> AttachmentType.builder(() -> RedstoneMode.PAUSE_WHEN_POWERED)
                     .serialize(RedstoneMode.CODEC.fieldOf("mode"))
                     .sync(RedstoneMode.STREAM_CODEC)
+                    .build());
+
+    /** A machine's pulse charge in {@link RedstoneMode#PULSE}. Saved with the machine; clients don't need it. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<PulseState>> PULSE_STATE = REGISTRY.register("pulse_state",
+            () -> AttachmentType.builder(() -> PulseState.NONE)
+                    .serialize(PulseState.CODEC)
                     .build());
 
     private ModAttachmentTypes() { }

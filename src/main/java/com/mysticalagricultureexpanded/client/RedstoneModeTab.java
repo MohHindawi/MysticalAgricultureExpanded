@@ -158,6 +158,7 @@ public final class RedstoneModeTab extends AbstractButton {
             case IGNORE -> Items.GUNPOWDER;
             case PAUSE_WHEN_POWERED -> Items.REDSTONE_TORCH;
             case RUN_WHEN_POWERED -> Items.REDSTONE;
+            case PULSE -> Items.REPEATER;
             case OFF -> Items.BARRIER;
         });
     }

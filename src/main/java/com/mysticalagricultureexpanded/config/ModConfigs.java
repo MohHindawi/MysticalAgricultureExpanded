@@ -42,6 +42,7 @@ public final class ModConfigs {
     public static final ModConfigSpec.BooleanValue MACHINE_CHANGES_ENABLED;
     public static final ModConfigSpec.BooleanValue MACHINE_SKIP_CLIENT_SYNC;
     public static final ModConfigSpec.BooleanValue HARVESTER_FIX_DUPLICATION;
+    public static final ModConfigSpec.BooleanValue MACHINE_REARRANGE_SCREENS;
     public static final ModConfigSpec.BooleanValue MACHINE_FULL_REDSTONE_CONTROL;
     public static final ModConfigSpec.EnumValue<RedstoneMode> MACHINE_DEFAULT_REDSTONE_MODE;
     public static final ModConfigSpec.BooleanValue MACHINE_BASIC_REDSTONE_CONTROL;
@@ -120,13 +121,21 @@ public final class ModConfigs {
                 .comment("Fixes MA's Harvester creating extra items when a drop is split between a partly filled slot",
                         "and an empty one.")
                 .define("fixHarvesterItemDuplication", true);
+        MACHINE_REARRANGE_SCREENS = common
+                .comment("Rearranges the screens of MA's Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser,",
+                        "Soulium Spawner and Harvester: the energy bar and the fuel slot in a column on the left, the",
+                        "title lined up with the top of the bar, and the machine's slots centred. The burn flame is left",
+                        "out; an empty fuel slot shows a coal outline, and the fuel left while the mouse is over it.",
+                        "Only changes how the screens look, so it can differ between a server and its players.")
+                .define("rearrangeScreens", true);
         MACHINE_FULL_REDSTONE_CONTROL = common
                 .comment("Gives each fuel-powered machine of MA and Mystical Automation its own redstone mode, set from",
-                        "a tab on the right of its screen: ignore redstone, pause when powered, run when powered,",
-                        "or off. Covers the Harvester, Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser and",
-                        "Soulium Spawner, and Automation's Farmer, Fertilizer, Infuser, Crafter, Infusion Altarnator,",
-                        "Awakening Altarnator and Enchanternator. A stopped machine keeps burning fuel and keeps its",
-                        "progress. When off, basicRedstoneControl applies; modes already set are kept for when it's back on.")
+                        "a tab on top of its screen: ignore redstone, pause when powered, run when powered, one",
+                        "operation per redstone pulse, or off. Covers the Harvester, Essence Furnace, Seed Reprocessor,",
+                        "Soul Extractor, Ore Infuser and Soulium Spawner, and Automation's Farmer, Fertilizer, Infuser,",
+                        "Crafter, Infusion Altarnator, Awakening Altarnator and Enchanternator. A stopped machine keeps",
+                        "burning fuel and keeps its progress. When off, basicRedstoneControl applies; modes already set",
+                        "are kept for when it's back on.")
                 .define("fullRedstoneControl", true);
         MACHINE_DEFAULT_REDSTONE_MODE = common
                 .comment("The redstone mode of machines nobody has set one for, with fullRedstoneControl.",
@@ -215,6 +224,11 @@ public final class ModConfigs {
     /** Whether MA's Harvester puts only the rest of a split drop into an empty slot (see {@code HarvesterTileEntityMixin}). */
     public static boolean harvesterFixesDuplication() {
         return MACHINE_CHANGES_ENABLED.get() && HARVESTER_FIX_DUPLICATION.get();
+    }
+
+    /** Whether MA's machine screens use the layout of {@code MachineScreenLayout}. */
+    public static boolean machinesRearrangeScreens() {
+        return MACHINE_CHANGES_ENABLED.get() && MACHINE_REARRANGE_SCREENS.get();
     }
 
     /** Whether MA's machines skip the client updates nothing reads (see {@code MachineClientSync}). */

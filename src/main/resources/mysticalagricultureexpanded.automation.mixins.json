@@ -3,8 +3,10 @@
   "package": "com.mysticalagricultureexpanded.compat.automation.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "AutomationPulseMixin",
     "AutomationRedstoneControlMixin",
-    "FertilizerTileEntityMixin"
+    "FertilizerTileEntityMixin",
+    "InfuserTileEntityMixin"
   ],
   "minVersion": "0.8",
   "mixinextras": {
