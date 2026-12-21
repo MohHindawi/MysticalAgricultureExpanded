@@ -121,6 +121,7 @@ dependencies {
     // Only present in the dev environment, not required by the mod at runtime
     localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
     localRuntime "maven.modrinth:mystical-automation:${mysticalautomation_version}"
+    localRuntime "maven.modrinth:mystical-agradditions:${mysticalagradditions_version}"
     localRuntime "vazkii.patchouli:patchouli-neoforge:${patchouli_version}"
 }
 
