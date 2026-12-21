@@ -31,10 +31,10 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The redstone mode tab on top of a machine's screen, under full redstone control, drawn like the creative
- * inventory's tabs but a few rows shorter: it sits behind the screen's top edge and comes forward while the mouse is
- * over it (or it has keyboard focus), so a click doesn't leave it highlighted. The screen moves down to make room for
- * it when the window has the room. The icon is an item. Left-click (or Enter/Space) picks the next mode, right-click or
+ * The redstone mode tab on top of a machine's screen, under full redstone control, drawn with the creative inventory's
+ * tab sprites but square and without their rise: it sits behind the screen's top edge and comes forward over it while
+ * the mouse is over it (or it has keyboard focus), with its top edge staying put, so a click doesn't leave it
+ * highlighted. The screen moves down to make room for it when the window has the room. The icon is an item. Left-click (or Enter/Space) picks the next mode, right-click or
  * Shift the previous one.
  */
 public final class RedstoneModeTab extends AbstractButton {
@@ -42,15 +42,18 @@ public final class RedstoneModeTab extends AbstractButton {
     private static final Identifier SPRITE_HIGHLIGHTED = Identifier.withDefaultNamespace("container/creative_inventory/tab_top_selected_7");
     private static final int WIDTH = 26;
     private static final int SPRITE_HEIGHT = 32;
-    /** Rows of the tab above the screen; the rest are behind its top edge, or over it when highlighted. */
-    private static final int HEIGHT = 24;
+    /** Rows of the tab above the screen, as many as it's wide; the rest are behind its top edge. */
+    private static final int HEIGHT = WIDTH;
     /** Rows over the screen's top edge when highlighted. */
     private static final int OVERLAP = 4;
-    /** The sprite is drawn without these rows of its plain middle, starting this many rows from its top. */
+    /** Empty rows at the top of the unhighlighted sprite, which make vanilla's highlighted tab rise; left out. */
+    private static final int SPRITE_TOP = 2;
+    /** The highlighted sprite is drawn without these rows of its plain middle, starting this many rows from its top. */
     private static final int CUT_ROWS = SPRITE_HEIGHT - OVERLAP - HEIGHT;
     private static final int CUT_FROM = 12;
+    /** Centred in the tab, below its 3-row top border. */
     private static final int ICON_X = 5;
-    private static final int ICON_Y = 5;
+    private static final int ICON_Y = 7;
     /** How long a picked mode is shown before the server's answer, if it never comes. */
     private static final long PENDING_MILLIS = 1000;
 
@@ -153,10 +156,13 @@ public final class RedstoneModeTab extends AbstractButton {
 
         // Highlighted it comes over the screen's top edge; otherwise only the rows above the screen show, as if the rest
         // were behind it
-        if (this.isHighlighted())
-            extractSprite(gfx, SPRITE_HIGHLIGHTED, x, y, HEIGHT + OVERLAP);
-        else
-            extractSprite(gfx, SPRITE, x, y, HEIGHT);
+        if (this.isHighlighted()) {
+            gfx.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITE_HIGHLIGHTED, WIDTH, SPRITE_HEIGHT, 0, 0, x, y, WIDTH, CUT_FROM);
+            gfx.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITE_HIGHLIGHTED, WIDTH, SPRITE_HEIGHT, 0, CUT_FROM + CUT_ROWS,
+                    x, y + CUT_FROM, WIDTH, HEIGHT + OVERLAP - CUT_FROM);
+        } else {
+            gfx.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITE, WIDTH, SPRITE_HEIGHT, 0, SPRITE_TOP, x, y, WIDTH, HEIGHT);
+        }
 
         gfx.fakeItem(icon(mode), x + ICON_X, y + ICON_Y);
 
@@ -169,12 +175,6 @@ public final class RedstoneModeTab extends AbstractButton {
             );
             gfx.setTooltipForNextFrame(font, lines, Optional.empty(), mouseX, mouseY);
         }
-    }
-
-    /** The sprite's top, then its rows after the cut, down to this height. */
-    private static void extractSprite(GuiGraphicsExtractor gfx, Identifier sprite, int x, int y, int height) {
-        gfx.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, WIDTH, SPRITE_HEIGHT, 0, 0, x, y, WIDTH, CUT_FROM);
-        gfx.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, WIDTH, SPRITE_HEIGHT, 0, CUT_FROM + CUT_ROWS, x, y + CUT_FROM, WIDTH, height - CUT_FROM);
     }
 
     /** Hovered, or focused by keyboard; focus left over from a click doesn't count. */

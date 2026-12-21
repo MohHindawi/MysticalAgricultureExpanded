@@ -150,8 +150,8 @@ moved up under the title. The screens get 16 rows shorter (the Harvester's 19), 
 with them. The burn flame is left out; an empty fuel slot shows a coal outline instead, and hovering it shows the fuel left, as the
 flame did. JEI's recipe click areas move with the arrows. The upgrade slot stays where it was.
 
-The redstone mode tab is a few rows shorter than the creative inventory's tabs, and a screen with a tab moves down
-so the tab fits in the window too, as far as the window's height allows.
+The redstone mode tab is square, and stays in place when hovered instead of rising like the creative inventory's
+tabs. A screen with a tab moves down so the tab fits in the window too, as far as the window's height allows.
 
 Only the client's config matters, so players can turn it off for themselves.
 
