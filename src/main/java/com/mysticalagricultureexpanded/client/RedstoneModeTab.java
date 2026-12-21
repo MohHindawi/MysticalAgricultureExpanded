@@ -31,21 +31,20 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The redstone mode tab on the right edge of a machine's screen, under full redstone control. It's drawn in MA's
- * (vanilla's) panel style and joins the screen's border; the icon is an item, and hovering it highlights it the way a
- * slot is highlighted. Left-click (or Enter/Space) picks the next mode, right-click or Shift the previous one.
+ * The redstone mode tab on top of a machine's screen, under full redstone control, drawn like the creative
+ * inventory's tabs: it sits behind the screen's top edge and comes forward while the mouse is over it (or it has
+ * keyboard focus), so a click doesn't leave it highlighted. The icon is an item. Left-click (or Enter/Space) picks the
+ * next mode, right-click or Shift the previous one.
  */
 public final class RedstoneModeTab extends AbstractButton {
-    private static final Identifier TEXTURE = MysticalAgricultureExpanded.resource("textures/gui/redstone_tab.png");
-    private static final Identifier HIGHLIGHT_BACK = Identifier.withDefaultNamespace("container/slot_highlight_back");
-    private static final Identifier HIGHLIGHT_FRONT = Identifier.withDefaultNamespace("container/slot_highlight_front");
-    private static final int SIZE = 24;
-    private static final int TEXTURE_SIZE = 32;
-    /** Columns of the tab drawn over the screen's right border, so it joins the panel. */
-    private static final int OVERLAP = 3;
-    /** Rows between the top of the screen and the tab, so it sits next to the screen's first row of slots. */
-    private static final int TOP = 4;
-    private static final int ICON_OFFSET = 4;
+    private static final Identifier SPRITE = Identifier.withDefaultNamespace("container/creative_inventory/tab_top_unselected_7");
+    private static final Identifier SPRITE_HIGHLIGHTED = Identifier.withDefaultNamespace("container/creative_inventory/tab_top_selected_7");
+    private static final int WIDTH = 26;
+    private static final int SPRITE_HEIGHT = 32;
+    /** Rows of the tab above the screen; the rest are behind its top edge, or over it when highlighted. */
+    private static final int HEIGHT = 28;
+    private static final int ICON_X = 5;
+    private static final int ICON_Y = 9;
     /** How long a picked mode is shown before the server's answer, if it never comes. */
     private static final long PENDING_MILLIS = 1000;
 
@@ -59,7 +58,7 @@ public final class RedstoneModeTab extends AbstractButton {
     private long pendingUntil;
 
     private RedstoneModeTab(int x, int y, BlockEntity tile) {
-        super(x, y, SIZE - OVERLAP, SIZE, TITLE);
+        super(x, y, WIDTH, HEIGHT, TITLE);
         this.tile = tile;
     }
 
@@ -74,8 +73,10 @@ public final class RedstoneModeTab extends AbstractButton {
         if (tile == null || RedstoneMachines.byTile(tile) == null)
             return null;
 
-        // The button starts after the overlap: clicks on the screen's own border still go to the screen
-        return new RedstoneModeTab(screen.getLeftPos() + screen.getImageWidth(), screen.getTopPos() + TOP, tile);
+        // Right-aligned like the creative inventory's last tab; the button ends at the screen, so clicks on the screen
+        // still go to it
+        var x = screen.getLeftPos() + screen.getImageWidth() - WIDTH;
+        return new RedstoneModeTab(x, screen.getTopPos() - HEIGHT, tile);
     }
 
     /** The area the tab covers, for JEI to keep its overlays out of. */
@@ -118,22 +119,16 @@ public final class RedstoneModeTab extends AbstractButton {
 
     @Override
     protected void extractContents(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float a) {
-        int x = this.getX() - OVERLAP;
+        int x = this.getX();
         int y = this.getY();
-        int iconX = x + ICON_OFFSET;
-        int iconY = y + ICON_OFFSET;
         var mode = this.mode();
-        var highlighted = this.isHoveredOrFocused();
 
-        gfx.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, SIZE, SIZE, TEXTURE_SIZE, TEXTURE_SIZE);
+        if (this.isHighlighted())
+            gfx.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITE_HIGHLIGHTED, x, y, WIDTH, SPRITE_HEIGHT);
+        else // only the rows above the screen, as if the rest were behind it
+            gfx.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITE, WIDTH, SPRITE_HEIGHT, 0, 0, x, y, WIDTH, HEIGHT);
 
-        if (highlighted)
-            gfx.blitSprite(RenderPipelines.GUI_TEXTURED, HIGHLIGHT_BACK, iconX - 4, iconY - 4, 24, 24);
-
-        gfx.fakeItem(icon(mode), iconX, iconY);
-
-        if (highlighted)
-            gfx.blitSprite(RenderPipelines.GUI_TEXTURED, HIGHLIGHT_FRONT, iconX - 4, iconY - 4, 24, 24);
+        gfx.fakeItem(icon(mode), x + ICON_X, y + ICON_Y);
 
         if (this.isHovered()) {
             var font = Minecraft.getInstance().font;
@@ -144,6 +139,11 @@ public final class RedstoneModeTab extends AbstractButton {
             );
             gfx.setTooltipForNextFrame(font, lines, Optional.empty(), mouseX, mouseY);
         }
+    }
+
+    /** Hovered, or focused by keyboard; focus left over from a click doesn't count. */
+    private boolean isHighlighted() {
+        return this.isHovered() || this.isFocused() && Minecraft.getInstance().getLastInputType().isKeyboard();
     }
 
     @Override

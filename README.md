@@ -50,7 +50,7 @@ Dense Growth Accelerators get the same changes. Plants grow exactly as fast as b
 
 #### [Redstone control](docs/performance-and-behavior-changes.md#redstone-control)
 
-- **A redstone mode per machine**: a tab on the right of the machine's screen picks Ignore Redstone, Pause When
+- **A redstone mode per machine**: a tab on top of the machine's screen picks Ignore Redstone, Pause When
   Powered (the default), Run When Powered or Always Off. Click for the next mode, right-click or Shift-click for the previous one.
 - **Covers 13 machines**:
   - Mystical Agriculture: Harvester, Soulium Spawner, Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser
@@ -60,7 +60,7 @@ Dense Growth Accelerators get the same changes. Plants grow exactly as fast as b
   both off, machines react to redstone as in their own mods.
 - **While stopped**: the machine shows its off face, keeps burning fuel into its energy and keeps its progress.
 
-![The Essence Furnace's screen with the redstone mode tab on its right edge, showing a redstone torch, and its tooltip: "Redstone: Pause When Powered. Works until it gets a redstone signal. Left-click: next mode, right-click: previous". Below, whether the machine works without and with a signal in each mode: Ignore Redstone yes and yes, Pause When Powered (default) yes and no, Run When Powered no and yes, Always Off no and no](docs/images/full-redstone-control.png)
+![The Essence Furnace's screen with the redstone mode tab on top, showing a redstone torch, and its tooltip: "Redstone: Pause When Powered. Works until it gets a redstone signal. Left-click: next mode, right-click: previous". Below, whether the machine works without and with a signal in each mode: Ignore Redstone yes and yes, Pause When Powered (default) yes and no, Run When Powered no and yes, Always Off no and no](docs/images/full-redstone-control.png)
 
 ![Basic redstone control: an Essence Furnace next to a redstone block. In Mystical Agriculture it keeps working; in MA: Expanded it shows its off face and pauses. Below, a table of the machines that pause on a signal: the Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator and Enchanternator go from No to Yes; the Harvester, Soulium Spawner and Fertilizer already did](docs/images/machine-redstone.png)
 
@@ -153,7 +153,7 @@ Growth Accelerator textures by BlakeBr0, used under the
 The images in `docs/images/` also show Mystical Agriculture's Growth Accelerator and machine textures and Essence
 Furnace screen, Mystical Agradditions' Nether Star Crux texture and Mystical Automation's machine textures by BlakeBr0
 (MIT License), Minecraft's farmland, wheat, dirt, redstone block, gunpowder, redstone torch, redstone dust and barrier
-textures, font, tooltip and inventory slot style (Mojang Studios).
+textures, font, tooltip, inventory slot style and creative inventory tab (Mojang Studios).
 
 ## License
 

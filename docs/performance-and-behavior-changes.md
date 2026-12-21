@@ -106,9 +106,9 @@ works, from a lever or redstone block next to it to a repeater powering a block 
 
 #### Full redstone control
 
-Each machine's screen gets a tab on its right edge, in the same style as the screen, showing the machine's current
-mode. Click it for the next mode, or right-click (or Shift-click) for the previous one. Hovering it shows the mode and
-what it does.
+Each machine's screen gets a tab on top, like the creative inventory's tabs, showing the machine's current mode.
+Click it for the next mode, or right-click (or Shift-click) for the previous one. Hovering it shows the mode and what
+it does.
 
 | Mode | Icon | The machine works |
 |---|---|---|
@@ -121,7 +121,7 @@ Machines nobody has picked a mode for use `defaultRedstoneMode`, so changing tha
 Breaking a machine resets its mode. The server only accepts a change from a player who has that machine's screen
 open, and the tab only shows when the server has full redstone control on, whatever the client's own config says.
 
-![The Essence Furnace's screen with the redstone mode tab on its right edge, showing a redstone torch, and its tooltip: "Redstone: Pause When Powered. Works until it gets a redstone signal. Left-click: next mode, right-click: previous". Below, whether the machine works without and with a signal in each mode: Ignore Redstone yes and yes, Pause When Powered (default) yes and no, Run When Powered no and yes, Always Off no and no](images/full-redstone-control.png)
+![The Essence Furnace's screen with the redstone mode tab on top, showing a redstone torch, and its tooltip: "Redstone: Pause When Powered. Works until it gets a redstone signal. Left-click: next mode, right-click: previous". Below, whether the machine works without and with a signal in each mode: Ignore Redstone yes and yes, Pause When Powered (default) yes and no, Run When Powered no and yes, Always Off no and no](images/full-redstone-control.png)
 
 #### Basic redstone control
 
