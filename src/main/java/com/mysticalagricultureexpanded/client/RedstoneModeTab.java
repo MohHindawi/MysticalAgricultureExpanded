@@ -32,18 +32,18 @@ import java.util.Optional;
 
 /**
  * The redstone mode tab on top of a machine's screen, under full redstone control, drawn with the creative inventory's
- * tab sprites but square and without their rise: it sits behind the screen's top edge and comes forward over it while
- * the mouse is over it (or it has keyboard focus), with its top edge staying put, so a click doesn't leave it
- * highlighted. The screen moves down to make room for it when the window has the room. The icon is an item. Left-click (or Enter/Space) picks the next mode, right-click or
- * Shift the previous one.
+ * tab sprites but square (the screen's top edge making its bottom border) and without their rise: it sits behind the
+ * screen's top edge and comes forward over it while the mouse is over it (or it has keyboard focus), with its top edge
+ * staying put, so a click doesn't leave it highlighted. The screen moves down to make room for it when the window has
+ * the room. The icon is an item. Left-click (or Enter/Space) picks the next mode, right-click or Shift the previous one.
  */
 public final class RedstoneModeTab extends AbstractButton {
     private static final Identifier SPRITE = Identifier.withDefaultNamespace("container/creative_inventory/tab_top_unselected_7");
     private static final Identifier SPRITE_HIGHLIGHTED = Identifier.withDefaultNamespace("container/creative_inventory/tab_top_selected_7");
     private static final int WIDTH = 26;
     private static final int SPRITE_HEIGHT = 32;
-    /** Rows of the tab above the screen, as many as it's wide; the rest are behind its top edge. */
-    private static final int HEIGHT = WIDTH;
+    /** Rows of the tab above the screen; with the screen's 3-row top edge under them it's as tall as it's wide. */
+    private static final int HEIGHT = WIDTH - 3;
     /** Rows over the screen's top edge when highlighted. */
     private static final int OVERLAP = 4;
     /** Empty rows at the top of the unhighlighted sprite, which make vanilla's highlighted tab rise; left out. */
@@ -51,9 +51,9 @@ public final class RedstoneModeTab extends AbstractButton {
     /** The highlighted sprite is drawn without these rows of its plain middle, starting this many rows from its top. */
     private static final int CUT_ROWS = SPRITE_HEIGHT - OVERLAP - HEIGHT;
     private static final int CUT_FROM = 12;
-    /** Centred in the tab, below its 3-row top border. */
+    /** 2 pixels inside the tab's 3-pixel border on the top and sides, and 2 above the screen's top edge. */
     private static final int ICON_X = 5;
-    private static final int ICON_Y = 7;
+    private static final int ICON_Y = 5;
     /** How long a picked mode is shown before the server's answer, if it never comes. */
     private static final long PENDING_MILLIS = 1000;
 
