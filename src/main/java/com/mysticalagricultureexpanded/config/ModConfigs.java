@@ -123,11 +123,11 @@ public final class ModConfigs {
                 .define("fixHarvesterItemDuplication", true);
         MACHINE_REARRANGE_SCREENS = common
                 .comment("Rearranges the screens of MA's Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser,",
-                        "Soulium Spawner and Harvester: the energy bar and the fuel slot in a column on the left, the",
-                        "title lined up with the top of the bar, and the machine's slots centred. The burn flame is left",
-                        "out; an empty fuel slot shows a coal outline, and the fuel left while the mouse is over it. The",
-                        "Enchanter's and Tinkering Table's titles are lowered to match. Only changes how the screens",
-                        "look, so it can differ between a server and its players.")
+                        "Soulium Spawner and Harvester, and of Mystical Automation's machines: the energy bar and the",
+                        "fuel slot in a column on the left, the title lined up with the top of the bar, and the machine's",
+                        "slots centred. The burn flame is left out; an empty fuel slot shows a coal outline, and the fuel",
+                        "left while the mouse is over it. The Enchanter's and Tinkering Table's titles are lowered to",
+                        "match. Only changes how the screens look, so it can differ between a server and its players.")
                 .define("rearrangeScreens", true);
         MACHINE_FULL_REDSTONE_CONTROL = common
                 .comment("Gives each fuel-powered machine of MA and Mystical Automation its own redstone mode, set from",

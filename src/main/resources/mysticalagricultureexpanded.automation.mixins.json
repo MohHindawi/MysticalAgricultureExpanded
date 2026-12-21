@@ -8,6 +8,9 @@
     "FertilizerTileEntityMixin",
     "InfuserTileEntityMixin"
   ],
+  "client": [
+    "client.AutomationMachineScreenMixin"
+  ],
   "minVersion": "0.8",
   "mixinextras": {
     "minVersion": "0.5.5"

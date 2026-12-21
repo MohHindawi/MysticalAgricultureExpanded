@@ -27,7 +27,7 @@ Changes to existing blocks of Mystical Agriculture and Mystical Automation. Each
 | [Grouped runs](#growth-accelerators) | Performance | Growth Accelerators |
 | [No ticks for grown plants](#growth-accelerators) | Performance | Growth Accelerators |
 | [Redstone control](#redstone-control) | Behavior | 13 machines of MA and Mystical Automation |
-| [Screen layout](#screen-layout) | Behavior | Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner, Harvester, Enchanter, Tinkering Table |
+| [Screen layout](#screen-layout) | Behavior | Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner, Harvester, Enchanter, Tinkering Table, and Mystical Automation's Farmer, Fertilizer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator, Enchanternator |
 | [No per-tick client updates](#performance) | Performance | Harvester, Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner |
 | [Cached redstone signal](#performance) | Performance | Machines whose work depends on redstone |
 
@@ -68,7 +68,7 @@ Dense Growth Accelerators get the same changes. Plants grow exactly as fast as b
 #### [Screen layout](docs/performance-and-behavior-changes.md#screen-layout)
 
 - **Tidier screens** for the Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner and
-  Harvester: energy bar and fuel slot in a column on the left, the machine's slots centred and moved up, so the
+  Harvester, and for Mystical Automation's machines: energy bar and fuel slot in a column on the left, the machine's slots centred and moved up, so the
   screens are shorter and fit small windows with the redstone tab. No burn flame.
 - **Empty fuel slot**: shows a coal outline, and the fuel left on hover.
 - **Matching titles**: the Enchanter and Tinkering Table titles line up with the machines'.

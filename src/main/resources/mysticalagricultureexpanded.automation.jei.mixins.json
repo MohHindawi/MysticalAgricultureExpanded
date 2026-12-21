@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "com.mysticalagricultureexpanded.compat.automation.jei.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "AutomationJeiMixin"
+  ],
+  "minVersion": "0.8",
+  "mixinextras": {
+    "minVersion": "0.5.5"
+  },
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

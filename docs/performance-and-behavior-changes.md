@@ -13,7 +13,7 @@ grow or are harvested.
 | No zero-delay cycles | Behavior | MA's Growth Accelerators, Dense Growth Accelerators | none, see below | [Below](#no-zero-delay-cycles) |
 | No per-tick client sync | Performance | MA's Harvester, Essence Furnace, Soul Extractor, Seed Reprocessor, Ore Infuser and Soulium Spawner | `Machines.skipUnusedClientSync` | [Below](#machines) |
 | Item duplication fix | Bug fix | MA's Harvester | `Machines.fixHarvesterItemDuplication` | [Below](#item-duplication-fix) |
-| Screen layout | Behavior | MA's Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner and Harvester (and the Enchanter's and Tinkering Table's titles) | `Machines.rearrangeScreens` | [Below](#screen-layout) |
+| Screen layout | Behavior | MA's Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner and Harvester (and the Enchanter's and Tinkering Table's titles), and Mystical Automation's machines | `Machines.rearrangeScreens` | [Below](#screen-layout) |
 | Cached redstone signal | Performance | Machines whose work depends on a redstone signal | `Machines.cacheRedstoneSignal` | [Below](#cached-redstone-signal) |
 | Redstone control | Behavior | MA's Harvester, Soulium Spawner, Essence Furnace, Seed Reprocessor, Soul Extractor and Ore Infuser; Mystical Automation's Fertilizer, Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator and Enchanternator | `Machines.fullRedstoneControl`, `defaultRedstoneMode`, `basicRedstoneControl` | [Below](#redstone-control) |
 
@@ -149,6 +149,13 @@ with the top of the bar, and the machine's own slots, progress arrow and output 
 moved up under the title. The screens get 16 rows shorter (the Harvester's 19), and the player's inventory moves up
 with them. The burn flame is left out; an empty fuel slot shows a coal outline instead, and hovering it shows the fuel left, as the
 flame did. JEI's recipe click areas move with the arrows. The upgrade slot stays where it was.
+
+With Mystical Automation installed, its Farmer, Fertilizer, Infuser, Crafter, Infusion Altarnator, Awakening
+Altarnator and Enchanternator get the same layout. Their progress bars, the Infuser's essence selection and the
+Enchanternator's level buttons move with the slots, and so do the faded items in empty recipe slots. The Crafter's and
+altarnators' buffer row stays above the player's inventory. The screens get 7 to 20 rows shorter, depending on how
+much space their slots leave under the title. The altarnators' input ring already starts just under the title, so
+those two screens keep their height.
 
 The Enchanter's and Tinkering Table's titles are lowered to the same height, so all of MA's screens match.
 
