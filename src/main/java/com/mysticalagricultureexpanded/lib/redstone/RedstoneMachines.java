@@ -1,4 +1,4 @@
-package com.mysticalagricultureexpanded.lib;
+package com.mysticalagricultureexpanded.lib.redstone;
 
 import com.blakebr0.mysticalagriculture.block.EssenceFurnaceBlock;
 import com.blakebr0.mysticalagriculture.block.HarvesterBlock;

@@ -14,7 +14,7 @@ import com.blakebr0.mysticalautomation.tileentity.FarmerTileEntity;
 import com.blakebr0.mysticalautomation.tileentity.FertilizerTileEntity;
 import com.blakebr0.mysticalautomation.tileentity.InfuserTileEntity;
 import com.blakebr0.mysticalautomation.tileentity.InfusionAltarnatorTileEntity;
-import com.mysticalagricultureexpanded.lib.RedstoneMachines.Machine;
+import com.mysticalagricultureexpanded.lib.redstone.RedstoneMachines.Machine;
 
 import java.util.List;
 

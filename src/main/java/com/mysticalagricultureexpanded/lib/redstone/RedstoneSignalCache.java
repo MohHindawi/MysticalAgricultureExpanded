@@ -1,4 +1,4 @@
-package com.mysticalagricultureexpanded.lib;
+package com.mysticalagricultureexpanded.lib.redstone;
 
 /**
  * A block entity that remembers whether its block gets a redstone signal, so it doesn't have to check its neighbors

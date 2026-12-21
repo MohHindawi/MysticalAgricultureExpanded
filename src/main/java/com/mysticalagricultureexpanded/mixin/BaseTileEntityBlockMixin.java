@@ -2,7 +2,7 @@ package com.mysticalagricultureexpanded.mixin;
 
 import com.blakebr0.cucumber.block.BaseBlock;
 import com.blakebr0.cucumber.block.BaseTileEntityBlock;
-import com.mysticalagricultureexpanded.lib.MachineRedstone;
+import com.mysticalagricultureexpanded.lib.redstone.MachineRedstone;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;

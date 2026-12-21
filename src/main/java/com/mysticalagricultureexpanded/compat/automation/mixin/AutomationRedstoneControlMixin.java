@@ -10,15 +10,15 @@ import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.mysticalagricultureexpanded.lib.MachineRedstone;
+import com.mysticalagricultureexpanded.lib.redstone.MachineRedstone;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * Makes Mystical Automation's machines that ignore redstone pause on a signal ({@link MachineRedstone},
- * {@code Machines.redstoneControl}), the same way as {@code MachineRedstoneControlMixin} does for MA's.
+ * Redstone control for Mystical Automation's machines that ignore redstone in Automation ({@link MachineRedstone}), the
+ * same way as {@code MachineRedstoneControlMixin} does for MA's.
  */
 @Mixin({FarmerTileEntity.class, InfuserTileEntity.class, CrafterTileEntity.class, InfusionAltarnatorTileEntity.class,
         AwakeningAltarnatorTileEntity.class, EnchanternatorTileEntity.class})
@@ -34,7 +34,7 @@ public abstract class AutomationRedstoneControlMixin {
     })
     @Expression("?.getAmountAsInt() >= ?.getFuelUsage()")
     @ModifyExpressionValue(method = "tick", at = @At("MIXINEXTRAS:EXPRESSION"))
-    private static boolean mysticalagricultureexpanded$pauseWhenPowered(boolean canWork, @Local(argsOnly = true) Level level, @Local(argsOnly = true) BlockPos pos) {
-        return canWork && !MachineRedstone.isPausedByRedstone(level, pos, false);
+    private static boolean mysticalagricultureexpanded$redstoneControl(boolean canWork, @Local(argsOnly = true) Level level, @Local(argsOnly = true) BlockPos pos) {
+        return canWork && !MachineRedstone.isPaused(level, pos, false);
     }
 }

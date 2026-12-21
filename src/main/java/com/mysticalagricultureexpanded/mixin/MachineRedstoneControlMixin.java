@@ -8,16 +8,16 @@ import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.mysticalagricultureexpanded.lib.MachineRedstone;
+import com.mysticalagricultureexpanded.lib.redstone.MachineRedstone;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * Makes MA's machines that ignore redstone pause on a signal ({@link MachineRedstone}, {@code Machines.redstoneControl}).
- * Each of them has exactly one {@code energy >= fuel usage} check gating its work; it fails while powered. If MA
- * changes it, the injection fails loudly at startup (defaultRequire = 1).
+ * Redstone control for MA's machines that ignore redstone in MA ({@link MachineRedstone}). Each of them has exactly one
+ * {@code energy >= fuel usage} check gating its work; it fails while redstone pauses the machine. If MA changes it, the
+ * injection fails loudly at startup (defaultRequire = 1).
  */
 @Mixin({EssenceFurnaceTileEntity.class, ReprocessorTileEntity.class, SoulExtractorTileEntity.class, OreInfuserTileEntity.class})
 public abstract class MachineRedstoneControlMixin {
@@ -30,7 +30,7 @@ public abstract class MachineRedstoneControlMixin {
     })
     @Expression("?.getAmountAsInt() >= ?.getFuelUsage()")
     @ModifyExpressionValue(method = "tick", at = @At("MIXINEXTRAS:EXPRESSION"))
-    private static boolean mysticalagricultureexpanded$pauseWhenPowered(boolean canWork, @Local(argsOnly = true) Level level, @Local(argsOnly = true) BlockPos pos) {
-        return canWork && !MachineRedstone.isPausedByRedstone(level, pos, false);
+    private static boolean mysticalagricultureexpanded$redstoneControl(boolean canWork, @Local(argsOnly = true) Level level, @Local(argsOnly = true) BlockPos pos) {
+        return canWork && !MachineRedstone.isPaused(level, pos, false);
     }
 }

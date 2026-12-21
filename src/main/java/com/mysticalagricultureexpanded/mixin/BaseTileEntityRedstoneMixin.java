@@ -1,7 +1,7 @@
 package com.mysticalagricultureexpanded.mixin;
 
 import com.blakebr0.cucumber.tileentity.BaseTileEntity;
-import com.mysticalagricultureexpanded.lib.RedstoneSignalCache;
+import com.mysticalagricultureexpanded.lib.redstone.RedstoneSignalCache;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;

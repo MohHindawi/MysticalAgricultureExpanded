@@ -1,8 +1,10 @@
 package com.mysticalagricultureexpanded;
 
 import com.mysticalagricultureexpanded.client.ModClientEvents;
+import com.mysticalagricultureexpanded.client.RedstoneModeTabEvents;
 import com.mysticalagricultureexpanded.config.ModConfigs;
 import com.mysticalagricultureexpanded.data.ModDataGenerators;
+import com.mysticalagricultureexpanded.init.ModAttachmentTypes;
 import com.mysticalagricultureexpanded.init.ModBlockEntities;
 import com.mysticalagricultureexpanded.init.ModBlocks;
 import com.mysticalagricultureexpanded.init.ModCreativeModeTabs;
@@ -11,6 +13,8 @@ import com.mysticalagricultureexpanded.init.ModItems;
 import com.mysticalagricultureexpanded.init.ModMenuTypes;
 import com.mysticalagricultureexpanded.init.ModRecipeSerializers;
 import com.mysticalagricultureexpanded.init.ModRecipeTypes;
+import com.mysticalagricultureexpanded.network.ModNetwork;
+import com.mysticalagricultureexpanded.network.RedstoneSettingsSync;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -20,6 +24,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -39,6 +44,7 @@ public final class MysticalAgricultureExpanded {
     public MysticalAgricultureExpanded(IEventBus bus, ModContainer mod) {
         bus.register(this);
         bus.register(new ModDataGenerators());
+        bus.register(new ModNetwork());
 
         ModBlocks.REGISTRY.register(bus);
         ModItems.REGISTRY.register(bus);
@@ -48,9 +54,13 @@ public final class MysticalAgricultureExpanded {
         ModRecipeSerializers.REGISTRY.register(bus);
         ModDataComponentTypes.REGISTRY.register(bus);
         ModCreativeModeTabs.REGISTRY.register(bus);
+        ModAttachmentTypes.REGISTRY.register(bus);
+
+        NeoForge.EVENT_BUS.register(new RedstoneSettingsSync());
 
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             bus.register(new ModClientEvents());
+            NeoForge.EVENT_BUS.register(new RedstoneModeTabEvents());
         }
 
         // STARTUP configs are loaded immediately, so values are usable during registration and in plugin callbacks
