@@ -225,7 +225,7 @@ the other tabs. It swaps the machine's part of the screen for a Sides panel, kee
 where each side can be set to let in and out only some of what the machine takes and makes. Pipes and cables of any
 mod see the side as set.
 
-![The Essence Furnace's screen with its Sides tab, a hopper, left of the redstone mode tab, open. Above the inventory and hotbar, the machine's slots give way to a Sides panel: a grid of the furnace's six sides unfolded around its front, with Top above the front, Left and Right beside it, and Bottom and Back below. The top is blue with an I for Input, the left yellow with an F for Fuel and the right orange with an O for Output. The right side is hovered, with its tooltip: "Right (West): Output. Gives out what the machine made, and empty buckets left in its fuel slot. Left-click: next mode, right-click: previous". Right of the grid are the Auto-Input and Auto-Output labels, each with an ON button, and a Reset button below them. Below, the six modes: Default, untinted; Input, blue, I; Fuel, yellow, F; Output, orange, O; Input/Output, purple, IO; and None, grey
+![The Essence Furnace's screen with its Sides tab, a hopper, left of the redstone mode tab, open. Above the inventory and hotbar, the machine's slots give way to a Sides panel: a grid of the furnace's six sides unfolded around its front, with Top above the front, Left and Right beside it, and Bottom and Back below. The top is blue with an I for Input, the left yellow with an F for Fuel and the right orange with an O for Output. The right side is hovered, with its tooltip: "Right (West): Output. Gives out what the machine made, and empty buckets left in its fuel slot. Left-click: next mode, right-click: previous". Right of the grid are the Auto-Input and Auto-Output switches side by side, both on: one a hopper with a light blue arrow going into it, the other a hopper with a light orange arrow coming out of it. A Reset button is below them. Below, the six modes: Default, untinted; Input, blue, I; Fuel, yellow, F; Output, orange, O; Input/Output, purple, IO; and None, grey
 ](images/machine-sides.png)
 
 - **The grid**: one square per side, showing that side of the machine as it looks in the world, laid out as if the
@@ -274,7 +274,10 @@ Option: `Machines.sideConfiguration`.
 
 ### Auto-input and auto-output
 
-The Sides panel has two switches per machine, so cables aren't needed between a machine and a chest next to it:
+The Sides panel has two switches per machine, so cables aren't needed between a machine and a chest next to it. Each
+is a button with a hopper on it, with an arrow going into it for Auto-Input and coming out of it for Auto-Output; a
+switch that's off shows them faint. Hovering one shows its name, whether it's on and what it does.
+
 
 - **Auto-Input**: every Input, Fuel and Input/Output side pulls from the block next to it: a chest, a barrel, another
   machine, anything with an inventory pipes can use.
