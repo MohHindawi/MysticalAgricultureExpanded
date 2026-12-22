@@ -74,7 +74,7 @@ public final class UpgradeTests {
         });
     }
 
-    static MachineUpgradeItem upgrade(MachineUpgradeTier tier) {
+    public static MachineUpgradeItem upgrade(MachineUpgradeTier tier) {
         return BuiltInRegistries.ITEM.stream()
                 .filter(item -> item instanceof MachineUpgradeItem upgrade && upgrade.getTier() == tier)
                 .map(MachineUpgradeItem.class::cast)

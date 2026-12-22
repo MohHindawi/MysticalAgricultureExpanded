@@ -37,7 +37,8 @@ public final class ModGameTests {
             UpgradeTests.class,
             RedstoneTests.class,
             MachineFixTests.class,
-            AcceleratorTests.class
+            AcceleratorTests.class,
+            com.mysticalagricultureexpanded.network.NetworkTests.class
     );
 
     /** An empty 8 by 6 by 8 area. */

@@ -6,10 +6,10 @@ import net.minecraft.network.chat.Component;
 import java.util.Objects;
 
 /** Checks for GameTests. Vanilla's {@code assertValueEqual} swaps the expected and actual values in its message. */
-final class Expect {
+public final class Expect {
     private Expect() { }
 
-    static void equal(GameTestHelper helper, Object actual, Object expected, String what) {
+    public static void equal(GameTestHelper helper, Object actual, Object expected, String what) {
         if (!Objects.equals(actual, expected))
             throw helper.assertionException(Component.literal(what + ": expected " + expected + ", got " + actual));
     }
