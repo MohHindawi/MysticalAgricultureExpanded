@@ -57,8 +57,9 @@ public final class UpgradeTooltips {
             explain(event.getToolTip(), profile, upgrade.getTier());
     }
 
+    /** Before the screen draws its tooltips, which it does before {@code Render.Post}: a tooltip set then never shows. */
     @SubscribeEvent
-    public void onScreenRender(ScreenEvent.Render.Post event) {
+    public void onScreenForeground(ScreenEvent.Render.Foreground event) {
         if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen))
             return;
 
