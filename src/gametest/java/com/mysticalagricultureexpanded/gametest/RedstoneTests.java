@@ -83,8 +83,6 @@ public final class RedstoneTests {
         helper.runAtTickTime(10, () -> helper.setBlock(POWER, Blocks.REDSTONE_BLOCK));
         // Another block next to it changing while the signal stays on isn't a pulse either
         helper.runAtTickTime(13, () -> helper.setBlock(MACHINE.west(), Blocks.STONE));
-        // Another block next to it changing while the signal stays on isn't a pulse either
-        helper.runAtTickTime(13, () -> helper.setBlock(MACHINE.west(), Blocks.STONE));
         helper.runAtTickTime(15, () -> helper.setBlock(POWER, Blocks.AIR));
         helper.runAtTickTime(20, () -> helper.setBlock(POWER, Blocks.REDSTONE_BLOCK));
         helper.runAtTickTime(40, () -> {

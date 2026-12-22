@@ -36,7 +36,8 @@ public final class ModGameTests {
             SideTests.class,
             UpgradeTests.class,
             RedstoneTests.class,
-            MachineFixTests.class
+            MachineFixTests.class,
+            AcceleratorTests.class
     );
 
     /** An empty 8 by 6 by 8 area. */
@@ -51,6 +52,7 @@ public final class ModGameTests {
 
     @SubscribeEvent
     static void register(RegisterEvent event) {
+        event.register(Registries.BLOCK, helper -> helper.register(CountingPlant.ID, new CountingPlant()));
         event.register(Registries.TEST_ENVIRONMENT_DEFINITION_TYPE,
                 helper -> helper.register(MysticalAgricultureExpanded.resource("config"), ConfigEnvironment.CODEC));
         event.register(Registries.TEST_FUNCTION, helper -> {
