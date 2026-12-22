@@ -117,11 +117,11 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
 
 #### [Auto-input and auto-output](docs/performance-and-behavior-changes.md#auto-input-and-auto-output)
 
-![A working Essence Furnace between two chests. The chest on its left (west), an Input side, holds 47 raw iron, and a blue arrow runs from it into the furnace. An orange arrow runs from the furnace into the chest on its right (east), an Output side, which holds 17 iron ingots. Auto-Input and Auto-Output are on](docs/images/auto-transfer.png)
+![A working Essence Furnace with a chest on three of its sides, each with what it holds in an inventory slot above it. The chest on its left (west), an Input side, holds 47 raw iron, and a blue arrow on its lid points into the furnace. The chest on top, a Fuel side, holds 23 coal, and a yellow arrow down its side points into the furnace. The chest on its right (east), an Output side, holds 17 iron ingots, and an orange arrow on its lid points away from the furnace. Auto-Input and Auto-Output are on](docs/images/auto-transfer.png)
 
 - **No cables needed**: with Auto-Input on, the machine pulls inputs and fuel from the blocks next to its Input and
   Fuel sides; with Auto-Output on, it pushes what it made into the blocks next to its Output sides. A chest on the
-  left set to Input and one on the right set to Output is a whole setup.
+  left set to Input, one on top set to Fuel and one on the right set to Output is a whole setup.
 - **Keeps up with upgrades**: 16 items in and 32 out per side each second, times how much faster the upgrade makes
   the machine.
 - **Cheap**: machines move items on different ticks, skip sides with nothing to do, wait longer while idle, and
