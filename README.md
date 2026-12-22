@@ -82,6 +82,9 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
   machine's slots centred and moved up, so the screens are shorter and fit small windows with the redstone tab. No
   burn flame.
 - **Infuser**: the selected essence is green, and without Mystical Agradditions the unusable Insanium slot is left out.
+
+  ![The Infuser's essence row before and after, without Mystical Agradditions and with Imperium selected. Mystical Automation: six essence slots, Inferium to Supremium and an empty Insanium slot it can't use, with the selected essence's button in black. MA: Expanded: the row ends at Supremium, with the selected essence's button in green](docs/images/infuser-screen.png)
+
 - **Empty fuel slot**: shows a coal outline, and the fuel left on hover.
 - **Matching titles**: the Enchanter and Tinkering Table titles line up with the machines'.
 
@@ -185,8 +188,8 @@ Growth Accelerator textures by BlakeBr0, used under the
 [MIT License](https://github.com/BlakeBr0/MysticalAgriculture/blob/26.1/LICENSE) (Copyright (c) 2018 BlakeBr0).
 
 The images in `docs/images/` also show Mystical Agriculture's Growth Accelerator, machine, crop, Inferium flower,
-Awakened Supremium Sickle and essence textures and Essence Furnace screen, Cucumber's energy bar, Mystical
-Agradditions' Nether Star Crux texture and Mystical Automation's machine textures by BlakeBr0 (MIT License), and
+Awakened Supremium Sickle, essence and Infusion Crystal textures and Essence Furnace screen, Cucumber's energy bar, Mystical
+Agradditions' Nether Star Crux texture and Mystical Automation's machine textures and Infuser screen by BlakeBr0 (MIT License), and
 Minecraft's farmland, wheat, dirt, redstone block, gunpowder, redstone torch, redstone dust, barrier and clock
 textures, font, tooltip, inventory slot style and creative inventory tab (Mojang Studios).
 

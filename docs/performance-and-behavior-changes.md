@@ -162,6 +162,8 @@ those two screens keep their height. The Infuser's selected essence button is gr
 Agradditions, the Infuser can't make Insanium essence, so its Insanium slot, progress bar and button are left out and
 the essence row ends at Supremium.
 
+![The Infuser's essence row before and after, without Mystical Agradditions and with Imperium selected. Mystical Automation: six essence slots, Inferium to Supremium and an empty Insanium slot it can't use, with the selected essence's button in black. MA: Expanded: the row ends at Supremium, with the selected essence's button in green](images/infuser-screen.png)
+
 The Enchanter's and Tinkering Table's titles are lowered to the same height, so all of MA's screens match.
 
 The redstone mode tab is square, and stays in place when hovered instead of rising like the creative inventory's

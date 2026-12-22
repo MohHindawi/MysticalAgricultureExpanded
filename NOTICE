@@ -5,8 +5,8 @@ The Dense Growth Accelerator textures and the Growth Accelerator glow textures
 derived from the Growth Accelerator textures of Mystical Agriculture
 (https://github.com/BlakeBr0/MysticalAgriculture). The images in
 docs/images/ show Mystical Agriculture's Growth Accelerator, machine, crop, Inferium
-flower, Awakened Supremium Sickle and essence textures, its Essence Furnace
-screen, the energy bar of Cucumber (https://github.com/BlakeBr0/Cucumber) and
+flower, Awakened Supremium Sickle, essence and Infusion Crystal textures, its
+Essence Furnace screen, the energy bar of Cucumber (https://github.com/BlakeBr0/Cucumber) and
 the Nether Star Crux texture of Mystical Agradditions
 (https://github.com/BlakeBr0/MysticalAgradditions). All three are used under the
 following license:
@@ -33,8 +33,8 @@ following license:
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE.
 
-The images in docs/images/ also show the machine textures of Mystical
-Automation (https://github.com/BlakeBr0/MysticalAutomation), used under the
+The images in docs/images/ also show the machine textures and Infuser screen of
+Mystical Automation (https://github.com/BlakeBr0/MysticalAutomation), used under the
 same MIT License text as above with this copyright notice:
 
     Copyright (c) 2025 BlakeBr0
