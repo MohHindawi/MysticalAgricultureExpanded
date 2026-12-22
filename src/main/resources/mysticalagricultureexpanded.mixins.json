@@ -25,6 +25,8 @@
     "client.BaseContainerScreenMixin",
     "client.MachineScreenMixin",
     "client.MachineScreenProgressMixin",
+    "client.ProgressArrowWidgetMixin",
+    "client.ProgressScaleMixin",
     "client.SouliumSpawnerScreenMixin",
     "client.StationScreenTitleMixin"
   ],

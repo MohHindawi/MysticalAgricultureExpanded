@@ -13,6 +13,7 @@
   "client": [
     "client.AutomationMachineScreenMixin",
     "client.InfuserScreenMixin",
+    "client.InfuserProgressWidgetMixin",
     "client.InfuserSelectedWidgetMixin"
   ],
   "minVersion": "0.8",

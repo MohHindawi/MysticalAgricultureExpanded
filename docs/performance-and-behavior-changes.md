@@ -13,6 +13,7 @@ grow or are harvested.
 | No zero-delay cycles | Behavior | MA's Growth Accelerators, Dense Growth Accelerators | none, see below | [Below](#no-zero-delay-cycles) |
 | No per-tick client sync | Performance | MA's Harvester, Essence Furnace, Soul Extractor, Seed Reprocessor, Ore Infuser and Soulium Spawner | `Machines.skipUnusedClientSync` | [Below](#machines) |
 | Item duplication fix | Bug fix | MA's Harvester | `Machines.fixHarvesterItemDuplication` | [Below](#item-duplication-fix) |
+| Progress arrow overflow fix | Bug fix | MA's Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser and Soulium Spawner; Mystical Automation's machines | `Machines.fixProgressOverflow` | [Below](#progress-arrow-overflow-fix) |
 | Screen layout | Behavior | MA's Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner and Harvester (and the Enchanter's and Tinkering Table's titles), and Mystical Automation's machines | `Machines.rearrangeScreens`, `Machines.hideUnusableInsaniumSlot` | [Below](#screen-layout) |
 | Cached redstone signal | Performance | Machines whose work depends on a redstone signal | `Machines.cacheRedstoneSignal` | [Below](#cached-redstone-signal) |
 | Redstone control | Behavior | MA's Harvester, Soulium Spawner, Essence Furnace, Seed Reprocessor, Soul Extractor and Ore Infuser; Mystical Automation's Fertilizer, Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator and Enchanternator | `Machines.fullRedstoneControl`, `defaultRedstoneMode`, `basicRedstoneControl` | [Below](#redstone-control) |
@@ -378,6 +379,16 @@ in a slot plus a drop of 3 became 64 + 3. Now the empty slot only gets what's le
 ![62 wheat in the Harvester's first slot and a harvest drop of 3: Mystical Agriculture ends with 64 and 3, 67 wheat with 2 created; MA: Expanded with 64 and 1, 65 wheat](images/harvester-duplication.png)
 
 Option: `Machines.fixHarvesterItemDuplication`.
+
+### Progress arrow overflow fix
+
+A machine's progress counts up to its operation time. Give a machine a faster upgrade while it's stopped part way
+through an operation, for example out of fuel, and its progress can be many times its new operation time: 12 ticks
+into an operation that now takes 1, with Awakened Supremium. Until the machine ran again, its screen drew the progress
+arrow that many times longer, as a strip across the rest of the screen and past it. Now the arrow stops at its full
+length. The machine itself works as before: it finishes the operation on the next tick it runs.
+
+Option: `Machines.fixProgressOverflow`.
 
 ## What stays the same
 

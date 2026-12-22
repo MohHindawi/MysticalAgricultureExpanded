@@ -167,6 +167,7 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 | Fix | Block |
 |---|---|
 | [Item duplication](#harvester-item-duplication) | Harvester |
+| [Progress arrow overflow](#progress-arrow-overflow) | Machines with a progress arrow or bar |
 
 ### [Harvester item duplication](docs/performance-and-behavior-changes.md#item-duplication-fix)
 
@@ -174,6 +175,12 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 - **Fix**: the empty slot only gets what's left of the drop.
 
 ![62 wheat in the Harvester's first slot and a harvest drop of 3: Mystical Agriculture ends with 64 and 3, 67 wheat with 2 created; MA: Expanded with 64 and 1, 65 wheat](docs/images/harvester-duplication.png)
+
+### [Progress arrow overflow](docs/performance-and-behavior-changes.md#progress-arrow-overflow-fix)
+
+- **Bug**: a machine given a faster upgrade while stopped part way through an operation drew its progress arrow far
+  past its end, across the screen.
+- **Fix**: the arrow stops at its full length.
 
 ## [Configuration](docs/configuration.md)
 
@@ -201,6 +208,7 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 	enabled = true                    # all fixes on/off
 	skipUnusedClientSync = true
 	fixHarvesterItemDuplication = true
+	fixProgressOverflow = true
 	rearrangeScreens = true           # tidier machine screens
 	hideUnusableInsaniumSlot = true   # no Insanium slot on the Infuser without Agradditions
 	fullRedstoneControl = true        # a redstone mode per machine

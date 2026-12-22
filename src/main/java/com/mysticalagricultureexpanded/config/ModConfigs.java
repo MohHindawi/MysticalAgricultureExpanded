@@ -43,6 +43,7 @@ public final class ModConfigs {
     public static final ModConfigSpec.BooleanValue MACHINE_CHANGES_ENABLED;
     public static final ModConfigSpec.BooleanValue MACHINE_SKIP_CLIENT_SYNC;
     public static final ModConfigSpec.BooleanValue HARVESTER_FIX_DUPLICATION;
+    public static final ModConfigSpec.BooleanValue MACHINE_FIX_PROGRESS_OVERFLOW;
     public static final ModConfigSpec.BooleanValue MACHINE_REARRANGE_SCREENS;
     public static final ModConfigSpec.BooleanValue MACHINE_HIDE_UNUSABLE_INSANIUM_SLOT;
     public static final ModConfigSpec.BooleanValue MACHINE_FULL_REDSTONE_CONTROL;
@@ -134,6 +135,12 @@ public final class ModConfigs {
                 .comment("Fixes MA's Harvester creating extra items when a drop is split between a partly filled slot",
                         "and an empty one.")
                 .define("fixHarvesterItemDuplication", true);
+        MACHINE_FIX_PROGRESS_OVERFLOW = common
+                .comment("Keeps the progress arrows and bars of MA's and Mystical Automation's machine screens inside",
+                        "their frame. A machine stopped part way through an operation, then given a faster upgrade, has",
+                        "more progress than its new operation time, and its arrow reaches across the screen until it runs",
+                        "again. Only changes how the screens look.")
+                .define("fixProgressOverflow", true);
         MACHINE_REARRANGE_SCREENS = common
                 .comment("Rearranges the screens of MA's Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser,",
                         "Soulium Spawner and Harvester, and of Mystical Automation's machines: the energy bar and the",
@@ -296,6 +303,11 @@ public final class ModConfigs {
     /** Whether MA's Harvester puts only the rest of a split drop into an empty slot (see {@code HarvesterTileEntityMixin}). */
     public static boolean harvesterFixesDuplication() {
         return MACHINE_CHANGES_ENABLED.get() && HARVESTER_FIX_DUPLICATION.get();
+    }
+
+    /** Whether machine screens keep their progress arrows and bars inside their frame (see {@code ProgressScaleMixin}). */
+    public static boolean machinesFixProgressOverflow() {
+        return MACHINE_CHANGES_ENABLED.get() && MACHINE_FIX_PROGRESS_OVERFLOW.get();
     }
 
     /** Whether MA's machine screens use the layout of {@code MachineScreenLayout}. */
