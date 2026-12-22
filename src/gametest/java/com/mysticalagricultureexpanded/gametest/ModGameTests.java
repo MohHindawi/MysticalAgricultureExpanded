@@ -33,7 +33,8 @@ import java.util.stream.Stream;
 public final class ModGameTests {
     /** The classes with GameTests. */
     static final List<Class<?>> SUITES = List.of(
-            SideTests.class
+            SideTests.class,
+            UpgradeTests.class
     );
 
     /** An empty 8 by 6 by 8 area. */
