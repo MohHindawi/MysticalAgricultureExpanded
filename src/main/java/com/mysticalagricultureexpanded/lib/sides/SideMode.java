@@ -13,7 +13,7 @@ public enum SideMode implements StringRepresentable {
     /** Takes fuel only. */
     FUEL("fuel", 0xFFE8C330, "F"),
     /** Gives out what the machine made. */
-    OUTPUT("output", 0xFFE8822A, "O"),
+    OUTPUT("output", 0xFFC2560E, "O"),
     /** Takes inputs and gives out what the machine made. */
     INPUT_OUTPUT("input_output", 0xFF9A55D6, "IO"),
     /** Neither, so pipes and cables don't connect to it. */

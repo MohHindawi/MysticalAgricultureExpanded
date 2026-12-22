@@ -32,8 +32,9 @@ import java.util.function.UnaryOperator;
 /**
  * A machine's Sides panel, opened from its {@link SidesTab}: shown in the machine screen's machine half in place of
  * the machine, with the player's inventory staying below it. The machine's sides are squares in a grid, as if the
- * machine were unfolded around its front ({@link SideSquare}), next to the Auto-Input and Auto-Output switches and a
- * button that puts every side back to default.
+ * machine were unfolded around its front ({@link SideSquare}). Next to it are the Auto-Input and Auto-Output switches,
+ * each a label written like the title with a small ON/OFF button, and a small button that puts every side back to
+ * default.
  * <p>
  * While it's open the machine's slots, widgets and tooltips in the machine half are hidden: the slots by
  * {@code AbstractContainerScreenMixin}, the widgets here, and what the screen draws itself is painted over. Opening and
@@ -47,12 +48,16 @@ public final class SidesPanel {
     private static final int PADDING = 8;
     /** From the title to the grid. */
     private static final int TITLE_GAP = 3;
-    /** Between the grid and the buttons. */
+    /** Between the grid and the switches. */
     private static final int COLUMN_GAP = 10;
-    /** From one square to the next; the buttons, a little shorter, are in the squares' rows. */
+    /** From one square to the next; the switches and Reset, a little shorter, are in the squares' rows. */
     private static final int CELL = SideSquare.SIZE + 2;
     private static final int GRID_SIZE = CELL * 2 + SideSquare.SIZE;
     private static final int BUTTON_HEIGHT = 16;
+    /** An ON/OFF button's width. */
+    private static final int SWITCH_WIDTH = 26;
+    /** Either side of Reset's label. */
+    private static final int BUTTON_TEXT_PADDING = 6;
 
     /** Where each side is in the grid: the front in the middle, the back in the bottom right corner. */
     private record Cell(RelativeSide side, int column, int row) { }
@@ -146,7 +151,7 @@ public final class SidesPanel {
                 MachineScreenLayout.BACKGROUND_COLOR);
     }
 
-    /** Puts the panel's title over the machine's, which the screen draws after its widgets. */
+    /** Puts the panel's title over the machine's, which the screen draws after its widgets, and the switches' labels. */
     @SubscribeEvent
     public static void onScreenForeground(ScreenEvent.Render.Foreground event) {
         if (open == null || open.screen != event.getScreen())
@@ -162,6 +167,13 @@ public final class SidesPanel {
 
         gfx.fill(left + border, top + border, left + width - border, top + contentTop(screen) - 1, MachineScreenLayout.BACKGROUND_COLOR);
         gfx.text(font, TITLE, left + (width - font.width(TITLE)) / 2, top + MachineScreenLayout.titleY(screen), TITLE_COLOR, false);
+
+        if (ServerMachineSettings.hasAutoTransfer()) {
+            int labelLeft = left + columnLeft();
+            int labelTop = top + gridTop(screen) + (SideSquare.SIZE - font.lineHeight) / 2 + 1;
+            gfx.text(font, AUTO_INPUT, labelLeft, labelTop, TITLE_COLOR, false);
+            gfx.text(font, AUTO_OUTPUT, labelLeft, labelTop + CELL, TITLE_COLOR, false);
+        }
     }
 
     @SubscribeEvent
@@ -209,26 +221,29 @@ public final class SidesPanel {
         for (var cell : CELLS)
             widgets.add(new SideSquare(gridLeft + cell.column() * CELL, gridTop + cell.row() * CELL, this.tile, cell.side(), sides));
 
-        int buttonLeft = gridLeft + GRID_SIZE + COLUMN_GAP;
-        int buttonWidth = left + this.screen.getImageWidth() - PADDING - buttonLeft;
+        // The switches' labels are drawn with the title; their buttons and Reset sit at the screen's right
+        int right = left + this.screen.getImageWidth() - PADDING;
         int buttonTop = gridTop + (SideSquare.SIZE - BUTTON_HEIGHT) / 2;
         var config = this.config();
 
         if (ServerMachineSettings.hasAutoTransfer()) {
             widgets.add(CycleButton.onOffBuilder(config.autoInput())
+                    .displayOnlyValue()
                     .withTooltip(_ -> Tooltip.create(AUTO_INPUT_TOOLTIP))
-                    .create(buttonLeft, buttonTop, buttonWidth, BUTTON_HEIGHT, AUTO_INPUT,
+                    .create(right - SWITCH_WIDTH, buttonTop, SWITCH_WIDTH, BUTTON_HEIGHT, AUTO_INPUT,
                             (_, value) -> this.change(current -> current.withAutoInput(value))));
             widgets.add(CycleButton.onOffBuilder(config.autoOutput())
+                    .displayOnlyValue()
                     .withTooltip(_ -> Tooltip.create(AUTO_OUTPUT_TOOLTIP))
-                    .create(buttonLeft, buttonTop + CELL, buttonWidth, BUTTON_HEIGHT, AUTO_OUTPUT,
+                    .create(right - SWITCH_WIDTH, buttonTop + CELL, SWITCH_WIDTH, BUTTON_HEIGHT, AUTO_OUTPUT,
                             (_, value) -> this.change(current -> current.withAutoOutput(value))));
             buttonTop += CELL * 2;
         }
 
+        int resetWidth = Minecraft.getInstance().font.width(RESET) + BUTTON_TEXT_PADDING * 2;
         widgets.add(Button.builder(RESET, _ -> this.change(current -> SideConfig.DEFAULT
                         .withAutoInput(current.autoInput()).withAutoOutput(current.autoOutput())))
-                .bounds(buttonLeft, buttonTop, buttonWidth, BUTTON_HEIGHT)
+                .bounds(right - resetWidth, buttonTop, resetWidth, BUTTON_HEIGHT)
                 .tooltip(Tooltip.create(RESET_TOOLTIP))
                 .build());
 
@@ -263,6 +278,11 @@ public final class SidesPanel {
     /** Where the title ends and the grid's room starts, relative to the screen. */
     private static int contentTop(AbstractContainerScreen<?> screen) {
         return MachineScreenLayout.titleY(screen) + Minecraft.getInstance().font.lineHeight + TITLE_GAP;
+    }
+
+    /** Where the switches' labels start, relative to the screen: right of the grid. */
+    private static int columnLeft() {
+        return PADDING + GRID_SIZE + COLUMN_GAP;
     }
 
     /** The grid's top, relative to the screen: in the middle of the room under the title. */
