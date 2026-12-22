@@ -31,9 +31,9 @@ import java.util.function.UnaryOperator;
 /**
  * A machine's Sides panel, opened from its {@link SidesTab}: shown in the machine screen's machine half in place of
  * the machine, with the player's inventory staying below it. The machine's sides are squares in a grid, as if the
- * machine were unfolded around its front ({@link SideSquare}). Right of it are the Auto-Input and Auto-Output switches,
- * side by side, each a button with a hopper and an arrow on it ({@link AutoTransferSwitch}), and under them a button
- * that puts every side back to default.
+ * machine were unfolded around its front ({@link SideSquare}). Right of it, the two in the middle of the screen, are the
+ * Auto-Input and Auto-Output switches side by side, each a button with a hopper and an arrow on it
+ * ({@link AutoTransferSwitch}), and under them a button that puts every side back to default.
  * <p>
  * While it's open the machine's slots, widgets and tooltips in the machine half are hidden: the slots by
  * {@code AbstractContainerScreenMixin}, the widgets here, and what the screen draws itself is painted over. Opening and
@@ -43,16 +43,18 @@ public final class SidesPanel {
     /** How long a change is shown before the server's answer, if it never comes. */
     private static final long PENDING_MILLIS = 1000;
     private static final int TITLE_COLOR = 0xFF404040;
-    /** From the screen's sides to the grid and the buttons. */
-    private static final int PADDING = 8;
     /** From the title to the grid. */
     private static final int TITLE_GAP = 3;
-    /** From one square to the next; Reset and the switches sit in the squares' rows. */
+    /** From one square to the next. */
     private static final int CELL = SideSquare.SIZE + 2;
     private static final int GRID_SIZE = CELL * 2 + SideSquare.SIZE;
     private static final int BUTTON_HEIGHT = 16;
+    /** Between the grid and the switches. */
+    private static final int COLUMN_GAP = 10;
     /** Between the two switches. */
     private static final int SWITCH_GAP = 2;
+    /** Between the switches and Reset under them. */
+    private static final int ROW_GAP = 4;
     /** Either side of Reset's label. */
     private static final int BUTTON_TEXT_PADDING = 6;
 
@@ -185,8 +187,15 @@ public final class SidesPanel {
     }
 
     private List<AbstractWidget> widgets(int left, int top) {
+        boolean switches = ServerMachineSettings.hasAutoTransfer();
+        int switchesWidth = AutoTransferSwitch.WIDTH * 2 + SWITCH_GAP;
+        int resetWidth = Minecraft.getInstance().font.width(RESET) + BUTTON_TEXT_PADDING * 2;
+        if (switches)
+            resetWidth = Math.max(resetWidth, switchesWidth);
+
+        // The grid and the column of buttons right of it, together in the middle of the screen
         int gridTop = top + gridTop(this.screen);
-        int gridLeft = left + PADDING;
+        int gridLeft = left + (this.screen.getImageWidth() - (GRID_SIZE + COLUMN_GAP + resetWidth)) / 2;
         var widgets = new ArrayList<AbstractWidget>();
 
         var sides = new SideSquare.Sides() {
@@ -207,25 +216,22 @@ public final class SidesPanel {
         for (var cell : CELLS)
             widgets.add(new SideSquare(gridLeft + cell.column() * CELL, gridTop + cell.row() * CELL, this.tile, cell.side(), sides));
 
-        // The switches side by side in the top row, at the screen's right, and Reset in the bottom row under them
-        int right = left + this.screen.getImageWidth() - PADDING;
-        int buttonTop = gridTop + (SideSquare.SIZE - BUTTON_HEIGHT) / 2;
-        int resetWidth = Minecraft.getInstance().font.width(RESET) + BUTTON_TEXT_PADDING * 2;
+        // The column: the switches side by side over Reset, in the middle of the grid's height
+        int columnLeft = gridLeft + GRID_SIZE + COLUMN_GAP;
+        int columnHeight = switches ? AutoTransferSwitch.HEIGHT + ROW_GAP + BUTTON_HEIGHT : BUTTON_HEIGHT;
+        int buttonTop = gridTop + (GRID_SIZE - columnHeight) / 2;
 
-        if (ServerMachineSettings.hasAutoTransfer()) {
-            int switchesWidth = AutoTransferSwitch.WIDTH * 2 + SWITCH_GAP;
-            int switchTop = gridTop + (SideSquare.SIZE - AutoTransferSwitch.HEIGHT) / 2;
-            widgets.add(new AutoTransferSwitch(right - switchesWidth, switchTop, AutoTransferSwitch.Kind.AUTO_INPUT,
+        if (switches) {
+            widgets.add(new AutoTransferSwitch(columnLeft, buttonTop, AutoTransferSwitch.Kind.AUTO_INPUT,
                     () -> this.config().autoInput(), value -> this.change(current -> current.withAutoInput(value))));
-            widgets.add(new AutoTransferSwitch(right - AutoTransferSwitch.WIDTH, switchTop, AutoTransferSwitch.Kind.AUTO_OUTPUT,
+            widgets.add(new AutoTransferSwitch(columnLeft + AutoTransferSwitch.WIDTH + SWITCH_GAP, buttonTop, AutoTransferSwitch.Kind.AUTO_OUTPUT,
                     () -> this.config().autoOutput(), value -> this.change(current -> current.withAutoOutput(value))));
-            buttonTop += CELL * 2;
-            resetWidth = Math.max(resetWidth, switchesWidth);
+            buttonTop += AutoTransferSwitch.HEIGHT + ROW_GAP;
         }
 
         widgets.add(Button.builder(RESET, _ -> this.change(current -> SideConfig.DEFAULT
                         .withAutoInput(current.autoInput()).withAutoOutput(current.autoOutput())))
-                .bounds(right - resetWidth, buttonTop, resetWidth, BUTTON_HEIGHT)
+                .bounds(columnLeft, buttonTop, resetWidth, BUTTON_HEIGHT)
                 .tooltip(Tooltip.create(RESET_TOOLTIP))
                 .build());
 
