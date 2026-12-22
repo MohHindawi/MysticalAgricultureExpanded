@@ -18,6 +18,7 @@ import com.mysticalagricultureexpanded.init.ModRecipeSerializers;
 import com.mysticalagricultureexpanded.init.ModRecipeTypes;
 import com.mysticalagricultureexpanded.network.ModNetwork;
 import com.mysticalagricultureexpanded.lib.workingarea.WorkingAreaWatchers;
+import com.mysticalagricultureexpanded.lib.sides.MachineSideCapabilities;
 import com.mysticalagricultureexpanded.network.MachineSettingsSync;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
@@ -53,6 +54,7 @@ public final class MysticalAgricultureExpanded {
         bus.register(this);
         bus.register(new ModDataGenerators());
         bus.register(new ModNetwork());
+        bus.register(new MachineSideCapabilities());
 
         ModBlocks.REGISTRY.register(bus);
         ModItems.REGISTRY.register(bus);

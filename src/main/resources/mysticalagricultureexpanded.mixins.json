@@ -6,6 +6,8 @@
     "BaseTileEntityBlockMixin",
     "BaseTileEntityMixin",
     "BaseTileEntityRedstoneMixin",
+    "BaseTileEntitySidesMixin",
+    "BlockCapabilityAccessor",
     "GrowthAcceleratorBlockAccessor",
     "GrowthAcceleratorBlockMixin",
     "HarvesterTileEntityAccessor",

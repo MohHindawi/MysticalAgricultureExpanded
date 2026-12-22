@@ -51,6 +51,12 @@ public final class ModConfigs {
     public static final ModConfigSpec.BooleanValue MACHINE_CACHE_REDSTONE_SIGNAL;
     public static final ModConfigSpec.BooleanValue MACHINE_SHOW_WORKING_AREA;
     public static final ModConfigSpec.BooleanValue MACHINE_SHOW_UPGRADE_EFFECTS;
+    public static final ModConfigSpec.BooleanValue MACHINE_SIDE_CONFIGURATION;
+    public static final ModConfigSpec.BooleanValue MACHINE_AUTO_TRANSFER;
+    public static final ModConfigSpec.IntValue MACHINE_AUTO_TRANSFER_INTERVAL;
+    public static final ModConfigSpec.IntValue MACHINE_AUTO_INPUT_ITEMS;
+    public static final ModConfigSpec.IntValue MACHINE_AUTO_OUTPUT_ITEMS;
+    public static final ModConfigSpec.BooleanValue MACHINE_AUTO_TRANSFER_SCALES_WITH_UPGRADES;
 
     public static final ModConfigSpec.BooleanValue AWAKENED_SUPREMIUM_ORANGE_ENABLED;
     public static final ModConfigSpec.ConfigValue<String> AWAKENED_SUPREMIUM_ORANGE_COLOR;
@@ -178,6 +184,33 @@ public final class ModConfigs {
                         "have none. The empty upgrade slot shows the machine's stats without an upgrade. Only changes",
                         "how tooltips look, so it can differ between a server and its players.")
                 .define("showUpgradeEffects", true);
+        MACHINE_SIDE_CONFIGURATION = common
+                .comment("Adds a Sides tab to the screens of MA's and Mystical Automation's fuel-powered machines, showing",
+                        "the machine in 3D. Clicking a side sets what it lets in and out: inputs, fuel, outputs, inputs",
+                        "and outputs, or nothing (pipes and cables don't connect). Sides left on Default work as in the",
+                        "machine's own mod. Sides turn with the machine. When off, every side works as in its own mod;",
+                        "sides already set are kept for when it's back on.")
+                .define("sideConfiguration", true);
+        MACHINE_AUTO_TRANSFER = common
+                .comment("Only with sideConfiguration: lets each machine pull its inputs and fuel from the blocks next to",
+                        "its input and fuel sides, and push what it made into the blocks next to its output sides, set",
+                        "from the Sides tab. A machine paused by redstone keeps moving items.")
+                .define("autoTransfer", true);
+        MACHINE_AUTO_TRANSFER_INTERVAL = common
+                .comment("Ticks between a machine's item moves. Machines with nothing to move wait longer, up to 8 times",
+                        "this, until something changes.")
+                .defineInRange("autoTransferInterval", 20, 1, 200);
+        MACHINE_AUTO_INPUT_ITEMS = common
+                .comment("Items a machine pulls in through each input side per move, without an upgrade. Fuel sides pull",
+                        "as many times more as the machine's upgrade multiplies its fuel usage.")
+                .defineInRange("autoInputItems", 16, 1, 1024);
+        MACHINE_AUTO_OUTPUT_ITEMS = common
+                .comment("Items a machine pushes out through each output side per move, without an upgrade.")
+                .defineInRange("autoOutputItems", 32, 1, 1024);
+        MACHINE_AUTO_TRANSFER_SCALES_WITH_UPGRADES = common
+                .comment("Multiplies autoInputItems and autoOutputItems by how much faster the machine's upgrade makes",
+                        "it, so a fast machine is kept fed and emptied.")
+                .define("autoTransferScalesWithUpgrades", true);
         common.pop();
 
         common.comment("Shows the values in the tooltips of Awakened Supremium items and blocks (ranges, machine upgrade",
@@ -309,6 +342,16 @@ public final class ModConfigs {
     /** Whether machine upgrade tooltips show what they do on the open machine (see {@code UpgradeTooltips}). */
     public static boolean machinesShowUpgradeEffects() {
         return MACHINE_CHANGES_ENABLED.get() && MACHINE_SHOW_UPGRADE_EFFECTS.get();
+    }
+
+    /** Whether machine sides can be configured (see {@code MachineSides}). */
+    public static boolean machinesSideConfiguration() {
+        return MACHINE_CHANGES_ENABLED.get() && MACHINE_SIDE_CONFIGURATION.get();
+    }
+
+    /** Whether machines can move items in and out of their configured sides by themselves (see {@code AutoTransfer}). */
+    public static boolean machinesAutoTransfer() {
+        return machinesSideConfiguration() && MACHINE_AUTO_TRANSFER.get();
     }
 
     /** The color of the values in Awakened Supremium tooltips, as RGB, or empty to leave them red. */
