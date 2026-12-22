@@ -17,6 +17,7 @@ grow or are harvested.
 | Cached redstone signal | Performance | Machines whose work depends on a redstone signal | `Machines.cacheRedstoneSignal` | [Below](#cached-redstone-signal) |
 | Redstone control | Behavior | MA's Harvester, Soulium Spawner, Essence Furnace, Seed Reprocessor, Soul Extractor and Ore Infuser; Mystical Automation's Fertilizer, Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator and Enchanternator | `Machines.fullRedstoneControl`, `defaultRedstoneMode`, `basicRedstoneControl` | [Below](#redstone-control) |
 | Show working area | Behavior | MA's Harvester and Soulium Spawner; Mystical Automation's Fertilizer | `Machines.showWorkingArea` | [Below](#show-working-area) |
+| Upgrade effects | Behavior | Machine upgrades, in the screens of the 13 machines that take one | `Machines.showUpgradeEffects` | [Below](#upgrade-effects) |
 | Awakened Supremium color | Behavior | MA's Awakened Supremium items and blocks, and the Dense Awakened Supremium Growth Accelerator | `AwakenedSupremiumColor.enabled`, `color` | [Below](#awakened-supremium-color) |
 
 The `GrowthAccelerators` options sit under one master switch, `GrowthAccelerators.enabled`, and the `Machines` ones
@@ -168,6 +169,49 @@ when it changes. The tab only shows when the server has this option on, whatever
 ![The top of the Harvester's screen with the Show Working Area tab forward, showing an Eye of Ender, left of the redstone mode tab, and its tooltip: "Show Working Area: On. Shows the blocks this machine works on in white. The block it works on next is green." Below, a Harvester facing a 5 by 5 field of Inferium crops, with a white see-through box over the field and a green box over the next block it checks; the crops before it are harvested and replanted](images/working-area.png)
 
 Option: `Machines.showWorkingArea`.
+
+### Upgrade effects
+
+MA's machine upgrade tooltip (with Shift) shows the same four multipliers on every machine, though only the Harvester
+and Fertilizer have an area to grow, and each machine rounds its operation time in its own way. While a machine's
+screen is open, an upgrade's tooltip (in the upgrade slot, the player's inventory or JEI's list) also shows what each
+stat comes to on that machine, without an upgrade and with this one. The values with the upgrade are in its color.
+
+- **Operation Speed**: the ticks per operation, like `Operation Speed: 40x (200 → 5 ticks)`. Where the machine's
+  rounding makes it faster or slower than the upgrade says, the real speed follows: `(101 → 3 ticks, so 33.7x)`. The
+  Farmer's times are per growth stage; it takes one more stage's time to harvest the crop.
+- **Fuel Usage**: in FE per tick, or per operation for the Harvester and Fertilizer, which use their fuel for each
+  block they work on rather than each tick.
+- **Energy per Operation**: a line of its own on the machines that use fuel each tick: the fuel usage times the ticks
+  per operation, per growth stage for the Farmer. Faster upgrades raise the fuel usage more than they cut the time, so
+  each operation costs more: 4,000 FE on the Essence Furnace without an upgrade, 4,800 FE with Supremium and 19,200 FE
+  with Awakened Supremium.
+- **Fuel Capacity**: in FE.
+- **Area**: the side of the square, like `Area: +5 (3×3 → 13×13)`, on the Harvester and Fertilizer. On every other
+  machine it's greyed out, struck through and marked "Not used by this machine".
+
+Hovering the empty upgrade slot shows the machine's stats without an upgrade, with a reminder to hold Shift over an
+upgrade.
+
+Where the real speed differs from the upgrade's (the other machines match it, give or take rounding):
+
+| Machine | Without an upgrade | Imperium (8x) | Supremium (40x) | Awakened Supremium (200x) |
+|---|---|---|---|---|
+| Harvester, Infuser | 101 ticks | 13 ticks, 7.8x | 3 ticks, 33.7x | 1 tick, 101x |
+| Soul Extractor | 100 ticks | 12 ticks, 8.3x | 2 ticks, 50x | 1 tick, 100x |
+
+The Harvester waits a tick past its operation time, and so does the Infuser, which finishes on a tick of its own that
+uses no fuel. With Awakened Supremium, the Infuser's operation time rounds down to 0, so it uses no energy at all.
+The Harvester's fuel usage is for harvesting a grown crop; checking one that isn't grown yet takes 10 FE and any other
+block nothing. The Fertilizer's is for fertilizing a crop; any other block, or a
+failed try, takes 10 FE.
+
+The Essence Furnace takes its time from the smelting recipe, so its times are for a recipe that takes 200 ticks, a
+vanilla furnace's, and its tooltips say so.
+
+Only the client's config matters, so players can turn it off for themselves.
+
+Option: `Machines.showUpgradeEffects`.
 
 ### Screen layout
 

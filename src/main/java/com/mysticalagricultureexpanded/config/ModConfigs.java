@@ -50,6 +50,7 @@ public final class ModConfigs {
     public static final ModConfigSpec.BooleanValue MACHINE_BASIC_REDSTONE_CONTROL;
     public static final ModConfigSpec.BooleanValue MACHINE_CACHE_REDSTONE_SIGNAL;
     public static final ModConfigSpec.BooleanValue MACHINE_SHOW_WORKING_AREA;
+    public static final ModConfigSpec.BooleanValue MACHINE_SHOW_UPGRADE_EFFECTS;
 
     public static final ModConfigSpec.BooleanValue AWAKENED_SUPREMIUM_ORANGE_ENABLED;
     public static final ModConfigSpec.ConfigValue<String> AWAKENED_SUPREMIUM_ORANGE_COLOR;
@@ -170,6 +171,13 @@ public final class ModConfigs {
                         "white box in the world, and the Harvester's and Fertilizer's next block in green, even with the",
                         "screen closed. Only the player who turned it on sees it.")
                 .define("showWorkingArea", true);
+        MACHINE_SHOW_UPGRADE_EFFECTS = common
+                .comment("While a machine's screen is open, the tooltips of machine upgrades (with Shift) show what",
+                        "each stat comes to on that machine: its operation time, fuel usage, energy per operation, fuel",
+                        "capacity and area before and after the upgrade, with the area struck out on machines that",
+                        "have none. The empty upgrade slot shows the machine's stats without an upgrade. Only changes",
+                        "how tooltips look, so it can differ between a server and its players.")
+                .define("showUpgradeEffects", true);
         common.pop();
 
         common.comment("Shows the values in the tooltips of Awakened Supremium items and blocks (ranges, machine upgrade",
@@ -296,6 +304,11 @@ public final class ModConfigs {
     /** Whether machine screens get the Show Working Area tab (see {@code WorkingAreaWatchers}). */
     public static boolean machinesShowWorkingArea() {
         return MACHINE_CHANGES_ENABLED.get() && MACHINE_SHOW_WORKING_AREA.get();
+    }
+
+    /** Whether machine upgrade tooltips show what they do on the open machine (see {@code UpgradeTooltips}). */
+    public static boolean machinesShowUpgradeEffects() {
+        return MACHINE_CHANGES_ENABLED.get() && MACHINE_SHOW_UPGRADE_EFFECTS.get();
     }
 
     /** The color of the values in Awakened Supremium tooltips, as RGB, or empty to leave them red. */

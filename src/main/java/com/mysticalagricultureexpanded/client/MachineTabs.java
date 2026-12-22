@@ -1,10 +1,7 @@
 package com.mysticalagricultureexpanded.client;
 
-import com.blakebr0.cucumber.container.BaseContainerMenu;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,7 +30,7 @@ public final class MachineTabs {
 
     /** Whether this screen gets any tab. */
     public static boolean appliesTo(AbstractContainerScreen<?> screen) {
-        var tile = machineOf(screen);
+        var tile = MachineScreens.machineOf(screen);
         return tile != null && KINDS.stream().anyMatch(kind -> kind.appliesTo().test(tile));
     }
 
@@ -52,7 +49,7 @@ public final class MachineTabs {
 
     /** The tabs for this screen, none if it isn't a machine's. */
     public static List<MachineTab> forScreen(AbstractContainerScreen<?> screen) {
-        var tile = machineOf(screen);
+        var tile = MachineScreens.machineOf(screen);
         if (tile == null)
             return List.of();
 
@@ -67,13 +64,5 @@ public final class MachineTabs {
         }
 
         return tabs;
-    }
-
-    private static @Nullable BlockEntity machineOf(AbstractContainerScreen<?> screen) {
-        if (!(screen.getMenu() instanceof BaseContainerMenu menu))
-            return null;
-
-        var level = Minecraft.getInstance().level;
-        return level == null ? null : level.getBlockEntity(menu.getBlockPos());
     }
 }

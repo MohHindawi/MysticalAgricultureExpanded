@@ -28,6 +28,7 @@ Changes to existing blocks of Mystical Agriculture and Mystical Automation. Each
 | [No ticks for grown plants](#growth-accelerators) | Performance | Growth Accelerators |
 | [Redstone control](#redstone-control) | Behavior | 13 machines of MA and Mystical Automation |
 | [Show working area](#show-working-area) | Behavior | Harvester, Soulium Spawner, Fertilizer |
+| [Upgrade effects](#upgrade-effects) | Behavior | Machine upgrades, in the 13 machines that take one |
 | [Screen layout](#screen-layout) | Behavior | Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner, Harvester, Enchanter, Tinkering Table, and Mystical Automation's Farmer, Fertilizer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator, Enchanternator |
 | [No per-tick client updates](#performance) | Performance | Harvester, Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner |
 | [Cached redstone signal](#performance) | Performance | Machines whose work depends on redstone |
@@ -84,6 +85,17 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
 - **Next block**: the Harvester and Fertilizer go through their area one block at a time; the one they work on next
   is green. The Soulium Spawner picks a random spot, so it has none.
 - **Follows upgrades**: the box grows with the machine's range, and follows it if it's turned.
+
+#### [Upgrade effects](docs/performance-and-behavior-changes.md#upgrade-effects)
+
+- **What an upgrade does here**: while a machine's screen is open, a machine upgrade's tooltip (with Shift) shows
+  each stat on that machine before and after: `Operation Speed: 40x (200 → 5 ticks)`, `Fuel Usage: 48x (20 → 960 FE/t)`,
+  `Fuel Capacity: 6x (80,000 → 480,000 FE)`, `Area: +5 (3×3 → 13×13)`.
+- **Real speed**: where the machine's rounding makes it differ from the upgrade's, the real one is shown too, like
+  the Harvester's `(101 → 3 ticks, so 33.7x)`.
+- **Energy per operation**: a new line, since faster upgrades make each operation cost more.
+- **Unused stats**: the area is struck out on machines that have none.
+- **Base stats**: hovering the empty upgrade slot shows the machine's stats without an upgrade.
 
 #### [Screen layout](docs/performance-and-behavior-changes.md#screen-layout)
 
@@ -168,6 +180,7 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 	basicRedstoneControl = true       # when full is off: every machine pauses while powered
 	cacheRedstoneSignal = true
 	showWorkingArea = true            # tab that shows a machine's area in the world
+	showUpgradeEffects = true         # upgrade tooltips show what they do on the open machine
 
 [AwakenedSupremiumColor]
 	enabled = true                    # orange values in Awakened Supremium tooltips
