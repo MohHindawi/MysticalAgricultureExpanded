@@ -283,7 +283,7 @@ switch that's off shows them faint. Hovering one shows its name, whether it's on
   machine, anything with an inventory pipes can use.
 - **Auto-Output**: every Output and Input/Output side pushes what the machine made into the block next to it.
 
-![A working Essence Furnace with a chest on three of its sides, each with what it holds in an inventory slot above it. The chest on its left (west), an Input side, holds 47 raw iron, and a blue arrow on its lid points into the furnace. The chest on top, a Fuel side, holds 23 coal, and a yellow arrow down its side points into the furnace. The chest on its right (east), an Output side, holds 17 iron ingots, and an orange arrow on its lid points away from the furnace. Auto-Input and Auto-Output are on](images/auto-transfer.png)
+![A working Essence Furnace seen from the front, with a chest on three of its sides and what each holds in an inventory slot above it. The chest on its left (west), an Input side, holds 47 raw iron, and a blue arrow points from it into the furnace. The chest on top, a Fuel side, holds 23 coal, and a yellow arrow points down from it into the furnace. The chest on its right (east), an Output side, holds 17 iron ingots, and an orange arrow points from the furnace into it. Auto-Input and Auto-Output are on](images/auto-transfer.png)
 
 For example, with a chest on the left set to Input, one on top set to Fuel, one on the right set to Output and both
 switches on, filling the left and top chests is enough: what the machine makes ends up in the right chest. A machine paused by redstone keeps moving
