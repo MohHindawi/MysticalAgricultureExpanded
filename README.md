@@ -102,6 +102,8 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
 
 #### [Machine sides](docs/performance-and-behavior-changes.md#machine-sides)
 
+![The Essence Furnace's Sides screen, opened from the Sides tab, a hopper, left of the redstone mode tab. The furnace turns in 3D in the middle, its top blue with an I for Input and its right side orange with an O for Output. The right side is hovered, with its tooltip: "Right (West): Output. Gives out what the machine made, and empty buckets left in its fuel slot. Left-click: next mode, right-click: previous, drag: turn". A Reset button sits at the top right, and Auto-Input: ON and Auto-Output: ON buttons at the bottom. Below, the six modes: Default, untinted; Input, blue, I; Fuel, yellow, F; Output, orange, O; Input/Output, purple, IO; and None, grey](docs/images/machine-sides.png)
+
 - **Choose what each side does**: a Sides tab on top of the 13 fuel-powered machines' screens shows the machine in
   3D. Drag to turn it; left-click a side for its next mode, right-click for the previous one: Input (blue, I),
   Fuel (yellow, F), Output (orange, O), Input/Output (purple, IO) or None (grey, pipes and cables don't connect).
@@ -112,6 +114,8 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
   `Left (East)`.
 
 #### [Auto-input and auto-output](docs/performance-and-behavior-changes.md#auto-input-and-auto-output)
+
+![A working Essence Furnace between two chests. The chest on its left (west), an Input side, holds 47 raw iron, and a blue arrow runs from it into the furnace. An orange arrow runs from the furnace into the chest on its right (east), an Output side, which holds 17 iron ingots. Auto-Input and Auto-Output are on](docs/images/auto-transfer.png)
 
 - **No cables needed**: with Auto-Input on, the machine pulls inputs and fuel from the blocks next to its Input and
   Fuel sides; with Auto-Output on, it pushes what it made into the blocks next to its Output sides. A chest on the
@@ -247,8 +251,9 @@ Growth Accelerator textures by BlakeBr0, used under the
 The images in `docs/images/` also show Mystical Agriculture's Growth Accelerator, machine, crop, Inferium flower,
 Awakened Supremium Sickle, essence and Infusion Crystal textures and Essence Furnace screen, Cucumber's energy bar, Mystical
 Agradditions' Nether Star Crux texture and Mystical Automation's machine textures and Infuser screen by BlakeBr0 (MIT License), and
-Minecraft's farmland, wheat, dirt, redstone block, gunpowder, redstone torch, redstone dust, repeater, barrier, clock and Eye of Ender
-textures, font, tooltip, inventory slot style and creative inventory tab (Mojang Studios).
+Minecraft's farmland, wheat, dirt, redstone block, gunpowder, redstone torch, redstone dust, repeater, barrier, clock, Eye of Ender,
+hopper, raw iron, iron ingot and chest textures, font, tooltip, button, inventory slot style and creative inventory tab
+(Mojang Studios).
 
 ## License
 

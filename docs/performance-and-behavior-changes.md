@@ -223,6 +223,8 @@ The 13 fuel-powered machines of MA and Mystical Automation get a Sides tab on to
 the other tabs. It opens a screen showing the machine as it looks in the world, in 3D, where each side can be set to
 let in and out only some of what the machine takes and makes. Pipes and cables of any mod see the side as set.
 
+![The Essence Furnace's Sides screen, opened from the Sides tab, a hopper, left of the redstone mode tab. The furnace turns in 3D in the middle, its top blue with an I for Input and its right side orange with an O for Output. The right side is hovered, with its tooltip: "Right (West): Output. Gives out what the machine made, and empty buckets left in its fuel slot. Left-click: next mode, right-click: previous, drag: turn". A Reset button sits at the top right, and Auto-Input: ON and Auto-Output: ON buttons at the bottom. Below, the six modes: Default, untinted; Input, blue, I; Fuel, yellow, F; Output, orange, O; Input/Output, purple, IO; and None, grey](images/machine-sides.png)
+
 - **Turn it**: drag with the left mouse button.
 - **Pick a mode**: left-click a side for its next mode, right-click for the previous one. Modes a machine can't use
   are skipped.
@@ -272,6 +274,8 @@ The Sides screen has two switches per machine, so cables aren't needed between a
 - **Auto-Input**: every Input, Fuel and Input/Output side pulls from the block next to it: a chest, a barrel, another
   machine, anything with an inventory pipes can use.
 - **Auto-Output**: every Output and Input/Output side pushes what the machine made into the block next to it.
+
+![A working Essence Furnace between two chests. The chest on its left (west), an Input side, holds 47 raw iron, and a blue arrow runs from it into the furnace. An orange arrow runs from the furnace into the chest on its right (east), an Output side, which holds 17 iron ingots. Auto-Input and Auto-Output are on](images/auto-transfer.png)
 
 For example, with a chest on the left set to Input, a chest on the right set to Output and both switches on, filling
 the left chest is enough: what the machine makes ends up in the right chest. A machine paused by redstone keeps moving
