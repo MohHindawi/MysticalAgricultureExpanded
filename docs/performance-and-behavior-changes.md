@@ -177,9 +177,8 @@ and Fertilizer have an area to grow, and each machine rounds its operation time 
 screen is open, an upgrade's tooltip (in the upgrade slot, the player's inventory or JEI's list) also shows what each
 stat comes to on that machine, without an upgrade and with this one. The values with the upgrade are in its color.
 
-- **Operation Speed**: the ticks per operation, like `Operation Speed: 40x (200 → 5 ticks)`. Where the machine's
-  rounding makes it faster or slower than the upgrade says, the real speed follows: `(101 → 3 ticks, so 33.7x)`. The
-  Farmer's times are per growth stage; it takes one more stage's time to harvest the crop.
+- **Operation Speed**: the ticks per operation, like `Operation Speed: 40x (200 → 5 ticks)`. The Farmer's times
+  are per growth stage; it takes one more stage's time to harvest the crop.
 - **Fuel Usage**: the FE the machine takes from its energy buffer, per tick while it works, or per operation for the
   Harvester and Fertilizer, which use it for each block they work on rather than each tick. The buffer fills the same
   way from burning fuel or from energy piped in by another mod, so it doesn't matter where the FE comes from.
@@ -191,10 +190,10 @@ stat comes to on that machine, without an upgrade and with this one. The values 
 - **Area**: the side of the square, like `Area: +5 (3×3 → 13×13)`, on the Harvester and Fertilizer. On every other
   machine it's greyed out and struck through.
 
-Hovering the empty upgrade slot shows the machine's stats without an upgrade, with a reminder to hold Shift over an
-upgrade.
+Hovering the empty upgrade slot shows the machine's stats without an upgrade.
 
-Where the real speed differs from the upgrade's (the other machines match it, give or take rounding):
+On some machines the ticks come to a different speed from the upgrade's, because of how they round and time their
+operations (the other machines match it, give or take rounding):
 
 | Machine | Without an upgrade | Imperium (8x) | Supremium (40x) | Awakened Supremium (200x) |
 |---|---|---|---|---|
@@ -212,7 +211,7 @@ a vanilla furnace's.
 
 Only the client's config matters, so players can turn it off for themselves.
 
-![Upgrade effects, holding Shift over a Supremium Machine Upgrade. In Mystical Agriculture the tooltip only shows the multipliers: Operation Speed 40x, Fuel Usage 48x, Fuel Capacity 6x, Area +5. In MA: Expanded, on the Harvester, it adds what they come to: 101 to 3 ticks, so 33.7x; 40 to 1,920 FE per operation; 80,000 to 480,000 FE; 3×3 to 13×13. On the Essence Furnace it shows 200 to 5 ticks, 20 to 960 FE/t, Energy per Operation 4,000 to 4,800 FE and the area struck out. Hovering the empty upgrade slot shows the Harvester's stats without one: 101 ticks, 40 FE per operation, 80,000 FE, area 3×3](images/upgrade-effects.png)
+![Upgrade effects, holding Shift over a Supremium Machine Upgrade. In Mystical Agriculture the tooltip only shows the multipliers: Operation Speed 40x, Fuel Usage 48x, Fuel Capacity 6x, Area +5. In MA: Expanded, on the Harvester, it adds what they come to: 101 to 3 ticks; 40 to 1,920 FE per operation; 80,000 to 480,000 FE; 3×3 to 13×13. On the Essence Furnace it shows 200 to 5 ticks, 20 to 960 FE/t, Energy per Operation 4,000 to 4,800 FE and the area struck out. Hovering the empty upgrade slot shows the Harvester's stats without one: 101 ticks, 40 FE per operation, 80,000 FE, area 3×3](images/upgrade-effects.png)
 
 Option: `Machines.showUpgradeEffects`.
 

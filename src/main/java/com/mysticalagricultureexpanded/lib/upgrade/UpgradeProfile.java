@@ -51,11 +51,6 @@ public record UpgradeProfile(UpgradeTiming timing, int operationTime, int fuelUs
         return 2 * range + 1;
     }
 
-    /** How many times as fast this upgrade really makes it, which can differ from the speed the upgrade shows. */
-    public double speed(MachineUpgradeTier tier) {
-        return (double) this.ticks(null) / this.ticks(tier);
-    }
-
     private int operationTime(@Nullable MachineUpgradeTier tier) {
         return tier == null ? this.operationTime : tier.getOperationTime(this.operationTime);
     }

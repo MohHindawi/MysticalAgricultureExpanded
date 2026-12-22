@@ -99,15 +99,7 @@ public final class UpgradeTooltips {
 
     private static Component speed(UpgradeProfile profile, MachineUpgradeTier tier) {
         var key = UPGRADE + (profile.timing().isPerStage() ? "stage_ticks" : "ticks");
-        var before = number(profile.ticks(null));
-        var after = colored(number(profile.ticks(tier)), tier);
-
-        // MA's speed is 1 / the time multiplier; the machine's own rounding and timing can make it another
-        var actual = roundToTenths(profile.speed(tier));
-        if (actual == roundToTenths(1 / tier.getOperationTimeMultiplier()))
-            return detail(key, before, after);
-
-        return detail(key + "_actual", before, after, colored(number(actual), tier));
+        return change(key, number(profile.ticks(null)), number(profile.ticks(tier)), tier);
     }
 
     private static Component fuelUsage(UpgradeProfile profile, MachineUpgradeTier tier) {
@@ -147,7 +139,6 @@ public final class UpgradeTooltips {
         if (profile.usesArea())
             lines.add(stat(SLOT + "area", square(profile.areaSide(null))));
 
-        lines.add(Component.translatable(SLOT + "hint").withStyle(ChatFormatting.DARK_GRAY));
         return lines;
     }
 
@@ -174,9 +165,5 @@ public final class UpgradeTooltips {
 
     private static MutableComponent square(int side) {
         return Component.translatable(UPGRADE + "square", side, side).withStyle(ChatFormatting.WHITE);
-    }
-
-    private static double roundToTenths(double value) {
-        return Math.round(value * 10) / 10.0;
     }
 }

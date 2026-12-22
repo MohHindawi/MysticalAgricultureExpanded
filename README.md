@@ -88,13 +88,11 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
 
 #### [Upgrade effects](docs/performance-and-behavior-changes.md#upgrade-effects)
 
-![Upgrade effects, holding Shift over a Supremium Machine Upgrade. In Mystical Agriculture the tooltip only shows the multipliers: Operation Speed 40x, Fuel Usage 48x, Fuel Capacity 6x, Area +5. In MA: Expanded, on the Harvester, it adds what they come to: 101 to 3 ticks, so 33.7x; 40 to 1,920 FE per operation; 80,000 to 480,000 FE; 3×3 to 13×13. On the Essence Furnace it shows 200 to 5 ticks, 20 to 960 FE/t, Energy per Operation 4,000 to 4,800 FE and the area struck out. Hovering the empty upgrade slot shows the Harvester's stats without one: 101 ticks, 40 FE per operation, 80,000 FE, area 3×3](docs/images/upgrade-effects.png)
+![Upgrade effects, holding Shift over a Supremium Machine Upgrade. In Mystical Agriculture the tooltip only shows the multipliers: Operation Speed 40x, Fuel Usage 48x, Fuel Capacity 6x, Area +5. In MA: Expanded, on the Harvester, it adds what they come to: 101 to 3 ticks; 40 to 1,920 FE per operation; 80,000 to 480,000 FE; 3×3 to 13×13. On the Essence Furnace it shows 200 to 5 ticks, 20 to 960 FE/t, Energy per Operation 4,000 to 4,800 FE and the area struck out. Hovering the empty upgrade slot shows the Harvester's stats without one: 101 ticks, 40 FE per operation, 80,000 FE, area 3×3](docs/images/upgrade-effects.png)
 
 - **What an upgrade does here**: while a machine's screen is open, a machine upgrade's tooltip (with Shift) shows
   each stat on that machine before and after: `Operation Speed: 40x (200 → 5 ticks)`, `Fuel Usage: 48x (20 → 960 FE/t)`,
   `Fuel Capacity: 6x (80,000 → 480,000 FE)`, `Area: +5 (3×3 → 13×13)`.
-- **Real speed**: where the machine's rounding makes it differ from the upgrade's, the real one is shown too, like
-  the Harvester's `(101 → 3 ticks, so 33.7x)`.
 - **Energy per operation**: a new line, the fuel usage per tick times the ticks per operation, since faster upgrades
   raise the fuel usage more than they cut the time.
 - **Unused stats**: the area is struck out on machines that have none.

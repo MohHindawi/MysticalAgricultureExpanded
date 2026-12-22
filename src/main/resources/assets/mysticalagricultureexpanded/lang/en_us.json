@@ -13,9 +13,7 @@
   "tooltip.mysticalagricultureexpanded.dense_growth_accelerator_override": "Normal Growth Accelerators stop affecting plants this boosts.",
   "tooltip.mysticalagricultureexpanded.disabled": "Disabled in the config.",
   "tooltip.mysticalagricultureexpanded.upgrade.ticks": "(%s → %s ticks)",
-  "tooltip.mysticalagricultureexpanded.upgrade.ticks_actual": "(%s → %s ticks, so %sx)",
   "tooltip.mysticalagricultureexpanded.upgrade.stage_ticks": "(%s → %s ticks per growth stage)",
-  "tooltip.mysticalagricultureexpanded.upgrade.stage_ticks_actual": "(%s → %s ticks per growth stage, so %sx)",
   "tooltip.mysticalagricultureexpanded.upgrade.fuel_per_tick": "(%s → %s FE/t)",
   "tooltip.mysticalagricultureexpanded.upgrade.fuel_per_operation": "(%s → %s FE per operation)",
   "tooltip.mysticalagricultureexpanded.upgrade.energy_per_operation": "Energy per Operation: %s → %s FE",
@@ -41,7 +39,6 @@
   "gui.mysticalagricultureexpanded.upgrade_slot.energy_per_stage": "Energy per Growth Stage: %s FE",
   "gui.mysticalagricultureexpanded.upgrade_slot.fuel_capacity": "Fuel Capacity: %s FE",
   "gui.mysticalagricultureexpanded.upgrade_slot.area": "Area: %s",
-  "gui.mysticalagricultureexpanded.upgrade_slot.hint": "Hold Shift over an upgrade to see what it changes here.",
 
   "redstone_mode.mysticalagricultureexpanded.ignore": "Ignore Redstone",
   "redstone_mode.mysticalagricultureexpanded.ignore.desc": "Works with or without a signal.",
