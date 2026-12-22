@@ -13,7 +13,7 @@ grow or are harvested.
 | No zero-delay cycles | Behavior | MA's Growth Accelerators, Dense Growth Accelerators | none, see below | [Below](#no-zero-delay-cycles) |
 | No per-tick client sync | Performance | MA's Harvester, Essence Furnace, Soul Extractor, Seed Reprocessor, Ore Infuser and Soulium Spawner | `Machines.skipUnusedClientSync` | [Below](#machines) |
 | Item duplication fix | Bug fix | MA's Harvester | `Machines.fixHarvesterItemDuplication` | [Below](#item-duplication-fix) |
-| Screen layout | Behavior | MA's Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner and Harvester (and the Enchanter's and Tinkering Table's titles), and Mystical Automation's machines | `Machines.rearrangeScreens` | [Below](#screen-layout) |
+| Screen layout | Behavior | MA's Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner and Harvester (and the Enchanter's and Tinkering Table's titles), and Mystical Automation's machines | `Machines.rearrangeScreens`, `Machines.hideUnusableInsaniumSlot` | [Below](#screen-layout) |
 | Cached redstone signal | Performance | Machines whose work depends on a redstone signal | `Machines.cacheRedstoneSignal` | [Below](#cached-redstone-signal) |
 | Redstone control | Behavior | MA's Harvester, Soulium Spawner, Essence Furnace, Seed Reprocessor, Soul Extractor and Ore Infuser; Mystical Automation's Fertilizer, Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator and Enchanternator | `Machines.fullRedstoneControl`, `defaultRedstoneMode`, `basicRedstoneControl` | [Below](#redstone-control) |
 | Show working area | Behavior | MA's Harvester and Soulium Spawner; Mystical Automation's Fertilizer | `Machines.showWorkingArea` | [Below](#show-working-area) |
@@ -187,7 +187,7 @@ altarnators' buffer row stays above the player's inventory. The screens get 7 to
 much space their slots leave under the title. The altarnators' input ring already starts just under the title, so
 those two screens keep their height. The Infuser's selected essence button is green instead of black. Without Mystical
 Agradditions, the Infuser can't make Insanium essence, so its Insanium slot, progress bar and button are left out and
-the essence row ends at Supremium.
+the essence row ends at Supremium (`hideUnusableInsaniumSlot`).
 
 ![The Infuser's essence row before and after, without Mystical Agradditions and with Imperium selected. Mystical Automation: six essence slots, Inferium to Supremium and an empty Insanium slot it can't use, with the selected essence's button in black. MA: Expanded: the row ends at Supremium, with the selected essence's button in green](images/infuser-screen.png)
 
@@ -199,7 +199,7 @@ window's height allows.
 
 Only the client's config matters, so players can turn it off for themselves.
 
-Option: `Machines.rearrangeScreens`.
+Options: `Machines.rearrangeScreens`, `Machines.hideUnusableInsaniumSlot`.
 
 ### Awakened Supremium color
 

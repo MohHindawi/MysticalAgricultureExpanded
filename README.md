@@ -162,6 +162,7 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 	skipUnusedClientSync = true
 	fixHarvesterItemDuplication = true
 	rearrangeScreens = true           # tidier machine screens
+	hideUnusableInsaniumSlot = true   # no Insanium slot on the Infuser without Agradditions
 	fullRedstoneControl = true        # a redstone mode per machine
 	defaultRedstoneMode = "PAUSE_WHEN_POWERED"
 	basicRedstoneControl = true       # when full is off: every machine pauses while powered

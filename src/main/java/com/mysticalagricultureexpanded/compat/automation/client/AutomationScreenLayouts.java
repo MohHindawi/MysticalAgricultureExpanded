@@ -10,6 +10,7 @@ import com.blakebr0.mysticalautomation.client.screen.InfusionAltarnatorScreen;
 import com.blakebr0.mysticalautomation.util.EssenceTier;
 import com.mysticalagricultureexpanded.client.MachineScreenLayout;
 import com.mysticalagricultureexpanded.client.MachineScreenLayout.Region;
+import com.mysticalagricultureexpanded.config.ModConfigs;
 
 import java.util.List;
 import java.util.Map;
@@ -46,10 +47,15 @@ public final class AutomationScreenLayouts {
     );
 
     /**
-     * Whether the Infuser can infuse Supremium essence into Insanium, which needs Mystical Agradditions. Without it,
-     * the Infuser's screen leaves out the Insanium slot, with its progress bar and selection button.
+     * Whether the rearranged Infuser screen leaves out the Insanium slot, with its progress bar and selection button:
+     * with {@code Machines.hideUnusableInsaniumSlot}, when the Infuser can't infuse Supremium essence into Insanium,
+     * which needs Mystical Agradditions.
      */
-    public static boolean infusesInsanium() {
+    public static boolean hidesInsaniumSlot() {
+        return ModConfigs.infuserHidesUnusableInsaniumSlot() && !infusesInsanium();
+    }
+
+    private static boolean infusesInsanium() {
         var insanium = EssenceTier.SUPREMIUM.getNextTier();
         return insanium != null && insanium.getItem() != null;
     }
@@ -59,7 +65,7 @@ public final class AutomationScreenLayouts {
      * box. Its upgrade slot is a pixel further left than on the other screens.
      */
     private static MachineScreenLayout infuser() {
-        int essences = infusesInsanium() ? 6 : 5;
+        int essences = hidesInsaniumSlot() ? 5 : 6;
         int row = essences * 18;
         return new MachineScreenLayout(217, 194, 192, List.of(
                 new Region(61, 32, 18, 18), new Region(84, 35, 12, 12), new Region(101, 32, row, 18),

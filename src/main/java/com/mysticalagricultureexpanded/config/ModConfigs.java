@@ -44,6 +44,7 @@ public final class ModConfigs {
     public static final ModConfigSpec.BooleanValue MACHINE_SKIP_CLIENT_SYNC;
     public static final ModConfigSpec.BooleanValue HARVESTER_FIX_DUPLICATION;
     public static final ModConfigSpec.BooleanValue MACHINE_REARRANGE_SCREENS;
+    public static final ModConfigSpec.BooleanValue MACHINE_HIDE_UNUSABLE_INSANIUM_SLOT;
     public static final ModConfigSpec.BooleanValue MACHINE_FULL_REDSTONE_CONTROL;
     public static final ModConfigSpec.EnumValue<RedstoneMode> MACHINE_DEFAULT_REDSTONE_MODE;
     public static final ModConfigSpec.BooleanValue MACHINE_BASIC_REDSTONE_CONTROL;
@@ -134,6 +135,11 @@ public final class ModConfigs {
                         "left while the mouse is over it. The Enchanter's and Tinkering Table's titles are lowered to",
                         "match. Only changes how the screens look, so it can differ between a server and its players.")
                 .define("rearrangeScreens", true);
+        MACHINE_HIDE_UNUSABLE_INSANIUM_SLOT = common
+                .comment("Only with rearrangeScreens: leaves the Insanium slot, its progress bar and its selection button",
+                        "off Mystical Automation's Infuser screen when Mystical Agradditions isn't installed, since the",
+                        "Infuser can't make Insanium essence without it. Only changes how the screen looks.")
+                .define("hideUnusableInsaniumSlot", true);
         MACHINE_FULL_REDSTONE_CONTROL = common
                 .comment("Gives each fuel-powered machine of MA and Mystical Automation its own redstone mode, set from",
                         "a tab on top of its screen: ignore redstone, pause when powered, run when powered, one",
@@ -254,6 +260,11 @@ public final class ModConfigs {
     /** Whether MA's machine screens use the layout of {@code MachineScreenLayout}. */
     public static boolean machinesRearrangeScreens() {
         return MACHINE_CHANGES_ENABLED.get() && MACHINE_REARRANGE_SCREENS.get();
+    }
+
+    /** Whether the rearranged Infuser screen leaves out its Insanium slot when it can't make Insanium essence. */
+    public static boolean infuserHidesUnusableInsaniumSlot() {
+        return machinesRearrangeScreens() && MACHINE_HIDE_UNUSABLE_INSANIUM_SLOT.get();
     }
 
     /** Whether MA's machines skip the client updates nothing reads (see {@code MachineClientSync}). */

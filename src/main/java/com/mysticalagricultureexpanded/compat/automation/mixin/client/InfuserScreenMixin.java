@@ -3,7 +3,6 @@ package com.mysticalagricultureexpanded.compat.automation.mixin.client;
 import com.blakebr0.cucumber.client.screen.BaseContainerScreen;
 import com.blakebr0.mysticalautomation.client.screen.InfuserScreen;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.mysticalagricultureexpanded.client.MachineScreenLayout;
 import com.mysticalagricultureexpanded.compat.automation.client.AutomationScreenLayouts;
 import com.mysticalagricultureexpanded.mixin.SlotAccessor;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -14,8 +13,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Leaves the Insanium slot, its progress bar and its selection button off the rearranged Infuser screen when the
- * Infuser can't make Insanium essence ({@link AutomationScreenLayouts#infusesInsanium}), so the essence row ends at
+ * Leaves the Insanium slot, its progress bar and its selection button off the rearranged Infuser screen when it
+ * can't make Insanium essence ({@link AutomationScreenLayouts#hidesInsaniumSlot}), so the essence row ends at
  * Supremium. Only applied when Mystical Automation is installed.
  */
 @Mixin(InfuserScreen.class)
@@ -48,6 +47,6 @@ public abstract class InfuserScreenMixin extends BaseContainerScreen<AbstractCon
 
     @Unique
     private boolean mysticalagricultureexpanded$hidesInsanium() {
-        return MachineScreenLayout.of(this) != null && !AutomationScreenLayouts.infusesInsanium();
+        return AutomationScreenLayouts.hidesInsaniumSlot();
     }
 }
