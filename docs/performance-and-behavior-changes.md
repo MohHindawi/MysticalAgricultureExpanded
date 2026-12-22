@@ -231,6 +231,8 @@ mod see the side as set.
 - **The grid**: one square per side, showing that side of the machine as it looks in the world, laid out as if the
   machine were unfolded around its front: Top above the front, Left and Right beside it, Bottom below it and Back
   beside Bottom.
+- **Size**: everything under the title is drawn one GUI scale step smaller than the screen: half size at GUI scale 2,
+  two thirds at 3, three quarters at 4. Every font pixel still covers whole screen pixels, so text stays sharp.
 - **Pick a mode**: left-click a square for its next mode, right-click for the previous one. Modes a machine can't use
   are skipped.
 - **Colors and letters**: each square turns its mode's color and shows its letter, so modes don't depend on color

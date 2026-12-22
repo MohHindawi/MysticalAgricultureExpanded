@@ -6,7 +6,6 @@ import com.mysticalagricultureexpanded.lib.sides.SideMode;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -26,11 +25,11 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * One side of a machine on its {@link SidesPanel}: a slot-like square showing that side of the machine as it looks in
- * the world, painted in its mode's color with the mode's letter once it has one. Left-clicking picks the side's next
- * mode, right-clicking its previous one.
+ * One side of a machine on its {@link SidesPanel}, in the panel's {@link SmallerScale}: a slot-like square showing that
+ * side of the machine as it looks in the world, painted in its mode's color with the mode's letter once it has one.
+ * Left-clicking picks the side's next mode, right-clicking its previous one.
  */
-final class SideSquare extends AbstractWidget {
+final class SideSquare extends ScaledWidget {
     /** What the squares show and change. */
     interface Sides {
         SideMode mode(RelativeSide side);
@@ -58,17 +57,15 @@ final class SideSquare extends AbstractWidget {
     private @Nullable BlockState spriteState;
     private List<TextureAtlasSprite> sprites = List.of();
 
-    SideSquare(int x, int y, BlockEntity tile, RelativeSide side, Sides sides) {
-        super(x, y, SIZE, SIZE, side.displayName(MachineSides.facing(tile.getBlockState())));
+    SideSquare(SmallerScale scale, int x, int y, BlockEntity tile, RelativeSide side, Sides sides) {
+        super(scale, x, y, SIZE, SIZE, side.displayName(MachineSides.facing(tile.getBlockState())));
         this.tile = tile;
         this.side = side;
         this.sides = sides;
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float a) {
-        int x = this.getX();
-        int y = this.getY();
+    protected void extractScaled(GuiGraphicsExtractor gfx, int x, int y, int width, int height) {
         int faceX = x + 1;
         int faceY = y + 1;
         var mode = this.sides.mode(this.side);
@@ -91,10 +88,14 @@ final class SideSquare extends AbstractWidget {
 
         if (this.isHoveredOrFocused())
             gfx.fill(faceX, faceY, faceX + FACE_SIZE, faceY + FACE_SIZE, HOVER_COLOR);
-
-        if (this.isHovered())
-            gfx.setTooltipForNextFrame(font, this.tooltip(mode), Optional.empty(), mouseX, mouseY);
     }
+
+    @Override
+    protected void extractUnscaled(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
+        if (this.isHovered())
+            gfx.setTooltipForNextFrame(Minecraft.getInstance().font, this.tooltip(this.sides.mode(this.side)), Optional.empty(), mouseX, mouseY);
+    }
+
 
     @Override
     protected boolean isValidClickButton(MouseButtonInfo buttonInfo) {

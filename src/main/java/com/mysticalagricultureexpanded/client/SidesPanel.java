@@ -9,9 +9,6 @@ import com.mysticalagricultureexpanded.lib.sides.SideMode;
 import com.mysticalagricultureexpanded.network.SetSideConfigPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.CycleButton;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -34,7 +31,7 @@ import java.util.function.UnaryOperator;
  * the machine, with the player's inventory staying below it. The machine's sides are squares in a grid, as if the
  * machine were unfolded around its front ({@link SideSquare}). Next to it are the Auto-Input and Auto-Output switches,
  * each a label written like the title with a small ON/OFF button, and a small button that puts every side back to
- * default.
+ * default. All of it but the title is drawn one GUI scale step smaller ({@link SmallerScale}).
  * <p>
  * While it's open the machine's slots, widgets and tooltips in the machine half are hidden: the slots by
  * {@code AbstractContainerScreenMixin}, the widgets here, and what the screen draws itself is painted over. Opening and
@@ -44,8 +41,6 @@ public final class SidesPanel {
     /** How long a change is shown before the server's answer, if it never comes. */
     private static final long PENDING_MILLIS = 1000;
     private static final int TITLE_COLOR = 0xFF404040;
-    /** From the screen's sides to the grid and the buttons. */
-    private static final int PADDING = 8;
     /** From the title to the grid. */
     private static final int TITLE_GAP = 3;
     /** Between the grid and the switches. */
@@ -53,9 +48,13 @@ public final class SidesPanel {
     /** From one square to the next; the switches and Reset, a little shorter, are in the squares' rows. */
     private static final int CELL = SideSquare.SIZE + 2;
     private static final int GRID_SIZE = CELL * 2 + SideSquare.SIZE;
+    /** Where the switches' and Reset's column starts, in the panel's {@link SmallerScale}: right of the grid. */
+    private static final int COLUMN_LEFT = GRID_SIZE + COLUMN_GAP;
     private static final int BUTTON_HEIGHT = 16;
     /** An ON/OFF button's width. */
     private static final int SWITCH_WIDTH = 26;
+    /** At least this much between a switch's label and its button. */
+    private static final int LABEL_GAP = 6;
     /** Either side of Reset's label. */
     private static final int BUTTON_TEXT_PADDING = 6;
 
@@ -169,10 +168,12 @@ public final class SidesPanel {
         gfx.text(font, TITLE, left + (width - font.width(TITLE)) / 2, top + MachineScreenLayout.titleY(screen), TITLE_COLOR, false);
 
         if (ServerMachineSettings.hasAutoTransfer()) {
-            int labelLeft = left + columnLeft();
-            int labelTop = top + gridTop(screen) + (SideSquare.SIZE - font.lineHeight) / 2 + 1;
-            gfx.text(font, AUTO_INPUT, labelLeft, labelTop, TITLE_COLOR, false);
-            gfx.text(font, AUTO_OUTPUT, labelLeft, labelTop + CELL, TITLE_COLOR, false);
+            var scale = scale(screen);
+            int labelTop = (SideSquare.SIZE - font.lineHeight) / 2 + 1;
+            scale.push(gfx);
+            gfx.text(font, AUTO_INPUT, COLUMN_LEFT, labelTop, TITLE_COLOR, false);
+            gfx.text(font, AUTO_OUTPUT, COLUMN_LEFT, labelTop + CELL, TITLE_COLOR, false);
+            scale.pop(gfx);
         }
     }
 
@@ -195,12 +196,12 @@ public final class SidesPanel {
                 widget.visible = false;
         }
 
-        this.widgets(left, top).forEach(add);
+        this.widgets().forEach(add);
     }
 
-    private List<AbstractWidget> widgets(int left, int top) {
-        int gridTop = top + gridTop(this.screen);
-        int gridLeft = left + PADDING;
+    /** The panel's widgets, in its {@link SmallerScale}: the grid at its top left, the switches and Reset right of it. */
+    private List<AbstractWidget> widgets() {
+        var scale = scale(this.screen);
         var widgets = new ArrayList<AbstractWidget>();
 
         var sides = new SideSquare.Sides() {
@@ -219,33 +220,23 @@ public final class SidesPanel {
         };
 
         for (var cell : CELLS)
-            widgets.add(new SideSquare(gridLeft + cell.column() * CELL, gridTop + cell.row() * CELL, this.tile, cell.side(), sides));
+            widgets.add(new SideSquare(scale, cell.column() * CELL, cell.row() * CELL, this.tile, cell.side(), sides));
 
-        // The switches' labels are drawn with the title; their buttons and Reset sit at the screen's right
-        int right = left + this.screen.getImageWidth() - PADDING;
-        int buttonTop = gridTop + (SideSquare.SIZE - BUTTON_HEIGHT) / 2;
-        var config = this.config();
+        // The switches' labels are drawn with the title; their buttons and Reset sit at the column's right
+        int right = COLUMN_LEFT + columnWidth();
+        int buttonTop = (SideSquare.SIZE - BUTTON_HEIGHT) / 2;
 
         if (ServerMachineSettings.hasAutoTransfer()) {
-            widgets.add(CycleButton.onOffBuilder(config.autoInput())
-                    .displayOnlyValue()
-                    .withTooltip(_ -> Tooltip.create(AUTO_INPUT_TOOLTIP))
-                    .create(right - SWITCH_WIDTH, buttonTop, SWITCH_WIDTH, BUTTON_HEIGHT, AUTO_INPUT,
-                            (_, value) -> this.change(current -> current.withAutoInput(value))));
-            widgets.add(CycleButton.onOffBuilder(config.autoOutput())
-                    .displayOnlyValue()
-                    .withTooltip(_ -> Tooltip.create(AUTO_OUTPUT_TOOLTIP))
-                    .create(right - SWITCH_WIDTH, buttonTop + CELL, SWITCH_WIDTH, BUTTON_HEIGHT, AUTO_OUTPUT,
-                            (_, value) -> this.change(current -> current.withAutoOutput(value))));
+            widgets.add(PanelButton.onOff(scale, right - SWITCH_WIDTH, buttonTop, SWITCH_WIDTH, BUTTON_HEIGHT, AUTO_INPUT,
+                    AUTO_INPUT_TOOLTIP, () -> this.config().autoInput(), value -> this.change(current -> current.withAutoInput(value))));
+            widgets.add(PanelButton.onOff(scale, right - SWITCH_WIDTH, buttonTop + CELL, SWITCH_WIDTH, BUTTON_HEIGHT, AUTO_OUTPUT,
+                    AUTO_OUTPUT_TOOLTIP, () -> this.config().autoOutput(), value -> this.change(current -> current.withAutoOutput(value))));
             buttonTop += CELL * 2;
         }
 
-        int resetWidth = Minecraft.getInstance().font.width(RESET) + BUTTON_TEXT_PADDING * 2;
-        widgets.add(Button.builder(RESET, _ -> this.change(current -> SideConfig.DEFAULT
-                        .withAutoInput(current.autoInput()).withAutoOutput(current.autoOutput())))
-                .bounds(right - resetWidth, buttonTop, resetWidth, BUTTON_HEIGHT)
-                .tooltip(Tooltip.create(RESET_TOOLTIP))
-                .build());
+        int resetWidth = resetWidth();
+        widgets.add(PanelButton.action(scale, right - resetWidth, buttonTop, resetWidth, BUTTON_HEIGHT, RESET, RESET_TOOLTIP,
+                () -> this.change(current -> SideConfig.DEFAULT.withAutoInput(current.autoInput()).withAutoOutput(current.autoOutput()))));
 
         return widgets;
     }
@@ -280,15 +271,32 @@ public final class SidesPanel {
         return MachineScreenLayout.titleY(screen) + Minecraft.getInstance().font.lineHeight + TITLE_GAP;
     }
 
-    /** Where the switches' labels start, relative to the screen: right of the grid. */
-    private static int columnLeft() {
-        return PADDING + GRID_SIZE + COLUMN_GAP;
-    }
-
-    /** The grid's top, relative to the screen: in the middle of the room under the title. */
-    private static int gridTop(AbstractContainerScreen<?> screen) {
+    /**
+     * Where the grid, the switches and Reset are drawn, one GUI scale step smaller than the screen: in the middle of the
+     * room under the title.
+     */
+    private static SmallerScale scale(AbstractContainerScreen<?> screen) {
+        float factor = SmallerScale.currentFactor();
+        int width = Math.round((COLUMN_LEFT + columnWidth()) * factor);
+        int height = Math.round(GRID_SIZE * factor);
         int top = contentTop(screen);
         int room = bottom(screen) - MachineScreenLayout.BORDER - top;
-        return top + Math.max(0, (room - GRID_SIZE) / 2);
+
+        return new SmallerScale(screen.getLeftPos() + (screen.getImageWidth() - width) / 2,
+                screen.getTopPos() + top + Math.max(0, (room - height) / 2), factor);
+    }
+
+    /** The width of the switches' and Reset's column: the longer label, its gap and its switch, or Reset. */
+    private static int columnWidth() {
+        if (!ServerMachineSettings.hasAutoTransfer())
+            return resetWidth();
+
+        var font = Minecraft.getInstance().font;
+        int labels = Math.max(font.width(AUTO_INPUT), font.width(AUTO_OUTPUT));
+        return Math.max(resetWidth(), labels + LABEL_GAP + SWITCH_WIDTH);
+    }
+
+    private static int resetWidth() {
+        return Minecraft.getInstance().font.width(RESET) + BUTTON_TEXT_PADDING * 2;
     }
 }
