@@ -19,6 +19,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -218,24 +219,46 @@ public record MachineScreenLayout(int width, int height, int upgradeX, List<Regi
         return new FuelTooltipWidget(leftPos + FUEL_X - 1, topPos + this.fuelY() - 1, SLOT_FRAME, fuel, fuelLeft);
     }
 
+    /** A part of the texture drawn again at another place of the screen. */
+    public record Copy(Region from, int toX, int toY) { }
+
+    /** The machine half, painted over in {@link #BACKGROUND_COLOR} before the {@link #copies} are drawn. */
+    public Region machineHalf() {
+        return new Region(BORDER, BORDER, this.width - 2 * BORDER, LOWER_TOP - this.rise - BORDER);
+    }
+
+    /**
+     * What gets drawn again from the texture over the {@link #machineHalf}, in order: the lower half, the upgrade
+     * slot, the fuel slot and the work area.
+     */
+    public List<Copy> copies() {
+        var lower = new Region(0, LOWER_TOP, this.width, this.height - LOWER_TOP);
+        var upgrade = new Region(this.upgradeX - 1, MA_UPGRADE_Y - 1, SLOT_FRAME, SLOT_FRAME);
+        var copies = new ArrayList<Copy>();
+        copies.add(new Copy(lower, lower.x(), this.moveY(lower.y())));
+        copies.add(new Copy(upgrade, upgrade.x(), upgrade.y()));
+        copies.add(new Copy(FUEL_FRAME, FUEL_X - 1, this.fuelY() - 1));
+
+        int offset = this.workOffset();
+        for (var region : this.work)
+            copies.add(new Copy(region, region.x() + offset, this.moveY(region.y())));
+
+        return List.copyOf(copies);
+    }
+
     /**
      * Redraws the screen over its texture, already drawn down to the new height: the machine half's background, the
      * lower half higher up, the upgrade slot, the fuel slot (with its placeholder when empty) and the work area. What
      * the screen draws over it afterwards is moved by the mixins.
      */
     public void extractBackground(GuiGraphicsExtractor gfx, Identifier texture, int leftPos, int topPos, boolean fuelEmpty) {
-        int right = this.width - BORDER;
-        gfx.fill(leftPos + BORDER, topPos + BORDER, leftPos + right, topPos + LOWER_TOP - this.rise, BACKGROUND_COLOR);
+        var half = this.machineHalf();
+        gfx.fill(leftPos + half.x(), topPos + half.y(), leftPos + half.x() + half.width(), topPos + half.y() + half.height(), BACKGROUND_COLOR);
 
-        var lower = new Region(0, LOWER_TOP, this.width, this.height - LOWER_TOP);
-        var upgrade = new Region(this.upgradeX - 1, MA_UPGRADE_Y - 1, SLOT_FRAME, SLOT_FRAME);
-        copy(gfx, texture, leftPos, topPos, lower, lower.x(), this.moveY(lower.y()));
-        copy(gfx, texture, leftPos, topPos, upgrade, upgrade.x(), upgrade.y());
-        copy(gfx, texture, leftPos, topPos, FUEL_FRAME, FUEL_X - 1, this.fuelY() - 1);
-
-        int offset = this.workOffset();
-        for (var region : this.work)
-            copy(gfx, texture, leftPos, topPos, region, region.x() + offset, this.moveY(region.y()));
+        for (var copy : this.copies()) {
+            var from = copy.from();
+            gfx.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos + copy.toX(), topPos + copy.toY(), from.x(), from.y(), from.width(), from.height(), 256, 256);
+        }
 
         if (fuelEmpty)
             extractFuelPlaceholder(gfx, leftPos + FUEL_X, topPos + this.fuelY());
@@ -252,10 +275,6 @@ public record MachineScreenLayout(int width, int height, int upgradeX, List<Regi
         gfx.pose().translate(x - nudge, y - nudge);
         gfx.blit(RenderPipelines.GUI_TEXTURED, FUEL_PLACEHOLDER, 0, 0, 0, 0, 16, 16, 16, 16);
         gfx.pose().popMatrix();
-    }
-
-    private static void copy(GuiGraphicsExtractor gfx, Identifier texture, int leftPos, int topPos, Region from, int toX, int toY) {
-        gfx.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos + toX, topPos + toY, from.x(), from.y(), from.width(), from.height(), 256, 256);
     }
 
     /** Built on first use, after mod loading, so it can check whether Mystical Automation is installed. */

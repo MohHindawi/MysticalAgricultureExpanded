@@ -3,6 +3,7 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'net.neoforged.moddev' version '2.0.141'
+    id 'jacoco'
 }
 
 version = "${minecraft_version}-${mod_version}"
@@ -30,11 +31,18 @@ repositories {
     // JEI, Patchouli
     maven { url = 'https://maven.blamejared.com' }
     mavenLocal()
+    // JUnit, JaCoCo
+    mavenCentral()
 }
 
 // Dev-only hot swap agent (src/hotswap). Not included in the mod jar.
 sourceSets {
     hotswap
+    // GameTests (src/gametest), run headless by runGameTestServer. Part of the mod in dev only, never in its jar.
+    gametest {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
 }
 
 def hotswapAgentJar = tasks.register('hotswapAgentJar', Jar) {
@@ -52,6 +60,21 @@ def hotswapAgentJar = tasks.register('hotswapAgentJar', Jar) {
 def hotswapAgentPath = layout.buildDirectory.file('hotswap/hotswap-agent.jar').get().asFile.absolutePath
 def mainClassesDir = sourceSets.main.java.classesDirectory.get().asFile.absolutePath
 
+// Coverage of the GameTest server, written by the JaCoCo agent it runs with (see coverageReport)
+def jacocoAgentPath = layout.buildDirectory.file('jacoco-agent/jacocoagent.jar').get().asFile.absolutePath
+def gametestExecPath = layout.buildDirectory.file('jacoco/gametest.exec').get().asFile.absolutePath
+def gametestReportDir = layout.buildDirectory.dir('gametest').get().asFile
+
+configurations {
+    jacocoAgentRuntime
+}
+
+def jacocoAgentJar = tasks.register('jacocoAgentJar', Copy) {
+    from configurations.jacocoAgentRuntime
+    into layout.buildDirectory.dir('jacoco-agent')
+    rename { 'jacocoagent.jar' }
+}
+
 neoForge {
     version = neo_version
 
@@ -66,7 +89,7 @@ neoForge {
         }
 
         configureEach {
-            if (it.name != 'data') {
+            if (!(it.name in ['data', 'gameTestServer'])) {
                 taskBefore hotswapAgentJar
                 jvmArgument "-javaagent:${hotswapAgentPath}=${mainClassesDir}"
 
@@ -85,6 +108,16 @@ neoForge {
                     '--existing', file('src/main/resources/').getAbsolutePath()
         }
 
+        // ./gradlew runGameTestServer runs every GameTest in src/gametest and stops, failing if any test failed
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.gametest
+            gameDirectory = file('run/gametest')
+            programArguments.addAll '--tests', "${mod_id}:*", '--report', new File(gametestReportDir, 'report.xml').absolutePath
+            taskBefore jacocoAgentJar
+            jvmArgument "-javaagent:${jacocoAgentPath}=destfile=${gametestExecPath},append=false,includes=com.mysticalagricultureexpanded.*"
+        }
+
         configureEach {
             systemProperty 'forge.logging.markers', 'REGISTRIES'
             systemProperty 'terminal.jline', 'true'
@@ -96,12 +129,24 @@ neoForge {
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)
+            sourceSet(sourceSets.gametest)
         }
+    }
+
+    // ./gradlew test runs the JUnit tests in src/test with the game and the mod loaded
+    unitTest {
+        enable()
+        testedMod = mods."${mod_id}"
     }
 }
 
+neoForge.addModdingDependenciesTo(sourceSets.gametest)
+
 configurations {
     runtimeClasspath.extendsFrom localRuntime
+    gametestImplementation.extendsFrom implementation
+    gametestCompileOnly.extendsFrom compileOnly
+    gametestRuntimeClasspath.extendsFrom localRuntime
 }
 
 sourceSets.main.resources {
@@ -123,6 +168,14 @@ dependencies {
     localRuntime "maven.modrinth:mystical-automation:${mysticalautomation_version}"
     localRuntime "maven.modrinth:mystical-agradditions:${mysticalagradditions_version}"
     localRuntime "vazkii.patchouli:patchouli-neoforge:${patchouli_version}"
+
+    // Tests load Mystical Automation and Mystical Agradditions too, to cover the compat code
+    testImplementation "maven.modrinth:mystical-automation:${mysticalautomation_version}"
+    testRuntimeOnly "maven.modrinth:mystical-agradditions:${mysticalagradditions_version}"
+    testImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    jacocoAgentRuntime "org.jacoco:org.jacoco.agent:${jacoco.toolVersion}:runtime"
 }
 
 java.withSourcesJar()
@@ -162,4 +215,39 @@ idea {
         downloadSources = true
         downloadJavadoc = true
     }
+}
+
+jacoco {
+    toolVersion = '0.8.14'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    jacoco {
+        includes = ['com.mysticalagricultureexpanded.*']
+    }
+}
+
+// ./gradlew test runGameTestServer coverageReport: line and branch coverage of both, in build/reports/jacoco/coverageReport.
+// Mixin classes are left out: Mixin copies their code into the classes they target, so they never run as themselves.
+tasks.register('coverageReport', JacocoReport) {
+    group = 'verification'
+    description = 'Reports the coverage of the unit tests and GameTests together.'
+    mustRunAfter 'test', 'runGameTestServer'
+    executionData.from(files(
+            layout.buildDirectory.file('jacoco/test.exec'),
+            layout.buildDirectory.file('jacoco/gametest.exec')
+    ).filter { it.exists() })
+    sourceDirectories.from(sourceSets.main.java.srcDirs)
+    classDirectories.from(sourceSets.main.output.classesDirs.asFileTree.matching { exclude '**/mixin/**' })
+    reports {
+        html.required = true
+        xml.required = true
+        csv.required = true
+    }
+}
+
+// The GameTest server writes its report but doesn't make the folder for it
+tasks.named('runGameTestServer') {
+    doFirst { gametestReportDir.mkdirs() }
 }

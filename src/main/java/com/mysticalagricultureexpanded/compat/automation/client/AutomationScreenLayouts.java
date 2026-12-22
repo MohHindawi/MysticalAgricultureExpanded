@@ -11,6 +11,8 @@ import com.blakebr0.mysticalautomation.util.EssenceTier;
 import com.mysticalagricultureexpanded.client.MachineScreenLayout;
 import com.mysticalagricultureexpanded.client.MachineScreenLayout.Region;
 import com.mysticalagricultureexpanded.config.ModConfigs;
+import com.mysticalagricultureexpanded.mixin.SlotAccessor;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 
 import java.util.List;
 import java.util.Map;
@@ -20,6 +22,11 @@ import java.util.Map;
  * installed.
  */
 public final class AutomationScreenLayouts {
+    /** The Insanium slot in the Infuser's menu, after the upgrade, crystal and five MA essence slots. */
+    public static final int INSANIUM_SLOT = 7;
+    /** Far outside any window. */
+    private static final int OUT_OF_SIGHT = -10_000;
+
     /** The ring of input slots, the centre slot inside it, the arrow and the output box. */
     private static final MachineScreenLayout ALTARNATOR = new MachineScreenLayout(196, 217, List.of(
             new Region(55, 19, 74, 75), new Region(133, 49, 24, 16), new Region(163, 44, 26, 26)), 0);
@@ -53,6 +60,18 @@ public final class AutomationScreenLayouts {
      */
     public static boolean hidesInsaniumSlot() {
         return ModConfigs.infuserHidesUnusableInsaniumSlot() && !infusesInsanium();
+    }
+
+    /**
+     * Puts the Insanium slot of the Infuser's menu out of sight, where it can't be seen, hovered or clicked, if
+     * {@link #hidesInsaniumSlot} says so. In the client's copy of the menu only, as the other slots are moved.
+     */
+    public static void hideInsaniumSlot(AbstractContainerMenu menu) {
+        if (hidesInsaniumSlot()) {
+            var slot = (SlotAccessor) menu.slots.get(INSANIUM_SLOT);
+            slot.mysticalagricultureexpanded$setX(OUT_OF_SIGHT);
+            slot.mysticalagricultureexpanded$setY(OUT_OF_SIGHT);
+        }
     }
 
     private static boolean infusesInsanium() {
