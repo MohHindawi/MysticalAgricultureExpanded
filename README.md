@@ -76,6 +76,8 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
 
 #### [Show working area](docs/performance-and-behavior-changes.md#show-working-area)
 
+![The top of the Harvester's screen with the Show Working Area tab forward, showing an Eye of Ender, left of the redstone mode tab, and its tooltip: "Show Working Area: On. Shows the blocks this machine works on in white. The block it works on next is green." Below, a Harvester facing a 5 by 5 field of Inferium crops, with a white see-through box over the field and a green box over the next block it checks; the crops before it are harvested and replanted](docs/images/working-area.png)
+
 - **See what a machine covers**: a tab on top of the Harvester's, Soulium Spawner's and Fertilizer's screens
   shows the blocks the machine works on as a white see-through box in the world. It stays on after the screen is
   closed, until it's clicked again, and only the player who turned it on sees it.
@@ -201,7 +203,7 @@ Growth Accelerator textures by BlakeBr0, used under the
 The images in `docs/images/` also show Mystical Agriculture's Growth Accelerator, machine, crop, Inferium flower,
 Awakened Supremium Sickle, essence and Infusion Crystal textures and Essence Furnace screen, Cucumber's energy bar, Mystical
 Agradditions' Nether Star Crux texture and Mystical Automation's machine textures and Infuser screen by BlakeBr0 (MIT License), and
-Minecraft's farmland, wheat, dirt, redstone block, gunpowder, redstone torch, redstone dust, barrier and clock
+Minecraft's farmland, wheat, dirt, redstone block, gunpowder, redstone torch, redstone dust, repeater, barrier, clock and Eye of Ender
 textures, font, tooltip, inventory slot style and creative inventory tab (Mojang Studios).
 
 ## License

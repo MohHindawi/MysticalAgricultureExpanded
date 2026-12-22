@@ -165,6 +165,8 @@ is in their slots, so they have no tab.
 The server works out the area, since only it knows the machine's upgrade for sure, and sends a player an update only
 when it changes. The tab only shows when the server has this option on, whatever the client's own config says.
 
+![The top of the Harvester's screen with the Show Working Area tab forward, showing an Eye of Ender, left of the redstone mode tab, and its tooltip: "Show Working Area: On. Shows the blocks this machine works on in white. The block it works on next is green." Below, a Harvester facing a 5 by 5 field of Inferium crops, with a white see-through box over the field and a green box over the next block it checks; the crops before it are harvested and replanted](images/working-area.png)
+
 Option: `Machines.showWorkingArea`.
 
 ### Screen layout
