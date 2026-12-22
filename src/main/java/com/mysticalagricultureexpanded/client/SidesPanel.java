@@ -102,12 +102,15 @@ public final class SidesPanel {
 
         // Once the click that asked for it is done with the screen's widgets, which are built again
         minecraft.schedule(() -> {
-            if (minecraft.screen != screen)
-                return;
-
-            open = isOpenOn(screen) ? null : new SidesPanel(screen, tile, slots);
-            screen.resize(screen.width, screen.height);
+            if (minecraft.screen == screen)
+                toggleNow(screen, tile, slots);
         });
+    }
+
+    /** Opens or closes the panel right away, building the screen's widgets again. */
+    static void toggleNow(AbstractContainerScreen<?> screen, BlockEntity tile, MachineSlots slots) {
+        open = isOpenOn(screen) ? null : new SidesPanel(screen, tile, slots);
+        screen.resize(screen.width, screen.height);
     }
 
     /** Whether this slot of the screen is hidden under the panel: any slot but the player's, with the panel open. */
@@ -170,15 +173,17 @@ public final class SidesPanel {
             open = null;
     }
 
-    /** Hides the machine's widgets in the machine half and adds the panel's, each time the screen's widgets are built. */
+    /**
+     * Hides the machine's widgets in the machine half and adds the panel's, each time the screen's widgets are built.
+     * The tabs end at the screen's top, so they stay.
+     */
     private void init(Consumer<GuiEventListener> add) {
         int left = this.screen.getLeftPos();
         int top = this.screen.getTopPos();
         int bottom = top + bottom(this.screen);
 
         for (var child : this.screen.children()) {
-            if (child instanceof AbstractWidget widget && !(child instanceof MachineTab)
-                    && widget.getRight() > left && widget.getX() < left + this.screen.getImageWidth()
+            if (child instanceof AbstractWidget widget && widget.getRight() > left && widget.getX() < left + this.screen.getImageWidth()
                     && widget.getBottom() > top && widget.getY() < bottom)
                 widget.visible = false;
         }

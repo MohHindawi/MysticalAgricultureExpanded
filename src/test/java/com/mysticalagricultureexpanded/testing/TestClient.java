@@ -77,15 +77,43 @@ public final class TestClient {
 
     /** Sets a field, final or not, without running anything. */
     @SuppressWarnings("removal")
-    private static void setField(Class<?> owner, Object object, String name, Object value) throws NoSuchFieldException {
-        long offset = UNSAFE.objectFieldOffset(owner.getDeclaredField(name));
+    public static void setField(Class<?> owner, Object object, String name, Object value) {
+        long offset = offset(owner, name);
         if (value instanceof Boolean b)
             UNSAFE.putBoolean(object, offset, b);
         else
             UNSAFE.putObject(object, offset, value);
     }
 
-    private static Unsafe unsafe() {
+    @SuppressWarnings("removal")
+    public static void setInt(Class<?> owner, Object object, String name, int value) {
+        UNSAFE.putInt(object, offset(owner, name), value);
+    }
+
+    @SuppressWarnings("removal")
+    public static void setFloat(Class<?> owner, Object object, String name, float value) {
+        UNSAFE.putFloat(object, offset(owner, name), value);
+    }
+
+    /** An object of this class with every field empty, none of its constructors run. */
+    public static <T> T allocate(Class<T> type) {
+        try {
+            return type.cast(UNSAFE.allocateInstance(type));
+        } catch (InstantiationException e) {
+            throw new IllegalStateException("Can't make a " + type.getSimpleName(), e);
+        }
+    }
+
+    @SuppressWarnings("removal")
+    private static long offset(Class<?> owner, String name) {
+        try {
+            return UNSAFE.objectFieldOffset(owner.getDeclaredField(name));
+        } catch (NoSuchFieldException e) {
+            throw new IllegalStateException(owner.getSimpleName() + " has no field " + name, e);
+        }
+    }
+
+    static Unsafe unsafe() {
         try {
             var field = Unsafe.class.getDeclaredField("theUnsafe");
             field.setAccessible(true);
