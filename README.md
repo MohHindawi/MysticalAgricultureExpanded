@@ -29,6 +29,8 @@ Changes to existing blocks of Mystical Agriculture and Mystical Automation. Each
 | [Redstone control](#redstone-control) | Behavior | 13 machines of MA and Mystical Automation |
 | [Show working area](#show-working-area) | Behavior | Harvester, Soulium Spawner, Fertilizer |
 | [Upgrade effects](#upgrade-effects) | Behavior | Machine upgrades, in the 13 machines that take one |
+| [Machine sides](#machine-sides) | Behavior | 13 machines of MA and Mystical Automation |
+| [Auto-input and auto-output](#auto-input-and-auto-output) | Behavior | 13 machines of MA and Mystical Automation |
 | [Screen layout](#screen-layout) | Behavior | Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner, Harvester, Enchanter, Tinkering Table, and Mystical Automation's Farmer, Fertilizer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator, Enchanternator |
 | [No per-tick client updates](#performance) | Performance | Harvester, Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner |
 | [Cached redstone signal](#performance) | Performance | Machines whose work depends on redstone |
@@ -97,6 +99,27 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
   raise the fuel usage more than they cut the time.
 - **Unused stats**: the area is struck out on machines that have none.
 - **Base stats**: hovering the empty upgrade slot shows the machine's stats without an upgrade.
+
+#### [Machine sides](docs/performance-and-behavior-changes.md#machine-sides)
+
+- **Choose what each side does**: a Sides tab on top of the 13 fuel-powered machines' screens shows the machine in
+  3D. Drag to turn it; left-click a side for its next mode, right-click for the previous one: Input (blue, I),
+  Fuel (yellow, F), Output (orange, O), Input/Output (purple, IO) or None (grey, pipes and cables don't connect).
+  Sides left on Default work as in the machine's own mod.
+- **Fuel apart from inputs**: an item that is both fuel and a recipe input goes into the input slots through an Input
+  side and into the fuel slot through a Fuel side.
+- **Turns with the machine**: sides are set relative to its front; hovering one shows its compass direction, like
+  `Left (East)`.
+
+#### [Auto-input and auto-output](docs/performance-and-behavior-changes.md#auto-input-and-auto-output)
+
+- **No cables needed**: with Auto-Input on, the machine pulls inputs and fuel from the blocks next to its Input and
+  Fuel sides; with Auto-Output on, it pushes what it made into the blocks next to its Output sides. A chest on the
+  left set to Input and one on the right set to Output is a whole setup.
+- **Keeps up with upgrades**: 16 items in and 32 out per side each second, times how much faster the upgrade makes
+  the machine.
+- **Cheap**: machines move items on different ticks, skip sides with nothing to do, wait longer while idle, and
+  between two machines only the one pushing moves the items.
 
 #### [Screen layout](docs/performance-and-behavior-changes.md#screen-layout)
 
@@ -182,6 +205,12 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 	cacheRedstoneSignal = true
 	showWorkingArea = true            # tab that shows a machine's area in the world
 	showUpgradeEffects = true         # upgrade tooltips show what they do on the open machine
+	sideConfiguration = true          # Sides tab: what each side lets in and out
+	autoTransfer = true               # Auto-Input and Auto-Output switches
+	autoTransferInterval = 20         # ticks between item moves
+	autoInputItems = 16               # per input side per move, without an upgrade
+	autoOutputItems = 32              # per output side per move, without an upgrade
+	autoTransferScalesWithUpgrades = true
 
 [AwakenedSupremiumColor]
 	enabled = true                    # orange values in Awakened Supremium tooltips

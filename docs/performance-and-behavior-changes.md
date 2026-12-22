@@ -18,6 +18,8 @@ grow or are harvested.
 | Redstone control | Behavior | MA's Harvester, Soulium Spawner, Essence Furnace, Seed Reprocessor, Soul Extractor and Ore Infuser; Mystical Automation's Fertilizer, Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator and Enchanternator | `Machines.fullRedstoneControl`, `defaultRedstoneMode`, `basicRedstoneControl` | [Below](#redstone-control) |
 | Show working area | Behavior | MA's Harvester and Soulium Spawner; Mystical Automation's Fertilizer | `Machines.showWorkingArea` | [Below](#show-working-area) |
 | Upgrade effects | Behavior | Machine upgrades, in the screens of the 13 machines that take one | `Machines.showUpgradeEffects` | [Below](#upgrade-effects) |
+| Machine sides | Behavior | The 13 fuel-powered machines of MA and Mystical Automation | `Machines.sideConfiguration` | [Below](#machine-sides) |
+| Auto-input and auto-output | Behavior | The 13 fuel-powered machines of MA and Mystical Automation | `Machines.autoTransfer`, `autoTransferInterval`, `autoInputItems`, `autoOutputItems`, `autoTransferScalesWithUpgrades` | [Below](#auto-input-and-auto-output) |
 | Awakened Supremium color | Behavior | MA's Awakened Supremium items and blocks, and the Dense Awakened Supremium Growth Accelerator | `AwakenedSupremiumColor.enabled`, `color` | [Below](#awakened-supremium-color) |
 
 The `GrowthAccelerators` options sit under one master switch, `GrowthAccelerators.enabled`, and the `Machines` ones
@@ -214,6 +216,88 @@ Only the client's config matters, so players can turn it off for themselves.
 ![Upgrade effects, holding Shift over a Supremium Machine Upgrade. In Mystical Agriculture the tooltip only shows the multipliers: Operation Speed 40x, Fuel Usage 48x, Fuel Capacity 6x, Area +5. In MA: Expanded, on the Harvester, it adds what they come to: 101 to 3 ticks; 40 to 1,920 FE per operation; 80,000 to 480,000 FE; 3×3 to 13×13. On the Essence Furnace it shows 200 to 5 ticks, 20 to 960 FE/t, Energy per Operation 4,000 to 4,800 FE and the area struck out. Hovering the empty upgrade slot shows the Harvester's stats without one: 101 ticks, 40 FE per operation, 80,000 FE, area 3×3](images/upgrade-effects.png)
 
 Option: `Machines.showUpgradeEffects`.
+
+### Machine sides
+
+The 13 fuel-powered machines of MA and Mystical Automation get a Sides tab on top of their screens, a hopper, left of
+the other tabs. It opens a screen showing the machine as it looks in the world, in 3D, where each side can be set to
+let in and out only some of what the machine takes and makes. Pipes and cables of any mod see the side as set.
+
+- **Turn it**: drag with the left mouse button.
+- **Pick a mode**: left-click a side for its next mode, right-click for the previous one. Modes a machine can't use
+  are skipped.
+- **Colors and letters**: each side is tinted in its mode's color and shows its letter, so modes don't depend on
+  color alone.
+- **Names**: hovering a side shows its name, its mode and what it does. Front, Back, Left and Right have their compass
+  direction in brackets, like `Left (East)`; Left and Right are as seen standing in front of the machine.
+- **Reset**: puts every side back to Default.
+- **Back**: Esc, the inventory key or the Sides tab go back to the machine's screen.
+
+| Mode | Color | Letter | What the side does |
+|---|---|---|---|
+| Default | Untinted | | Works as in the machine's own mod |
+| Input | Blue | I | Takes the machine's inputs, never its fuel |
+| Fuel | Yellow | F | Takes fuel only |
+| Output | Orange | O | Gives out what the machine made, and empty buckets left in its fuel slot |
+| Input/Output | Purple | IO | Takes inputs and gives out what the machine made |
+| None | Grey | | Lets nothing in or out, so pipes and cables don't connect |
+
+Fuel has a mode of its own so an item that is both fuel and a recipe input, like coal in a Crafter recipe, goes where
+it's meant to: into the input slots through an Input side, into the fuel slot through a Fuel side. Items still only go
+into slots the machine accepts them in, so an Input side of the Essence Furnace only takes items that can be smelted.
+
+| Machine | Inputs | Fuel | Outputs |
+|---|---|---|---|
+| Essence Furnace, Seed Reprocessor | 1 slot | Yes | 1 slot |
+| Soul Extractor | The item and empty Soul Jars | Yes | Filled Soul Jars |
+| Ore Infuser | 2 slots | Yes | 1 slot |
+| Soulium Spawner | 1 slot | Yes | None |
+| Harvester | None | Yes | 15 slots |
+| Farmer | 3 slots | Yes | 9 slots |
+| Fertilizer | 8 slots | Yes | None |
+| Infuser | 7 slots | Yes | 1 slot |
+| Crafter, Infusion Altarnator, Awakening Altarnator | 9 slots | Yes | 1 slot |
+| Enchanternator | 3 slots | Yes | 1 slot |
+
+A new machine has every side on Default, so it works exactly as in its own mod until a side is set. Sides are set
+relative to the machine's front, so they turn with it. Breaking the machine forgets them. The tab only shows when the
+server has this option on, whatever the client's own config says.
+
+Option: `Machines.sideConfiguration`.
+
+### Auto-input and auto-output
+
+The Sides screen has two switches per machine, so cables aren't needed between a machine and a chest next to it:
+
+- **Auto-Input**: every Input, Fuel and Input/Output side pulls from the block next to it: a chest, a barrel, another
+  machine, anything with an inventory pipes can use.
+- **Auto-Output**: every Output and Input/Output side pushes what the machine made into the block next to it.
+
+For example, with a chest on the left set to Input, a chest on the right set to Output and both switches on, filling
+the left chest is enough: what the machine makes ends up in the right chest. A machine paused by redstone keeps moving
+items, so it can be filled while it waits.
+
+Every `autoTransferInterval` ticks (a second by default), each input side pulls up to `autoInputItems` items (16) and
+each output side pushes up to `autoOutputItems` (32). An upgrade multiplies both by how much faster it makes the
+machine, so a Supremium Essence Furnace, 40 times faster, pulls 640 items a second and pushes 1,280. Fuel sides follow
+the upgrade's fuel usage instead.
+
+It's kept cheap, so it can replace cables rather than add to their lag:
+
+- **Spread out**: machines move items on different ticks, by position, not all on the same one.
+- **Nothing to do**: a side is skipped when the machine has no room for it, or nothing to give.
+- **Waiting**: a machine that moved nothing waits up to 8 times longer before trying again (8 seconds by default),
+  and tries again right away when a block next to it is placed or broken, or its sides are set.
+- **Big inventories**: only 64 slots of the block next to it are looked through per move, going on from there the
+  next time.
+- **Machines next to each other**: when one pushes into the other, the other doesn't also pull from it, so items
+  only move once. A machine never pulls from another's side that gives nothing.
+- **Untouched machines**: sides on Default and switches left off cost next to nothing.
+
+The switches only show when the server has this option on.
+
+Options: `Machines.autoTransfer`, `autoTransferInterval`, `autoInputItems`, `autoOutputItems`,
+`autoTransferScalesWithUpgrades`.
 
 ### Screen layout
 
