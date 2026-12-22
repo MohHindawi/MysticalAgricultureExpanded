@@ -2,7 +2,8 @@ package com.mysticalagricultureexpanded;
 
 import com.mysticalagricultureexpanded.client.AwakenedSupremiumTooltips;
 import com.mysticalagricultureexpanded.client.ModClientEvents;
-import com.mysticalagricultureexpanded.client.RedstoneModeTabEvents;
+import com.mysticalagricultureexpanded.client.MachineTabEvents;
+import com.mysticalagricultureexpanded.client.WorkingAreaRenderer;
 import com.mysticalagricultureexpanded.config.ModConfigs;
 import com.mysticalagricultureexpanded.data.ModDataGenerators;
 import com.mysticalagricultureexpanded.init.ModAttachmentTypes;
@@ -15,7 +16,8 @@ import com.mysticalagricultureexpanded.init.ModMenuTypes;
 import com.mysticalagricultureexpanded.init.ModRecipeSerializers;
 import com.mysticalagricultureexpanded.init.ModRecipeTypes;
 import com.mysticalagricultureexpanded.network.ModNetwork;
-import com.mysticalagricultureexpanded.network.RedstoneSettingsSync;
+import com.mysticalagricultureexpanded.lib.workingarea.WorkingAreaWatchers;
+import com.mysticalagricultureexpanded.network.MachineSettingsSync;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -61,11 +63,13 @@ public final class MysticalAgricultureExpanded {
         ModCreativeModeTabs.REGISTRY.register(bus);
         ModAttachmentTypes.REGISTRY.register(bus);
 
-        NeoForge.EVENT_BUS.register(new RedstoneSettingsSync());
+        NeoForge.EVENT_BUS.register(new MachineSettingsSync());
+        NeoForge.EVENT_BUS.register(WorkingAreaWatchers.class);
 
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             bus.register(new ModClientEvents());
-            NeoForge.EVENT_BUS.register(new RedstoneModeTabEvents());
+            NeoForge.EVENT_BUS.register(new MachineTabEvents());
+            NeoForge.EVENT_BUS.register(new WorkingAreaRenderer());
             AwakenedSupremiumTooltips.register(NeoForge.EVENT_BUS);
         }
     }

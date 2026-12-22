@@ -8,6 +8,7 @@
     "BaseTileEntityRedstoneMixin",
     "GrowthAcceleratorBlockAccessor",
     "GrowthAcceleratorBlockMixin",
+    "HarvesterTileEntityAccessor",
     "HarvesterTileEntityMixin",
     "MachinePulseMixin",
     "MachineRedstoneControlMixin",

@@ -5,6 +5,7 @@
   "mixins": [
     "AutomationPulseMixin",
     "AutomationRedstoneControlMixin",
+    "FertilizerTileEntityAccessor",
     "FertilizerTileEntityMixin",
     "InfuserTileEntityMixin"
   ],

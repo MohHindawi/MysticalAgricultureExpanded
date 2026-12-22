@@ -15,6 +15,11 @@
 
   "gui.mysticalagricultureexpanded.redstone_mode": "Redstone",
   "gui.mysticalagricultureexpanded.redstone_mode.hint": "Left-click: next mode, right-click: previous",
+  "gui.mysticalagricultureexpanded.working_area": "Show Working Area",
+  "gui.mysticalagricultureexpanded.working_area.on": "On",
+  "gui.mysticalagricultureexpanded.working_area.off": "Off",
+  "gui.mysticalagricultureexpanded.working_area.desc": "Shows the blocks this machine works on in white.",
+  "gui.mysticalagricultureexpanded.working_area.next": "The block it works on next is green.",
 
   "redstone_mode.mysticalagricultureexpanded.ignore": "Ignore Redstone",
   "redstone_mode.mysticalagricultureexpanded.ignore.desc": "Works with or without a signal.",

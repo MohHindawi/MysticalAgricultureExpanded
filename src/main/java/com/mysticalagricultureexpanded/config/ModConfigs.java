@@ -48,6 +48,7 @@ public final class ModConfigs {
     public static final ModConfigSpec.EnumValue<RedstoneMode> MACHINE_DEFAULT_REDSTONE_MODE;
     public static final ModConfigSpec.BooleanValue MACHINE_BASIC_REDSTONE_CONTROL;
     public static final ModConfigSpec.BooleanValue MACHINE_CACHE_REDSTONE_SIGNAL;
+    public static final ModConfigSpec.BooleanValue MACHINE_SHOW_WORKING_AREA;
 
     public static final ModConfigSpec.BooleanValue AWAKENED_SUPREMIUM_ORANGE_ENABLED;
     public static final ModConfigSpec.ConfigValue<String> AWAKENED_SUPREMIUM_ORANGE_COLOR;
@@ -109,8 +110,8 @@ public final class ModConfigs {
         DENSE_ACCELERATOR_TIERS = defineDenseAcceleratorTiers(common);
         common.pop();
 
-        common.comment("Performance, bug fixes and redstone control for the machines of Mystical Agriculture and Mystical",
-                        "Automation.")
+        common.comment("Performance, bug fixes, redstone control and working areas for the machines of Mystical Agriculture",
+                        "and Mystical Automation.")
                 .push("Machines");
         MACHINE_CHANGES_ENABLED = common
                 .comment("Turns all of these changes on or off. When off, the machines work exactly as in their own mods.")
@@ -157,6 +158,12 @@ public final class ModConfigs {
                 .comment("Machines that pause on a redstone signal remember it and only check it again when a block next",
                         "to them changes, instead of checking every tick.")
                 .define("cacheRedstoneSignal", true);
+        MACHINE_SHOW_WORKING_AREA = common
+                .comment("Adds a Show Working Area tab to the screens of MA's Harvester and Soulium Spawner and Mystical",
+                        "Automation's Fertilizer. While it's on, the player sees the blocks the machine works on as a",
+                        "white box in the world, and the Harvester's and Fertilizer's next block in green, even with the",
+                        "screen closed. Only the player who turned it on sees it.")
+                .define("showWorkingArea", true);
         common.pop();
 
         common.comment("Shows the values in the tooltips of Awakened Supremium items and blocks (ranges, machine upgrade",
@@ -273,6 +280,11 @@ public final class ModConfigs {
     /** Whether machines remember their redstone signal between neighbor changes (see {@code MachineRedstone}). */
     public static boolean machinesCacheRedstoneSignal() {
         return MACHINE_CHANGES_ENABLED.get() && MACHINE_CACHE_REDSTONE_SIGNAL.get();
+    }
+
+    /** Whether machine screens get the Show Working Area tab (see {@code WorkingAreaWatchers}). */
+    public static boolean machinesShowWorkingArea() {
+        return MACHINE_CHANGES_ENABLED.get() && MACHINE_SHOW_WORKING_AREA.get();
     }
 
     /** The color of the values in Awakened Supremium tooltips, as RGB, or empty to leave them red. */

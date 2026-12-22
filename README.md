@@ -27,6 +27,7 @@ Changes to existing blocks of Mystical Agriculture and Mystical Automation. Each
 | [Grouped runs](#growth-accelerators) | Performance | Growth Accelerators |
 | [No ticks for grown plants](#growth-accelerators) | Performance | Growth Accelerators |
 | [Redstone control](#redstone-control) | Behavior | 13 machines of MA and Mystical Automation |
+| [Show working area](#show-working-area) | Behavior | Harvester, Soulium Spawner, Fertilizer |
 | [Screen layout](#screen-layout) | Behavior | Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner, Harvester, Enchanter, Tinkering Table, and Mystical Automation's Farmer, Fertilizer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator, Enchanternator |
 | [No per-tick client updates](#performance) | Performance | Harvester, Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner |
 | [Cached redstone signal](#performance) | Performance | Machines whose work depends on redstone |
@@ -73,13 +74,22 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
 
 ![Basic redstone control: an Essence Furnace next to a redstone block. In Mystical Agriculture it keeps working; in MA: Expanded it shows its off face and pauses. Below, a table of the machines that pause on a signal: the Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator and Enchanternator go from No to Yes; the Harvester, Soulium Spawner and Fertilizer already did](docs/images/machine-redstone.png)
 
+#### [Show working area](docs/performance-and-behavior-changes.md#show-working-area)
+
+- **See what a machine covers**: a tab on top of the Harvester's, Soulium Spawner's and Fertilizer's screens
+  shows the blocks the machine works on as a white see-through box in the world. It stays on after the screen is
+  closed, until it's clicked again, and only the player who turned it on sees it.
+- **Next block**: the Harvester and Fertilizer go through their area one block at a time; the one they work on next
+  is green. The Soulium Spawner picks a random spot, so it has none.
+- **Follows upgrades**: the box grows with the machine's range, and follows it if it's turned.
+
 #### [Screen layout](docs/performance-and-behavior-changes.md#screen-layout)
 
 ![The Essence Furnace screen before and after. Mystical Agriculture: 176 by 194, a tall energy bar on the left, the fuel slot under a flame, the slots low in the middle. MA: Expanded: 16 rows shorter, a shorter energy bar above an empty fuel slot with a coal outline, the slots, arrow and output centred and moved up under the title, the inventory moved up with them](docs/images/screen-layout.png)
 
 - **Tidier screens** for the Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner and
   Harvester, and for Mystical Automation's machines: energy bar and fuel slot in a column on the left, the
-  machine's slots centred and moved up, so the screens are shorter and fit small windows with the redstone tab. No
+  machine's slots centred and moved up, so the screens are shorter and fit small windows with the tabs on top. No
   burn flame.
 - **Infuser**: the selected essence is green, and without Mystical Agradditions the unusable Insanium slot is left out.
 
@@ -154,6 +164,7 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 	defaultRedstoneMode = "PAUSE_WHEN_POWERED"
 	basicRedstoneControl = true       # when full is off: every machine pauses while powered
 	cacheRedstoneSignal = true
+	showWorkingArea = true            # tab that shows a machine's area in the world
 
 [AwakenedSupremiumColor]
 	enabled = true                    # orange values in Awakened Supremium tooltips

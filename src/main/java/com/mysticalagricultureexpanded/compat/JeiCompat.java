@@ -2,7 +2,7 @@ package com.mysticalagricultureexpanded.compat;
 
 import com.blakebr0.cucumber.util.FeatureFlag;
 import com.mysticalagricultureexpanded.MysticalAgricultureExpanded;
-import com.mysticalagricultureexpanded.client.RedstoneModeTab;
+import com.mysticalagricultureexpanded.client.MachineTab;
 import com.mysticalagricultureexpanded.config.ModFeatureFlags;
 import com.mysticalagricultureexpanded.init.ModItems;
 import mezz.jei.api.IModPlugin;
@@ -47,15 +47,15 @@ public final class JeiCompat implements IModPlugin {
     public void registerRecipes(IRecipeRegistration registration) {
     }
 
-    /** Keeps JEI's overlays off the redstone mode tab next to machine screens. */
+    /** Keeps JEI's overlays off the tabs on top of machine screens. */
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
         registration.addGenericGuiContainerHandler(AbstractContainerScreen.class, new IGuiContainerHandler<AbstractContainerScreen<?>>() {
             @Override
             public List<Rect2i> getGuiExtraAreas(AbstractContainerScreen<?> screen) {
                 return screen.children().stream()
-                        .filter(RedstoneModeTab.class::isInstance)
-                        .map(child -> ((RedstoneModeTab) child).area())
+                        .filter(MachineTab.class::isInstance)
+                        .map(child -> ((MachineTab) child).area())
                         .toList();
             }
         });

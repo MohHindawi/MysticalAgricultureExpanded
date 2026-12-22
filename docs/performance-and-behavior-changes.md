@@ -16,6 +16,7 @@ grow or are harvested.
 | Screen layout | Behavior | MA's Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner and Harvester (and the Enchanter's and Tinkering Table's titles), and Mystical Automation's machines | `Machines.rearrangeScreens` | [Below](#screen-layout) |
 | Cached redstone signal | Performance | Machines whose work depends on a redstone signal | `Machines.cacheRedstoneSignal` | [Below](#cached-redstone-signal) |
 | Redstone control | Behavior | MA's Harvester, Soulium Spawner, Essence Furnace, Seed Reprocessor, Soul Extractor and Ore Infuser; Mystical Automation's Fertilizer, Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator and Enchanternator | `Machines.fullRedstoneControl`, `defaultRedstoneMode`, `basicRedstoneControl` | [Below](#redstone-control) |
+| Show working area | Behavior | MA's Harvester and Soulium Spawner; Mystical Automation's Fertilizer | `Machines.showWorkingArea` | [Below](#show-working-area) |
 | Awakened Supremium color | Behavior | MA's Awakened Supremium items and blocks, and the Dense Awakened Supremium Growth Accelerator | `AwakenedSupremiumColor.enabled`, `color` | [Below](#awakened-supremium-color) |
 
 The `GrowthAccelerators` options sit under one master switch, `GrowthAccelerators.enabled`, and the `Machines` ones
@@ -142,6 +143,30 @@ again.
 
 Options: `Machines.fullRedstoneControl`, `Machines.defaultRedstoneMode`, `Machines.basicRedstoneControl`.
 
+### Show working area
+
+The Harvester, Soulium Spawner and Fertilizer work on the blocks around them, so their screens get a Show Working Area
+tab, a spyglass, left of the redstone mode tab if there is one. Clicking it shows the blocks the machine works on as a white
+see-through box in the world; clicking it again hides it. The tab comes forward and turns into an Eye of Ender while
+it's on. It stays on after the screen is closed, so the box can be checked against the farm, and goes away when the
+machine is broken or the player leaves its dimension or the server. Each player turns it on for themselves, and only
+they see it. The box can't be clicked or walked into, and is hidden behind blocks like any other.
+
+| Machine | Area | Green block |
+|---|---|---|
+| Harvester | The square in front of it, level with it: 3 by 3, 5 by 5 with an Inferium upgrade, up to 15 by 15 with Awakened Supremium | The next block it checks for a grown crop |
+| Fertilizer | The square in front of it, level with it, as for the Harvester | The next block it tries to fertilize |
+| Soulium Spawner | The 7 by 7 square around it, level with it, where its mobs appear | None: each mob appears at a random spot |
+
+The Harvester and Fertilizer go through their square one block per operation, row by row, so the green block moves
+along as they work. The box follows the machine's upgrade and the way it faces. The other machines only work on what
+is in their slots, so they have no tab.
+
+The server works out the area, since only it knows the machine's upgrade for sure, and sends a player an update only
+when it changes. The tab only shows when the server has this option on, whatever the client's own config says.
+
+Option: `Machines.showWorkingArea`.
+
 ### Screen layout
 
 ![The Essence Furnace screen before and after. Mystical Agriculture: 176 by 194, a tall energy bar on the left, the fuel slot under a flame, the slots low in the middle. With this mod: 16 rows shorter, a shorter energy bar above an empty fuel slot with a coal outline, the slots, arrow and output centred and moved up under the title, the inventory moved up with them](images/screen-layout.png)
@@ -166,8 +191,9 @@ the essence row ends at Supremium.
 
 The Enchanter's and Tinkering Table's titles are lowered to the same height, so all of MA's screens match.
 
-The redstone mode tab is square, and stays in place when hovered instead of rising like the creative inventory's
-tabs. A screen with a tab moves down so the tab fits in the window too, as far as the window's height allows.
+The tabs on top of a screen (redstone mode, show working area) are square, and stay in place when hovered instead of
+rising like the creative inventory's tabs. A screen with tabs moves down so they fit in the window too, as far as the
+window's height allows.
 
 Only the client's config matters, so players can turn it off for themselves.
 
@@ -223,7 +249,8 @@ Option: `Machines.fixHarvesterItemDuplication`.
 - Ranges, MA's cycle length and its config, and which blocks count as plants.
 - How a crux works with MA's accelerators.
 - How MA's and Mystical Automation's machines work: their speed, range, fuel use and recipes, and how the Harvester
-  checks its area. The only differences are how they [react to redstone](#redstone-control) and [how their screens look](#screen-layout).
+  checks its area. The only differences are how they [react to redstone](#redstone-control), [how their screens look](#screen-layout)
+  and the [working area](#show-working-area) they can show.
 
 ## Adding or removing the mod
 
