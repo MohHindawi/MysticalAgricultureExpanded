@@ -34,7 +34,8 @@ public final class ModGameTests {
     /** The classes with GameTests. */
     static final List<Class<?>> SUITES = List.of(
             SideTests.class,
-            UpgradeTests.class
+            UpgradeTests.class,
+            RedstoneTests.class
     );
 
     /** An empty 8 by 6 by 8 area. */
