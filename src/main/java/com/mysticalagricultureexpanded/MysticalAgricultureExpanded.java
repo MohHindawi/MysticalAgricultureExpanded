@@ -3,6 +3,7 @@ package com.mysticalagricultureexpanded;
 import com.mysticalagricultureexpanded.client.AwakenedSupremiumTooltips;
 import com.mysticalagricultureexpanded.client.ModClientEvents;
 import com.mysticalagricultureexpanded.client.MachineTabEvents;
+import com.mysticalagricultureexpanded.client.SidesPanel;
 import com.mysticalagricultureexpanded.client.UpgradeTooltips;
 import com.mysticalagricultureexpanded.client.WorkingAreaRenderer;
 import com.mysticalagricultureexpanded.config.ModConfigs;
@@ -72,6 +73,7 @@ public final class MysticalAgricultureExpanded {
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             bus.register(new ModClientEvents());
             NeoForge.EVENT_BUS.register(new MachineTabEvents());
+            NeoForge.EVENT_BUS.register(SidesPanel.class);
             NeoForge.EVENT_BUS.register(new WorkingAreaRenderer());
             AwakenedSupremiumTooltips.register(NeoForge.EVENT_BUS);
             UpgradeTooltips.register(NeoForge.EVENT_BUS);

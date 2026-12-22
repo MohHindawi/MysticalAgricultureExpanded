@@ -31,7 +31,7 @@
   "gui.mysticalagricultureexpanded.working_area.next": "The block it works on next is green.",
   "gui.mysticalagricultureexpanded.sides": "Sides",
   "gui.mysticalagricultureexpanded.sides.desc": "Choose what each side lets in and out, and whether the machine moves items itself.",
-  "gui.mysticalagricultureexpanded.sides.hint": "Left-click: next mode, right-click: previous, drag: turn",
+  "gui.mysticalagricultureexpanded.sides.hint": "Left-click: next mode, right-click: previous",
   "gui.mysticalagricultureexpanded.sides.reset": "Reset",
   "gui.mysticalagricultureexpanded.sides.reset.desc": "Puts every side back to how the machine normally works.",
   "gui.mysticalagricultureexpanded.sides.auto_input": "Auto-Input",

@@ -49,6 +49,8 @@ public record MachineScreenLayout(int width, int height, int upgradeX, List<Regi
     /** A rectangle of the screen's texture, in texture pixels, which are also screen pixels. */
     public record Region(int x, int y, int width, int height) { }
 
+    /** Where the mods draw their screens' titles, top to bottom. */
+    private static final int MOD_TITLE_Y = 6;
     public static final int TITLE_Y = 8;
     /** Where the fuel slot's item goes, left to right; the mods have it at (30, 56) below the flame. */
     private static final int FUEL_X = 8;
@@ -65,10 +67,10 @@ public record MachineScreenLayout(int width, int height, int upgradeX, List<Regi
     /** The fuel slot's frame in the textures. */
     private static final Region FUEL_FRAME = new Region(MA_FUEL_X - 1, MA_FUEL_Y - 1, SLOT_FRAME, SLOT_FRAME);
     /** Where the screens' border ends and their machine half starts. */
-    private static final int BORDER = 4;
+    public static final int BORDER = 4;
     /** Where the machine half ends: the player inventory's label, or the buffer row above it on taller screens. */
     public static final int LOWER_TOP = 98;
-    private static final int BACKGROUND_COLOR = 0xFFC6C6C6;
+    public static final int BACKGROUND_COLOR = 0xFFC6C6C6;
     /** Rows between the fuel slot's frame and {@link #LOWER_TOP}, as in the mods. */
     private static final int FUEL_FRAME_GAP = 3;
 
@@ -109,6 +111,19 @@ public record MachineScreenLayout(int width, int height, int upgradeX, List<Regi
     /** The layout for screens of this class, or {@code null} as for {@link #of}. */
     public static @Nullable MachineScreenLayout ofClass(Class<?> screenClass) {
         return ModConfigs.machinesRearrangeScreens() ? ByScreen.ALL.get(screenClass) : null;
+    }
+
+    /** Where this machine screen draws its title, top to bottom: lowered with a layout, where its mod has it without. */
+    public static int titleY(Object screen) {
+        return of(screen) != null ? TITLE_Y : MOD_TITLE_Y;
+    }
+
+    /**
+     * Where the machine half of a machine screen this tall ends, rearranged or not: everything above the player
+     * inventory's label, which the mods put 94 rows above the bottom as vanilla does.
+     */
+    public static int machineHalfBottom(int imageHeight) {
+        return imageHeight - 96;
     }
 
     /** Where something drawn at this x in the work area of a screen of this class goes; unchanged without a layout. */

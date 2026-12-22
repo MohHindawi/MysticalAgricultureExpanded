@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.List;
 
-/** The Sides tab of a machine's screen, which opens its {@link SidesScreen} and, on that screen, goes back. */
+/** The Sides tab of a machine's screen, which opens and closes its {@link SidesPanel}. */
 public final class SidesTab extends MachineTab {
     private static final Component TITLE = Component.translatable("gui.mysticalagricultureexpanded.sides");
     private static final Component DESCRIPTION = Component.translatable("gui.mysticalagricultureexpanded.sides.desc")
@@ -35,18 +35,14 @@ public final class SidesTab extends MachineTab {
 
     @Override
     protected boolean isOn() {
-        return Minecraft.getInstance().screen instanceof SidesScreen;
+        return SidesPanel.isOpenOn(Minecraft.getInstance().screen);
     }
 
     @Override
     public void onPress(InputWithModifiers input) {
-        var minecraft = Minecraft.getInstance();
         var slots = SidedMachines.slotsOf(this.tile);
-
-        if (minecraft.screen instanceof SidesScreen screen)
-            screen.onClose();
-        else if (minecraft.screen instanceof AbstractContainerScreen<?> parent && slots != null)
-            minecraft.setScreen(new SidesScreen(parent, this.tile, slots));
+        if (Minecraft.getInstance().screen instanceof AbstractContainerScreen<?> screen && slots != null)
+            SidesPanel.toggle(screen, this.tile, slots);
     }
 
     @Override
