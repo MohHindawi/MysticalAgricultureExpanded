@@ -354,6 +354,26 @@ public final class ModConfigs {
         return machinesSideConfiguration() && MACHINE_AUTO_TRANSFER.get();
     }
 
+    /** Ticks between a machine's item moves with auto-transfer. */
+    public static int autoTransferInterval() {
+        return MACHINE_AUTO_TRANSFER_INTERVAL.get();
+    }
+
+    /** Items a machine pulls in through each input side per move, without an upgrade. */
+    public static int autoInputItems() {
+        return MACHINE_AUTO_INPUT_ITEMS.get();
+    }
+
+    /** Items a machine pushes out through each output side per move, without an upgrade. */
+    public static int autoOutputItems() {
+        return MACHINE_AUTO_OUTPUT_ITEMS.get();
+    }
+
+    /** Whether upgrades make machines move more items per move. */
+    public static boolean autoTransferScalesWithUpgrades() {
+        return MACHINE_AUTO_TRANSFER_SCALES_WITH_UPGRADES.get();
+    }
+
     /** The color of the values in Awakened Supremium tooltips, as RGB, or empty to leave them red. */
     public static OptionalInt awakenedSupremiumTooltipColor() {
         if (!AWAKENED_SUPREMIUM_ORANGE_ENABLED.get())

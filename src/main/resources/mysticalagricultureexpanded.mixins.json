@@ -12,6 +12,7 @@
     "GrowthAcceleratorBlockMixin",
     "HarvesterTileEntityAccessor",
     "HarvesterTileEntityMixin",
+    "MachineAutoTransferMixin",
     "MachinePulseMixin",
     "MachineRedstoneControlMixin",
     "MachineRedstoneSignalMixin",

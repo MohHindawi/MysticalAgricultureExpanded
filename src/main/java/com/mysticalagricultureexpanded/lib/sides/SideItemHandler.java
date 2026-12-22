@@ -1,6 +1,7 @@
 package com.mysticalagricultureexpanded.lib.sides;
 
 import com.blakebr0.cucumber.inventory.CItemStacksHandler;
+import com.mysticalagricultureexpanded.config.ModConfigs;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
@@ -83,6 +84,15 @@ final class SideItemHandler implements ResourceHandler<ItemResource> {
             return this.inventory.extract(index, resource, amount, transaction, true);
 
         return 0;
+    }
+
+    SideMode mode() {
+        return this.mode;
+    }
+
+    /** Whether the machine pushes into the block next to this side itself, so that block needn't pull. */
+    boolean autoPushes() {
+        return this.mode.givesOutputs() && ModConfigs.machinesAutoTransfer() && MachineSides.config(this.tile).autoOutput();
     }
 
     /** Whether an input side may get anything in at all: the machine has room in one of its input slots. */

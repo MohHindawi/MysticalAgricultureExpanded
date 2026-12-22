@@ -28,6 +28,8 @@ public final class MachineSides {
 
         tile.setChanged();
 
+        state(tile).wake();
+
         var level = tile.getLevel();
         if (level != null)
             level.invalidateCapabilities(tile.getBlockPos());
