@@ -27,7 +27,8 @@ import java.util.Optional;
 /**
  * One side of a machine on its {@link SidesPanel}, in the panel's {@link SmallerScale}: a slot-like square showing that
  * side of the machine as it looks in the world, painted in its mode's color with the mode's letter once it has one.
- * Left-clicking picks the side's next mode, right-clicking its previous one.
+ * Hovering or focusing it never lightens it, so it always shows the mode's own color; the cursor turns to a hand
+ * instead. Left-clicking picks the side's next mode, right-clicking its previous one.
  */
 final class SideSquare extends ScaledWidget {
     /** What the squares show and change. */
@@ -41,7 +42,6 @@ final class SideSquare extends ScaledWidget {
     static final int SIZE = 18;
     private static final int FACE_SIZE = 16;
     private static final int MODE_ALPHA = 0xC8;
-    private static final int HOVER_COLOR = 0x80FFFFFF;
     private static final int FRAME_DARK = 0xFF373737;
     private static final int FRAME_LIGHT = 0xFFFFFFFF;
     private static final int FRAME_INSIDE = 0xFF8B8B8B;
@@ -85,13 +85,11 @@ final class SideSquare extends ScaledWidget {
         var font = Minecraft.getInstance().font;
         if (!mode.letter().isEmpty())
             gfx.centeredText(font, mode.letter(), faceX + FACE_SIZE / 2, faceY + (FACE_SIZE - font.lineHeight) / 2 + 1, LETTER_COLOR);
-
-        if (this.isHoveredOrFocused())
-            gfx.fill(faceX, faceY, faceX + FACE_SIZE, faceY + FACE_SIZE, HOVER_COLOR);
     }
 
     @Override
     protected void extractUnscaled(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
+        this.handleCursor(gfx);
         if (this.isHovered())
             gfx.setTooltipForNextFrame(Minecraft.getInstance().font, this.tooltip(this.sides.mode(this.side)), Optional.empty(), mouseX, mouseY);
     }
