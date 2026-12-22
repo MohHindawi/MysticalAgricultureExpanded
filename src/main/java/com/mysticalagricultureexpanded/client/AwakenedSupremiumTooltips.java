@@ -17,11 +17,13 @@ import java.util.ArrayList;
 /**
  * With {@code AwakenedSupremiumColor}, shows the values Mystical Agriculture colors in Supremium's red in the tooltips
  * of Awakened Supremium items and blocks (any item whose id contains {@code awakened_supremium}) in Awakened
- * Supremium's orange instead: ranges, tiers, machine upgrade stats. Whole lines in red, like a disabled warning, stay
- * red; only values inside a line change.
+ * Supremium's orange instead: ranges, machine upgrade stats. Tiers stay red, since Awakened Supremium is still tier 5.
+ * Whole lines in red, like a disabled warning, stay red; only values inside a line change.
  */
 public final class AwakenedSupremiumTooltips {
     private static final String ITEM_ID_PART = "awakened_supremium";
+    /** MA's "Tier: %s" line, on gear and farmland. */
+    private static final String TIER_KEY = "tooltip.mysticalagriculture.tier";
     private static final int RED = ChatFormatting.RED.getColor();
 
     private final TextColor color;
@@ -41,7 +43,7 @@ public final class AwakenedSupremiumTooltips {
         if (!id.getPath().contains(ITEM_ID_PART))
             return;
 
-        event.getToolTip().replaceAll(line -> this.recolor(line, false));
+        event.getToolTip().replaceAll(line -> isTierLine(line) ? line : this.recolor(line, false));
     }
 
     /** The component with its red parts in orange, or the same component when it has none. */
@@ -81,6 +83,10 @@ public final class AwakenedSupremiumTooltips {
         }
 
         return changed ? new TranslatableContents(contents.getKey(), contents.getFallback(), newArgs) : contents;
+    }
+
+    private static boolean isTierLine(Component line) {
+        return line.getContents() instanceof TranslatableContents translatable && TIER_KEY.equals(translatable.getKey());
     }
 
     private boolean isRed(Style style) {

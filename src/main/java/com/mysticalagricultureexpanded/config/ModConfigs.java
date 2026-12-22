@@ -159,9 +159,10 @@ public final class ModConfigs {
                 .define("cacheRedstoneSignal", true);
         common.pop();
 
-        common.comment("Shows the values in the tooltips of Awakened Supremium items and blocks (ranges, tiers, machine",
-                        "upgrade stats) in Awakened Supremium's orange instead of Supremium's red. Only changes how",
-                        "tooltips look, so it can differ between a server and its players.")
+        common.comment("Shows the values in the tooltips of Awakened Supremium items and blocks (ranges, machine upgrade",
+                        "stats) in Awakened Supremium's orange instead of Supremium's red. Tiers stay red, since Awakened",
+                        "Supremium is still tier 5. Only changes how tooltips look, so it can differ between a server and",
+                        "its players.")
                 .push("AwakenedSupremiumColor");
         AWAKENED_SUPREMIUM_ORANGE_ENABLED = common
                 .comment("Turns the orange on or off. When off, these values are red as in Mystical Agriculture.")

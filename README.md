@@ -99,10 +99,11 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
 
 ### [Awakened Supremium color](docs/performance-and-behavior-changes.md#awakened-supremium-color)
 
-![The Awakened Supremium Pickaxe's tooltip before and after. In Mystical Agriculture its tier, 5, is red like Supremium Essence; in MA: Expanded it's orange like Awakened Supremium Essence](docs/images/awakened-supremium-color.png)
+![The Awakened Supremium Sickle's tooltip before and after. Its tier, 5, is red in both, since Awakened Supremium is still tier 5. Its area, 17x17, is red like Supremium Essence in Mystical Agriculture and orange like Awakened Supremium Essence in MA: Expanded](docs/images/awakened-supremium-color.png)
 
-- **Orange, not red**: ranges, tiers and upgrade stats in the tooltips of Awakened Supremium items and blocks are
-  shown in Awakened Supremium's orange instead of Supremium's red. The color can be changed in the config.
+- **Orange, not red**: ranges and upgrade stats in the tooltips of Awakened Supremium items and blocks are shown in
+  Awakened Supremium's orange instead of Supremium's red. Tiers stay red, since Awakened Supremium is still tier 5.
+  The color can be changed in the config.
 
 ## [Bug fixes](docs/performance-and-behavior-changes.md#bug-fixes)
 
@@ -184,7 +185,7 @@ Growth Accelerator textures by BlakeBr0, used under the
 [MIT License](https://github.com/BlakeBr0/MysticalAgriculture/blob/26.1/LICENSE) (Copyright (c) 2018 BlakeBr0).
 
 The images in `docs/images/` also show Mystical Agriculture's Growth Accelerator, machine, crop, Inferium flower,
-Awakened Supremium Pickaxe and essence textures and Essence Furnace screen, Cucumber's energy bar, Mystical
+Awakened Supremium Sickle and essence textures and Essence Furnace screen, Cucumber's energy bar, Mystical
 Agradditions' Nether Star Crux texture and Mystical Automation's machine textures by BlakeBr0 (MIT License), and
 Minecraft's farmland, wheat, dirt, redstone block, gunpowder, redstone torch, redstone dust, barrier and clock
 textures, font, tooltip, inventory slot style and creative inventory tab (Mojang Studios).

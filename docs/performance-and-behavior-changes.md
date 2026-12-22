@@ -173,13 +173,13 @@ Option: `Machines.rearrangeScreens`.
 
 ### Awakened Supremium color
 
-![The Awakened Supremium Pickaxe's tooltip before and after. In Mystical Agriculture its tier, 5, is red like Supremium Essence; with this mod it's orange like Awakened Supremium Essence](images/awakened-supremium-color.png)
+![The Awakened Supremium Sickle's tooltip before and after. Its tier, 5, is red in both, since Awakened Supremium is still tier 5. Its area, 17x17, is red like Supremium Essence in Mystical Agriculture and orange like Awakened Supremium Essence with this mod](images/awakened-supremium-color.png)
 
 MA shows the values in the tooltips of its Awakened Supremium items and blocks in Supremium's red, since they share
 Supremium's tier. They're orange instead, the color of Awakened Supremium itself: the range of the Growth
-Accelerator, Watering Can, Sickle and Scythe, the farmland's tier, the gear's tier, the machine upgrade's stats, and
-the Dense Awakened Supremium Growth Accelerator's boost and range. Lines that are red as a whole, like a disabled
-warning, stay red. Items of other mods whose id contains `awakened_supremium` get the same change.
+Accelerator, Watering Can, Sickle and Scythe, the machine upgrade's stats, and the Dense Awakened Supremium Growth
+Accelerator's boost and range. Tiers stay red, on gear and farmland alike, since Awakened Supremium is still tier 5.
+Lines that are red as a whole, like a disabled warning, stay red too. Items of other mods whose id contains `awakened_supremium` get the same change.
 
 Only the client's config matters, so players can turn it off for themselves.
 
