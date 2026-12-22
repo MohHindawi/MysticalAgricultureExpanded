@@ -96,8 +96,8 @@ public final class ModConfigs {
                         "from the creative tab and JEI, and placed ones stop working (they can still be uncrafted).")
                 .define("enabled", true);
         DENSE_ACCELERATOR_RANDOM_TICKS = common
-                .comment("Random ticks each Dense Growth Accelerator gives its plant per growth cycle (a normal one gives 1).",
-                        "The growth cycle length is MA's growthAcceleratorCooldown. Doesn't change the crafting recipe.")
+                .comment("Random ticks each Dense Growth Accelerator gives its plant per accelerator cycle (a normal one gives 1).",
+                        "The accelerator cycle length is MA's growthAcceleratorCooldown. Doesn't change the crafting recipe.")
                 .defineInRange("randomTicksPerCycle", 9, 1, 64);
         DENSE_ACCELERATOR_OVERRIDES_NORMAL = common
                 .comment("Whether MA's normal Growth Accelerators skip plants a Dense one is boosting, so the two can't be",

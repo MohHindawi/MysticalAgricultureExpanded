@@ -53,7 +53,7 @@ public final class GrowthAccelerators {
     }
 
     /**
-     * Delay until the next growth cycle, in ticks. Same formula as MA's (roughly every {@code growthAcceleratorCooldown}
+     * Delay until the next accelerator cycle, in ticks. Same formula as MA's (roughly every {@code growthAcceleratorCooldown}
      * seconds from MA's config, with ±10% variance) so one dense accelerator matches nine normal ones exactly,
      * except that it never returns 0 (MA's can when the cooldown is set to 1).
      */

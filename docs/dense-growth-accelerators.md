@@ -10,7 +10,7 @@ Six tiers, Inferium to Awakened Supremium, one for each of Mystical Agriculture'
 
 ## How they work
 
-Each block gives the plant above it **9 random ticks per growth cycle** instead of 1, with **1/9 of the range**:
+Each block gives the plant above it **9 random ticks per accelerator cycle** instead of 1, with **1/9 of the range**:
 
 | Tier | MA range | Dense range |
 |---|---|---|
@@ -21,7 +21,7 @@ Each block gives the plant above it **9 random ticks per growth cycle** instead 
 | Supremium | 45 | 5 |
 | Awakened Supremium | 54 | 6 |
 
-The growth cycle is MA's own (`growthAcceleratorCooldown` in MA's config), so one dense block matches nine normal ones.
+The accelerator cycle is MA's own (`growthAcceleratorCooldown` in MA's config), so one dense block matches nine normal ones.
 Ticks per cycle and ranges can be changed in the [config](configuration.md).
 
 ![Three columns of Tertium Dense Growth Accelerators under farmland with wheat, all lit: one with a growing plant, one with a fully grown plant, and one mixing Inferium, Prudentium and Tertium](images/dense-active.png)

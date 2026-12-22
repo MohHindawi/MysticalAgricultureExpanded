@@ -34,25 +34,26 @@ Changes to existing blocks of Mystical Agriculture and Mystical Automation. Each
 
 ### [Growth Accelerators](docs/growth-accelerator-changes.md)
 
-Dense Growth Accelerators get the same changes. Plants grow exactly as fast as before.
+Dense Growth Accelerators get the same changes. Plants grow exactly as fast as before. An accelerator gives its plant a
+random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCooldown`).
 
 - **Light when active**: an accelerator glows while it has a plant in range.
 
   ![Mystical Agriculture's six Growth Accelerators glowing along the seam of their texture](docs/images/accelerators-lit.png)
 
 - **Grouped runs**: an unbroken column is ticked as one unit by its top block, which searches the column once per
-  growth cycle instead of once per block. The blocks below only check in every 10 minutes.
+  accelerator cycle instead of once per block. The blocks below only check in every 10 minutes.
 
   ![Six Inferium Growth Accelerators under farmland with a growing Inferium crop. In Mystical Agriculture each block ticks and runs its own search line up to the plant: 6 ticks, 6 searches. In MA: Expanded only the top block, the head, ticks and searches, giving the plant all 6 random ticks at once, while the 5 below it sleep: 1 tick, 1 search](docs/images/grouped-runs.png)
 
 - **No ticks for grown plants**: a fully grown plant gets no more random ticks, which did nothing.
 
-  ![One Inferium Growth Accelerator under farmland with a fully grown Inferium crop. In Mystical Agriculture green +1s float around the plant: it still gets a random tick every growth cycle. In MA: Expanded the accelerator is lit and the plant sleeps, Zzz: no random ticks until it is replanted](docs/images/grown-plants.png)
+  ![One Inferium Growth Accelerator under farmland with a fully grown Inferium crop. In Mystical Agriculture green +1s float around the plant: it still gets a random tick every 10 seconds. In MA: Expanded the accelerator is lit and the plant sleeps, Zzz: no random ticks until it is replanted](docs/images/grown-plants.png)
 
 - **Result**, for a full column under a crux: 92% fewer blocks checked while the plant grows, 96% fewer once it's
   grown.
 
-  ![Work per growth cycle for one full column: Mystical Agriculture checks 1593 blocks; MA: Expanded, 120 while the plant grows and 67 once it's grown; 6 Dense Growth Accelerators, 65 and 12. Scheduled ticks drop from 54 to about 2, or 1 with dense ones. Random ticks while growing stay at 54; once grown, Mystical Agriculture still gives 54 and MA: Expanded none](docs/images/accelerator-comparison.png)
+  ![Work per accelerator cycle for one full column: Mystical Agriculture checks 1593 blocks; MA: Expanded, 120 while the plant grows and 67 once it's grown; 6 Dense Growth Accelerators, 65 and 12. Scheduled ticks drop from 54 to about 2, or 1 with dense ones. Random ticks while growing stay at 54; once grown, Mystical Agriculture still gives 54 and MA: Expanded none](docs/images/accelerator-comparison.png)
 
 ### [Machines](docs/performance-and-behavior-changes.md#machines)
 

@@ -91,7 +91,7 @@ public abstract class GrowthAcceleratorBlockMixin extends BaseBlock {
 
     /**
      * Removed from the top of what's left of a run (or from its middle): the accelerator below is a new head. Its
-     * check-in tick is replaced with a growth cycle tick, since the game ignores a second tick scheduled for the same
+     * check-in tick is replaced with an accelerator cycle tick, since the game ignores a second tick scheduled for the same
      * block.
      */
     @Override

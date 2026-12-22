@@ -26,14 +26,14 @@ under `Machines.enabled`. See [Configuration](configuration.md) for every option
 ### Growth Accelerators
 
 In Mystical Agriculture each Growth Accelerator ticks on its own and reads every block between itself and its plant,
-once per growth cycle. A full column checks more than 1,500 blocks per cycle for one plant, and keeps giving the
+once per accelerator cycle. A full column checks more than 1,500 blocks per cycle for one plant, and keeps giving the
 plant random ticks after it's fully grown.
 
 With this mod, an unbroken column is ticked as one unit by its top block, which searches the column once, and fully
 grown plants stop getting random ticks. For a full column under a crux that's 92% fewer blocks checked while the plant
 grows, 96% fewer once it's grown, and about 2 scheduled ticks per cycle instead of 54:
 
-![Work per growth cycle for one full column: Mystical Agriculture checks 1593 blocks; MA: Expanded, 120 while the plant grows and 67 once it's grown; 6 Dense Growth Accelerators, 65 and 12. Scheduled ticks drop from 54 to about 2, or 1 with dense ones. Random ticks while growing stay at 54; once grown, Mystical Agriculture still gives 54 and MA: Expanded none](images/accelerator-comparison.png)
+![Work per accelerator cycle for one full column: Mystical Agriculture checks 1593 blocks; MA: Expanded, 120 while the plant grows and 67 once it's grown; 6 Dense Growth Accelerators, 65 and 12. Scheduled ticks drop from 54 to about 2, or 1 with dense ones. Random ticks while growing stay at 54; once grown, Mystical Agriculture still gives 54 and MA: Expanded none](images/accelerator-comparison.png)
 
 How it works, how the numbers are counted and the edge cases: [Growth Accelerator changes](growth-accelerator-changes.md).
 
@@ -198,7 +198,7 @@ plant. [Mixing with normal accelerators](dense-growth-accelerators.md#mixing-wit
 
 ### No zero-delay cycles
 
-Accelerators use MA's growth cycle length (`growthAcceleratorCooldown` in MA's config, with its ±10% variance). With
+Accelerators use MA's accelerator cycle length (`growthAcceleratorCooldown` in MA's config, with its ±10% variance). With
 the cooldown set to 1 second, MA can schedule the next cycle with no delay at all; with this mod it's always at least
 one game tick later. MA's accelerators only keep MA's timing when `GrowthAccelerators.enabled` and
 `overrideNormalAccelerators` are both off, since their own tick then runs unchanged.
@@ -225,7 +225,7 @@ Option: `Machines.fixHarvesterItemDuplication`.
 
 ## Adding or removing the mod
 
-- **Adding it to an existing world**: MA's accelerators switch over on their next growth cycle. The blocks under the
+- **Adding it to an existing world**: MA's accelerators switch over on their next accelerator cycle. The blocks under the
   top of a column go to sleep, and lights turn on once a cycle finds a plant.
 - **Removing it**: MA's accelerators lose the light block states and go back to MA's behavior. Sleeping blocks pick up
   again at their next check-in, within `sleepCheckSeconds` (10 minutes by default). Dense Growth Accelerators are

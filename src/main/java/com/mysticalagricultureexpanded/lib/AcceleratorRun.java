@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * One growth cycle of an unbroken vertical run of accelerators of one {@link Kind}, run by its top block (the head).
+ * One accelerator cycle of an unbroken vertical run of accelerators of one {@link Kind}, run by its top block (the head).
  * <p>
  * Each block in the run still boosts the plant it would find on its own (the first plant from 2 to {@code range + 2}
  * blocks above it, see {@link GrowthAccelerators#findTarget}), but the column is only searched once for the whole run:
@@ -73,7 +73,7 @@ public final class AcceleratorRun {
     }
 
     /**
-     * Runs one growth cycle for the run whose top block is at {@code head}. With {@code wholeRun} false only the head
+     * Runs one accelerator cycle for the run whose top block is at {@code head}. With {@code wholeRun} false only the head
      * itself is run, exactly like an accelerator on its own.
      */
     public static void tick(ServerLevel level, BlockPos head, BlockState headState, Kind kind, boolean wholeRun, RandomSource random) {

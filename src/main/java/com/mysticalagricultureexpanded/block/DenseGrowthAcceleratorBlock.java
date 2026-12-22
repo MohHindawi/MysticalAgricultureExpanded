@@ -36,7 +36,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.function.Consumer;
 
 /**
- * Nine Growth Accelerators of one tier in a single block: 1/9 of the range, 9 random ticks per growth cycle instead of 1
+ * Nine Growth Accelerators of one tier in a single block: 1/9 of the range, 9 random ticks per accelerator cycle instead of 1
  * (both configurable, see {@link ModConfigs}).
  * <p>
  * Each block finds and boosts its plant the same way as MA's (see {@link DenseAcceleratorStack}), but <b>an unbroken
