@@ -19,6 +19,8 @@ Option: `glowWhenActive`.
 
 ## Grouped runs
 
+![Six Inferium Growth Accelerators under farmland with a growing Inferium crop. In Mystical Agriculture each block ticks and runs its own search line up to the plant: 6 ticks, 6 searches. With this mod only the top block, the head, ticks and searches, giving the plant all 6 random ticks at once, while the 5 below it sleep: 1 tick, 1 search](images/grouped-runs.png)
+
 In Mystical Agriculture every accelerator ticks on its own: each one, once per growth cycle, reads every block between
 itself and the plant. A 54-block column reads more than 1,500 blocks per cycle for a single plant.
 
@@ -38,6 +40,8 @@ Dense Growth Accelerators always work this way. The blocks under their head have
 Options: `groupRuns`, `sleepCheckSeconds`.
 
 ## No ticks for grown plants
+
+![One Inferium Growth Accelerator under farmland with a fully grown Inferium crop. In Mystical Agriculture green +1s float around the plant: it still gets a random tick every growth cycle. With this mod the accelerator is lit and the plant sleeps, Zzz: no random ticks until it is replanted](images/grown-plants.png)
 
 Mystical Agriculture keeps giving random ticks to a fully grown plant, where they do nothing. Accelerators now stop as
 soon as the plant no longer takes random ticks, and start again when it's replanted. Plants that keep taking random

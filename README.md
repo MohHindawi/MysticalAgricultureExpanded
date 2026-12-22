@@ -42,7 +42,13 @@ Dense Growth Accelerators get the same changes. Plants grow exactly as fast as b
 
 - **Grouped runs**: an unbroken column is ticked as one unit by its top block, which searches the column once per
   growth cycle instead of once per block. The blocks below only check in every 10 minutes.
+
+  ![Six Inferium Growth Accelerators under farmland with a growing Inferium crop. In Mystical Agriculture each block ticks and runs its own search line up to the plant: 6 ticks, 6 searches. In MA: Expanded only the top block, the head, ticks and searches, giving the plant all 6 random ticks at once, while the 5 below it sleep: 1 tick, 1 search](docs/images/grouped-runs.png)
+
 - **No ticks for grown plants**: a fully grown plant gets no more random ticks, which did nothing.
+
+  ![One Inferium Growth Accelerator under farmland with a fully grown Inferium crop. In Mystical Agriculture green +1s float around the plant: it still gets a random tick every growth cycle. In MA: Expanded the accelerator is lit and the plant sleeps, Zzz: no random ticks until it is replanted](docs/images/grown-plants.png)
+
 - **Result**, for a full column under a crux: 92% fewer blocks checked while the plant grows, 96% fewer once it's
   grown.
 
@@ -68,6 +74,8 @@ Dense Growth Accelerators get the same changes. Plants grow exactly as fast as b
 
 #### [Screen layout](docs/performance-and-behavior-changes.md#screen-layout)
 
+![The Essence Furnace screen before and after. Mystical Agriculture: 176 by 194, a tall energy bar on the left, the fuel slot under a flame, the slots low in the middle. MA: Expanded: 16 rows shorter, a shorter energy bar above an empty fuel slot with a coal outline, the slots, arrow and output centred and moved up under the title, the inventory moved up with them](docs/images/screen-layout.png)
+
 - **Tidier screens** for the Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner and
   Harvester, and for Mystical Automation's machines: energy bar and fuel slot in a column on the left, the
   machine's slots centred and moved up, so the screens are shorter and fit small windows with the redstone tab. No
@@ -89,6 +97,8 @@ Dense Growth Accelerators get the same changes. Plants grow exactly as fast as b
 ![Work one running machine does per second: client updates sent drop from 20 to 0 for the Harvester, Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser and Soulium Spawner; the Soulium Spawner's mob rebuilt on clients from 20 to 0; and blocks read for redstone from 120-840 to 0 for the 13 machines that pause on redstone](docs/images/machine-performance.png)
 
 ### [Awakened Supremium color](docs/performance-and-behavior-changes.md#awakened-supremium-color)
+
+![The Awakened Supremium Pickaxe's tooltip before and after. In Mystical Agriculture its tier, 5, is red like Supremium Essence; in MA: Expanded it's orange like Awakened Supremium Essence](docs/images/awakened-supremium-color.png)
 
 - **Orange, not red**: ranges, tiers and upgrade stats in the tooltips of Awakened Supremium items and blocks are
   shown in Awakened Supremium's orange instead of Supremium's red. The color can be changed in the config.
@@ -172,9 +182,10 @@ The Dense Growth Accelerator textures and the Growth Accelerator glow textures a
 Growth Accelerator textures by BlakeBr0, used under the
 [MIT License](https://github.com/BlakeBr0/MysticalAgriculture/blob/26.1/LICENSE) (Copyright (c) 2018 BlakeBr0).
 
-The images in `docs/images/` also show Mystical Agriculture's Growth Accelerator and machine textures and Essence
-Furnace screen, Mystical Agradditions' Nether Star Crux texture and Mystical Automation's machine textures by BlakeBr0
-(MIT License), Minecraft's farmland, wheat, dirt, redstone block, gunpowder, redstone torch, redstone dust and barrier
+The images in `docs/images/` also show Mystical Agriculture's Growth Accelerator, machine, crop, Inferium flower,
+Awakened Supremium Pickaxe and essence textures and Essence Furnace screen, Cucumber's energy bar, Mystical
+Agradditions' Nether Star Crux texture and Mystical Automation's machine textures by BlakeBr0 (MIT License), and
+Minecraft's farmland, wheat, dirt, redstone block, gunpowder, redstone torch, redstone dust, barrier and clock
 textures, font, tooltip, inventory slot style and creative inventory tab (Mojang Studios).
 
 ## License

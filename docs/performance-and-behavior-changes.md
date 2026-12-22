@@ -144,6 +144,8 @@ Options: `Machines.fullRedstoneControl`, `Machines.defaultRedstoneMode`, `Machin
 
 ### Screen layout
 
+![The Essence Furnace screen before and after. Mystical Agriculture: 176 by 194, a tall energy bar on the left, the fuel slot under a flame, the slots low in the middle. With this mod: 16 rows shorter, a shorter energy bar above an empty fuel slot with a coal outline, the slots, arrow and output centred and moved up under the title, the inventory moved up with them](images/screen-layout.png)
+
 The screens of MA's Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner and Harvester
 are rearranged: the energy bar is shorter and sits above the fuel slot in a column on the left, the title lines up
 with the top of the bar, and the machine's own slots, progress arrow and output are centred in the space left and
@@ -170,6 +172,8 @@ Only the client's config matters, so players can turn it off for themselves.
 Option: `Machines.rearrangeScreens`.
 
 ### Awakened Supremium color
+
+![The Awakened Supremium Pickaxe's tooltip before and after. In Mystical Agriculture its tier, 5, is red like Supremium Essence; with this mod it's orange like Awakened Supremium Essence](images/awakened-supremium-color.png)
 
 MA shows the values in the tooltips of its Awakened Supremium items and blocks in Supremium's red, since they share
 Supremium's tier. They're orange instead, the color of Awakened Supremium itself: the range of the Growth
