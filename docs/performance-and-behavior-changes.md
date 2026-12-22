@@ -180,15 +180,16 @@ stat comes to on that machine, without an upgrade and with this one. The values 
 - **Operation Speed**: the ticks per operation, like `Operation Speed: 40x (200 → 5 ticks)`. Where the machine's
   rounding makes it faster or slower than the upgrade says, the real speed follows: `(101 → 3 ticks, so 33.7x)`. The
   Farmer's times are per growth stage; it takes one more stage's time to harvest the crop.
-- **Fuel Usage**: in FE per tick, or per operation for the Harvester and Fertilizer, which use their fuel for each
-  block they work on rather than each tick.
+- **Fuel Usage**: the FE the machine takes from its energy buffer, per tick while it works, or per operation for the
+  Harvester and Fertilizer, which use it for each block they work on rather than each tick. The buffer fills the same
+  way from burning fuel or from energy piped in by another mod, so it doesn't matter where the FE comes from.
 - **Energy per Operation**: a line of its own on the machines that use fuel each tick: the fuel usage times the ticks
   per operation, per growth stage for the Farmer. Faster upgrades raise the fuel usage more than they cut the time, so
   each operation costs more: 4,000 FE on the Essence Furnace without an upgrade, 4,800 FE with Supremium and 19,200 FE
   with Awakened Supremium.
 - **Fuel Capacity**: in FE.
 - **Area**: the side of the square, like `Area: +5 (3×3 → 13×13)`, on the Harvester and Fertilizer. On every other
-  machine it's greyed out, struck through and marked "Not used by this machine".
+  machine it's greyed out and struck through.
 
 Hovering the empty upgrade slot shows the machine's stats without an upgrade, with a reminder to hold Shift over an
 upgrade.
@@ -206,12 +207,12 @@ The Harvester's fuel usage is for harvesting a grown crop; checking one that isn
 block nothing. The Fertilizer's is for fertilizing a crop; any other block, or a
 failed try, takes 10 FE.
 
-The Essence Furnace takes its time from the smelting recipe, so its times are for a recipe that takes 200 ticks, a
-vanilla furnace's, and its tooltips say so.
+The Essence Furnace takes its time from the smelting recipe; its tooltips show the times for one that takes 200 ticks,
+a vanilla furnace's.
 
 Only the client's config matters, so players can turn it off for themselves.
 
-![Upgrade effects, holding Shift over a Supremium Machine Upgrade. In Mystical Agriculture the tooltip only shows the multipliers: Operation Speed 40x, Fuel Usage 48x, Fuel Capacity 6x, Area +5. In MA: Expanded, on the Harvester, it adds what they come to: 101 to 3 ticks, so 33.7x; 40 to 1,920 FE per operation; 80,000 to 480,000 FE; 3×3 to 13×13. On the Essence Furnace it shows 200 to 5 ticks, 20 to 960 FE/t, Energy per Operation 4,000 to 4,800 FE, the area struck out as not used by this machine, and that the times are for a 200-tick recipe. Hovering the empty upgrade slot shows the Harvester's stats without one: 101 ticks, 40 FE per operation, 80,000 FE, area 3×3](images/upgrade-effects.png)
+![Upgrade effects, holding Shift over a Supremium Machine Upgrade. In Mystical Agriculture the tooltip only shows the multipliers: Operation Speed 40x, Fuel Usage 48x, Fuel Capacity 6x, Area +5. In MA: Expanded, on the Harvester, it adds what they come to: 101 to 3 ticks, so 33.7x; 40 to 1,920 FE per operation; 80,000 to 480,000 FE; 3×3 to 13×13. On the Essence Furnace it shows 200 to 5 ticks, 20 to 960 FE/t, Energy per Operation 4,000 to 4,800 FE and the area struck out. Hovering the empty upgrade slot shows the Harvester's stats without one: 101 ticks, 40 FE per operation, 80,000 FE, area 3×3](images/upgrade-effects.png)
 
 Option: `Machines.showUpgradeEffects`.
 

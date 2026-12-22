@@ -33,7 +33,7 @@ public final class UpgradeProfiles {
         private static Map<Class<? extends BlockEntity>, UpgradeProfile> build() {
             var profiles = new HashMap<Class<? extends BlockEntity>, UpgradeProfile>();
             profiles.put(EssenceFurnaceTileEntity.class, UpgradeProfile.of(EACH_TICK, EssenceFurnaceTileEntity.OPERATION_TIME,
-                    EssenceFurnaceTileEntity.FUEL_USAGE, EssenceFurnaceTileEntity.FUEL_CAPACITY).withRecipeDependentTime());
+                    EssenceFurnaceTileEntity.FUEL_USAGE, EssenceFurnaceTileEntity.FUEL_CAPACITY));
             profiles.put(ReprocessorTileEntity.class, UpgradeProfile.of(EACH_TICK, ReprocessorTileEntity.OPERATION_TIME,
                     ReprocessorTileEntity.FUEL_USAGE, ReprocessorTileEntity.FUEL_CAPACITY));
             profiles.put(SoulExtractorTileEntity.class, UpgradeProfile.of(EACH_TICK, SoulExtractorTileEntity.OPERATION_TIME,

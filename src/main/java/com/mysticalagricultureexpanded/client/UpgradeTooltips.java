@@ -76,8 +76,6 @@ public final class UpgradeTooltips {
 
     /** Adds what MA's stat lines come to on this machine, or does nothing without them (Shift not held). */
     private static void explain(List<Component> lines, UpgradeProfile profile, MachineUpgradeTier tier) {
-        boolean explained = false;
-
         for (int i = 0; i < lines.size(); i++) {
             var line = lines.get(i);
             var key = line.getContents() instanceof TranslatableContents translatable ? translatable.getKey() : null;
@@ -94,16 +92,9 @@ public final class UpgradeTooltips {
                 case FUEL_CAPACITY_KEY -> lines.set(i, line.copy().append(change(UPGRADE + "fuel_capacity",
                         number(profile.fuelCapacity(null)), number(profile.fuelCapacity(tier)), tier)));
                 case AREA_KEY -> lines.set(i, profile.usesArea() ? line.copy().append(area(profile, tier)) : struckOut(line));
-                default -> {
-                    continue;
-                }
+                default -> { }
             }
-
-            explained = true;
         }
-
-        if (explained && profile.recipeDependentTime())
-            lines.add(recipeTimeNote(profile));
     }
 
     private static Component speed(UpgradeProfile profile, MachineUpgradeTier tier) {
@@ -134,11 +125,9 @@ public final class UpgradeTooltips {
         return change(UPGRADE + "area", square(profile.areaSide(null)), square(profile.areaSide(tier)), tier);
     }
 
-    /** The line greyed and struck out, with a note that this machine doesn't use it. */
+    /** The line greyed and struck out. */
     private static Component struckOut(Component line) {
-        var struck = Component.literal(line.getString()).withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.STRIKETHROUGH);
-        var note = Component.translatable(UPGRADE + "unused").withStyle(ChatFormatting.DARK_GRAY);
-        return Component.empty().append(struck).append(" ").append(note);
+        return Component.literal(line.getString()).withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.STRIKETHROUGH);
     }
 
     /** What the slot shows while empty: the machine's stats without an upgrade. */
@@ -158,15 +147,8 @@ public final class UpgradeTooltips {
         if (profile.usesArea())
             lines.add(stat(SLOT + "area", square(profile.areaSide(null))));
 
-        if (profile.recipeDependentTime())
-            lines.add(recipeTimeNote(profile));
-
         lines.add(Component.translatable(SLOT + "hint").withStyle(ChatFormatting.DARK_GRAY));
         return lines;
-    }
-
-    private static Component recipeTimeNote(UpgradeProfile profile) {
-        return Component.translatable(UPGRADE + "recipe_time", number(profile.operationTime())).withStyle(ChatFormatting.DARK_GRAY);
     }
 
     /** A {@code (before → after)} detail, the value after in the tier's color. */

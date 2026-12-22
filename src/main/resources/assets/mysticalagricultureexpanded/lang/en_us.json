@@ -23,8 +23,6 @@
   "tooltip.mysticalagricultureexpanded.upgrade.fuel_capacity": "(%s → %s FE)",
   "tooltip.mysticalagricultureexpanded.upgrade.area": "(%s → %s)",
   "tooltip.mysticalagricultureexpanded.upgrade.square": "%s×%s",
-  "tooltip.mysticalagricultureexpanded.upgrade.unused": "Not used by this machine",
-  "tooltip.mysticalagricultureexpanded.upgrade.recipe_time": "Times are for a recipe that takes %s ticks.",
 
   "gui.mysticalagricultureexpanded.redstone_mode": "Redstone",
   "gui.mysticalagricultureexpanded.redstone_mode.hint": "Left-click: next mode, right-click: previous",

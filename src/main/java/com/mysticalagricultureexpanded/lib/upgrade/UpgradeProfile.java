@@ -6,25 +6,19 @@ import org.jspecify.annotations.Nullable;
 /**
  * A machine's stats without an upgrade, and what an upgrade makes of them, worked out the way the machine itself does.
  *
- * @param operationTime        its operation time in ticks, per growth stage for the Farmer
- * @param fuelUsage            its fuel usage, per tick or per operation as {@code timing} says
- * @param fuelCapacity         how much energy it holds
- * @param baseRange            the range of its working area, or 0 if upgrades don't change one
- * @param recipeDependentTime  whether its operation time comes from the recipe (the Essence Furnace's), so the times
- *                             are for {@code operationTime}, a vanilla furnace's
+ * @param operationTime  its operation time in ticks, per growth stage for the Farmer; the Essence Furnace takes its
+ *                       time from the recipe, so this is a vanilla furnace recipe's
+ * @param fuelUsage      its fuel usage, per tick or per operation as {@code timing} says
+ * @param fuelCapacity   how much energy it holds
+ * @param baseRange      the range of its working area, or 0 if upgrades don't change one
  */
-public record UpgradeProfile(UpgradeTiming timing, int operationTime, int fuelUsage, int fuelCapacity, int baseRange,
-                             boolean recipeDependentTime) {
+public record UpgradeProfile(UpgradeTiming timing, int operationTime, int fuelUsage, int fuelCapacity, int baseRange) {
     public static UpgradeProfile of(UpgradeTiming timing, int operationTime, int fuelUsage, int fuelCapacity) {
-        return new UpgradeProfile(timing, operationTime, fuelUsage, fuelCapacity, 0, false);
+        return new UpgradeProfile(timing, operationTime, fuelUsage, fuelCapacity, 0);
     }
 
     public static UpgradeProfile withArea(UpgradeTiming timing, int operationTime, int fuelUsage, int fuelCapacity, int baseRange) {
-        return new UpgradeProfile(timing, operationTime, fuelUsage, fuelCapacity, baseRange, false);
-    }
-
-    public UpgradeProfile withRecipeDependentTime() {
-        return new UpgradeProfile(this.timing, this.operationTime, this.fuelUsage, this.fuelCapacity, this.baseRange, true);
+        return new UpgradeProfile(timing, operationTime, fuelUsage, fuelCapacity, baseRange);
     }
 
     /** Whether the upgrade's added range does anything here. */
