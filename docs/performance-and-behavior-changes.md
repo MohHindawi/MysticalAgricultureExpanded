@@ -278,7 +278,6 @@ The Sides panel has two switches per machine, so cables aren't needed between a 
 is a button with a hopper on it, with an arrow going into it for Auto-Input and coming out of it for Auto-Output; a
 switch that's off shows them faint. Hovering one shows its name, whether it's on and what it does.
 
-
 - **Auto-Input**: every Input, Fuel and Input/Output side pulls from the block next to it: a chest, a barrel, another
   machine, anything with an inventory pipes can use.
 - **Auto-Output**: every Output and Input/Output side pushes what the machine made into the block next to it.
