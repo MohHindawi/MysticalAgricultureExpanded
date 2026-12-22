@@ -211,6 +211,8 @@ vanilla furnace's, and its tooltips say so.
 
 Only the client's config matters, so players can turn it off for themselves.
 
+![Upgrade effects, holding Shift over a Supremium Machine Upgrade. In Mystical Agriculture the tooltip only shows the multipliers: Operation Speed 40x, Fuel Usage 48x, Fuel Capacity 6x, Area +5. In MA: Expanded, on the Harvester, it adds what they come to: 101 to 3 ticks, so 33.7x; 40 to 1,920 FE per operation; 80,000 to 480,000 FE; 3×3 to 13×13. On the Essence Furnace it shows 200 to 5 ticks, 20 to 960 FE/t, Energy per Operation 4,000 to 4,800 FE, the area struck out as not used by this machine, and that the times are for a 200-tick recipe. Hovering the empty upgrade slot shows the Harvester's stats without one: 101 ticks, 40 FE per operation, 80,000 FE, area 3×3](images/upgrade-effects.png)
+
 Option: `Machines.showUpgradeEffects`.
 
 ### Screen layout
