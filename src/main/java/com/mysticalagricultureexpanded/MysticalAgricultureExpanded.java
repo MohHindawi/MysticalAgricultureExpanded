@@ -1,5 +1,6 @@
 package com.mysticalagricultureexpanded;
 
+import com.mysticalagricultureexpanded.client.AwakenedSupremiumTooltips;
 import com.mysticalagricultureexpanded.client.ModClientEvents;
 import com.mysticalagricultureexpanded.client.RedstoneModeTabEvents;
 import com.mysticalagricultureexpanded.config.ModConfigs;
@@ -42,6 +43,10 @@ public final class MysticalAgricultureExpanded {
     public static final Logger LOGGER = LoggerFactory.getLogger(NAME);
 
     public MysticalAgricultureExpanded(IEventBus bus, ModContainer mod) {
+        // STARTUP configs are loaded immediately, so values are usable from here on, during registration and in plugin
+        // callbacks
+        mod.registerConfig(ModConfig.Type.STARTUP, ModConfigs.COMMON, MOD_ID + "-common.toml");
+
         bus.register(this);
         bus.register(new ModDataGenerators());
         bus.register(new ModNetwork());
@@ -61,10 +66,8 @@ public final class MysticalAgricultureExpanded {
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             bus.register(new ModClientEvents());
             NeoForge.EVENT_BUS.register(new RedstoneModeTabEvents());
+            AwakenedSupremiumTooltips.register(NeoForge.EVENT_BUS);
         }
-
-        // STARTUP configs are loaded immediately, so values are usable during registration and in plugin callbacks
-        mod.registerConfig(ModConfig.Type.STARTUP, ModConfigs.COMMON, MOD_ID + "-common.toml");
     }
 
     @SubscribeEvent

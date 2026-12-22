@@ -30,6 +30,7 @@ Changes to existing blocks of Mystical Agriculture and Mystical Automation. Each
 | [Screen layout](#screen-layout) | Behavior | Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner, Harvester, Enchanter, Tinkering Table, and Mystical Automation's Farmer, Fertilizer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator, Enchanternator |
 | [No per-tick client updates](#performance) | Performance | Harvester, Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner |
 | [Cached redstone signal](#performance) | Performance | Machines whose work depends on redstone |
+| [Awakened Supremium color](#awakened-supremium-color) | Behavior | Awakened Supremium items and blocks |
 
 ### [Growth Accelerators](docs/growth-accelerator-changes.md)
 
@@ -87,6 +88,11 @@ Dense Growth Accelerators get the same changes. Plants grow exactly as fast as b
 
 ![Work one running machine does per second: client updates sent drop from 20 to 0 for the Harvester, Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser and Soulium Spawner; the Soulium Spawner's mob rebuilt on clients from 20 to 0; and blocks read for redstone from 120-840 to 0 for the 13 machines that pause on redstone](docs/images/machine-performance.png)
 
+### [Awakened Supremium color](docs/performance-and-behavior-changes.md#awakened-supremium-color)
+
+- **Orange, not red**: ranges, tiers and upgrade stats in the tooltips of Awakened Supremium items and blocks are
+  shown in Awakened Supremium's orange instead of Supremium's red. The color can be changed in the config.
+
 ## [Bug fixes](docs/performance-and-behavior-changes.md#bug-fixes)
 
 Fixes to bugs in Mystical Agriculture. Each one has its own config option.
@@ -133,6 +139,10 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 	defaultRedstoneMode = "PAUSE_WHEN_POWERED"
 	basicRedstoneControl = true       # when full is off: every machine pauses while powered
 	cacheRedstoneSignal = true
+
+[AwakenedSupremiumColor]
+	enabled = true                    # orange values in Awakened Supremium tooltips
+	color = "#E28400"
 ```
 
 Disabled features lose their recipes and are hidden from the creative tab and JEI; placed blocks stay but stop

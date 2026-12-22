@@ -10,6 +10,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.OptionalInt;
 
 /**
  * Registered as a STARTUP config ({@code config/mysticalagricultureexpanded-common.toml}), so values are readable during
@@ -47,6 +48,9 @@ public final class ModConfigs {
     public static final ModConfigSpec.EnumValue<RedstoneMode> MACHINE_DEFAULT_REDSTONE_MODE;
     public static final ModConfigSpec.BooleanValue MACHINE_BASIC_REDSTONE_CONTROL;
     public static final ModConfigSpec.BooleanValue MACHINE_CACHE_REDSTONE_SIGNAL;
+
+    public static final ModConfigSpec.BooleanValue AWAKENED_SUPREMIUM_ORANGE_ENABLED;
+    public static final ModConfigSpec.ConfigValue<String> AWAKENED_SUPREMIUM_ORANGE_COLOR;
 
     /** Config values of one Dense Growth Accelerator tier. */
     public record DenseAcceleratorTierConfig(ModConfigSpec.BooleanValue enabled, ModConfigSpec.IntValue range) { }
@@ -155,6 +159,18 @@ public final class ModConfigs {
                 .define("cacheRedstoneSignal", true);
         common.pop();
 
+        common.comment("Shows the values in the tooltips of Awakened Supremium items and blocks (ranges, tiers, machine",
+                        "upgrade stats) in Awakened Supremium's orange instead of Supremium's red. Only changes how",
+                        "tooltips look, so it can differ between a server and its players.")
+                .push("AwakenedSupremiumColor");
+        AWAKENED_SUPREMIUM_ORANGE_ENABLED = common
+                .comment("Turns the orange on or off. When off, these values are red as in Mystical Agriculture.")
+                .define("enabled", true);
+        AWAKENED_SUPREMIUM_ORANGE_COLOR = common
+                .comment("The color, as #RRGGBB. The default is the brightest orange of Awakened Supremium Essence.")
+                .define("color", "#E28400", value -> value instanceof String s && s.matches("#[0-9A-Fa-f]{6}"));
+        common.pop();
+
         COMMON = common.build();
     }
 
@@ -256,6 +272,14 @@ public final class ModConfigs {
     /** Whether machines remember their redstone signal between neighbor changes (see {@code MachineRedstone}). */
     public static boolean machinesCacheRedstoneSignal() {
         return MACHINE_CHANGES_ENABLED.get() && MACHINE_CACHE_REDSTONE_SIGNAL.get();
+    }
+
+    /** The color of the values in Awakened Supremium tooltips, as RGB, or empty to leave them red. */
+    public static OptionalInt awakenedSupremiumTooltipColor() {
+        if (!AWAKENED_SUPREMIUM_ORANGE_ENABLED.get())
+            return OptionalInt.empty();
+
+        return OptionalInt.of(Integer.parseInt(AWAKENED_SUPREMIUM_ORANGE_COLOR.get().substring(1), 16));
     }
 
     public static boolean isAgradditionsInstalled() {

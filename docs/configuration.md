@@ -28,6 +28,8 @@ and its players the same file. Every value is commented and range-checked in the
 | `Machines.defaultRedstoneMode` | `PAUSE_WHEN_POWERED` (`IGNORE`, `PAUSE_WHEN_POWERED`, `RUN_WHEN_POWERED`, `PULSE`, `OFF`) | With `fullRedstoneControl`, the mode of machines nobody has picked one for. Changing it also changes those machines |
 | `Machines.basicRedstoneControl` | `true` | Only when `fullRedstoneControl` is off: the Essence Furnace, Seed Reprocessor, Soul Extractor and Ore Infuser, and Mystical Automation's Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator and Enchanternator pause while they get a redstone signal, like the Harvester, Soulium Spawner and Fertilizer already do. With both off, every machine reacts to redstone as in its own mod. [Basic redstone control](performance-and-behavior-changes.md#basic-redstone-control) |
 | `Machines.cacheRedstoneSignal` | `true` | Machines whose work depends on a redstone signal remember the signal and only check it again when a block next to them changes, instead of every tick |
+| `AwakenedSupremiumColor.enabled` | `true` | Values in the tooltips of Awakened Supremium items and blocks (growth accelerator, watering can, sickle and scythe ranges, farmland and gear tiers, machine upgrade stats, Dense Growth Accelerator) are orange instead of Supremium's red. Only changes how tooltips look, so a server and its players can differ. [Awakened Supremium color](performance-and-behavior-changes.md#awakened-supremium-color) |
+| `AwakenedSupremiumColor.color` | `"#E28400"` (`#RRGGBB`) | The orange, by default the brightest orange of Awakened Supremium Essence |
 
 ## Turning features off
 
@@ -40,7 +42,7 @@ Turning a feature or tier off:
 
 The "uncraft into 9" recipes always stay, so players can get their accelerators back.
 
-The `GrowthAccelerators` and `Machines` options only change how existing blocks of MA and Mystical Automation behave,
+The `GrowthAccelerators`, `Machines` and `AwakenedSupremiumColor` options only change how existing blocks of MA and Mystical Automation behave,
 so they have no recipes or feature flags.
 What each one does is in [Performance and behavior changes](performance-and-behavior-changes.md).
 

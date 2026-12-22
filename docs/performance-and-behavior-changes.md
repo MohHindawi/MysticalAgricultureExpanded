@@ -16,6 +16,7 @@ grow or are harvested.
 | Screen layout | Behavior | MA's Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner and Harvester (and the Enchanter's and Tinkering Table's titles), and Mystical Automation's machines | `Machines.rearrangeScreens` | [Below](#screen-layout) |
 | Cached redstone signal | Performance | Machines whose work depends on a redstone signal | `Machines.cacheRedstoneSignal` | [Below](#cached-redstone-signal) |
 | Redstone control | Behavior | MA's Harvester, Soulium Spawner, Essence Furnace, Seed Reprocessor, Soul Extractor and Ore Infuser; Mystical Automation's Fertilizer, Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator and Enchanternator | `Machines.fullRedstoneControl`, `defaultRedstoneMode`, `basicRedstoneControl` | [Below](#redstone-control) |
+| Awakened Supremium color | Behavior | MA's Awakened Supremium items and blocks, and the Dense Awakened Supremium Growth Accelerator | `AwakenedSupremiumColor.enabled`, `color` | [Below](#awakened-supremium-color) |
 
 The `GrowthAccelerators` options sit under one master switch, `GrowthAccelerators.enabled`, and the `Machines` ones
 under `Machines.enabled`. See [Configuration](configuration.md) for every option and its range.
@@ -167,6 +168,18 @@ tabs. A screen with a tab moves down so the tab fits in the window too, as far a
 Only the client's config matters, so players can turn it off for themselves.
 
 Option: `Machines.rearrangeScreens`.
+
+### Awakened Supremium color
+
+MA shows the values in the tooltips of its Awakened Supremium items and blocks in Supremium's red, since they share
+Supremium's tier. They're orange instead, the color of Awakened Supremium itself: the range of the Growth
+Accelerator, Watering Can, Sickle and Scythe, the farmland's tier, the gear's tier, the machine upgrade's stats, and
+the Dense Awakened Supremium Growth Accelerator's boost and range. Lines that are red as a whole, like a disabled
+warning, stay red. Items of other mods whose id contains `awakened_supremium` get the same change.
+
+Only the client's config matters, so players can turn it off for themselves.
+
+Options: `AwakenedSupremiumColor.enabled`, `AwakenedSupremiumColor.color`.
 
 ### Light when active
 
