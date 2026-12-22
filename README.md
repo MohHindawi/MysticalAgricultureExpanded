@@ -102,13 +102,14 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
 
 #### [Machine sides](docs/performance-and-behavior-changes.md#machine-sides)
 
-![The Essence Furnace's screen with its Sides tab, a hopper, left of the redstone mode tab, open. Above the inventory and hotbar, the machine's slots give way to a Sides panel: a grid of the furnace's six sides unfolded around its front, with Top above the front, Left and Right beside it, and Bottom and Back below. The top is blue with an I for Input, the left yellow with an F for Fuel and the right orange with an O for Output. The right side is hovered, with its tooltip: "Right (West): Output. Gives out what the machine made, and empty buckets left in its fuel slot. Left-click: next mode, right-click: previous". Right of the grid, the two centred together, are the Auto-Input and Auto-Output switches side by side, both on: one a hopper with a light blue arrow going into it, the other a hopper with a light orange arrow coming out of it. A Reset button is right under them. Below, the six modes: Default, untinted; Input, blue, I; Fuel, yellow, F; Output, orange, O; Input/Output, purple, IO; and None, grey
+![The Essence Furnace's screen with its Sides tab, a hopper, left of the redstone mode tab, open. Above the inventory and hotbar, the machine's slots give way to a Sides panel: a grid of the furnace's six sides unfolded around its front, with Top above the front, Left and Right beside it, and Bottom and Back below. The top is blue with an I for Input, the left yellow with an F for Fuel and the right orange with an O for Output. Right of the grid, the two centred together, are the Auto-Input and Auto-Output switches side by side, both on: one a hopper with a light blue arrow going into it, the other a hopper with a light orange arrow coming out of it. A Reset button is right under them. Beside the screen, the six modes and what each does: Default, untinted; Input, blue, I; Fuel, yellow, F; Output, orange, O; Input/Output, purple, IO; and None, grey
 ](docs/images/machine-sides.png)
 
 - **Choose what each side does**: a Sides tab on top of the 13 fuel-powered machines' screens swaps the machine's
   slots for a grid of its six sides, keeping the inventory below. Left-click a square for its next mode, right-click
   for the previous one: Input (blue, I), Fuel (yellow, F), Output (orange, O), Input/Output (purple, IO) or None
-  (grey, pipes and cables don't connect). Sides left on Default work as in the machine's own mod.
+  (grey, pipes and cables don't connect). Sides left on Default work as in the machine's own mod, and modes a
+  machine can't use are skipped.
 - **Fuel apart from inputs**: an item that is both fuel and a recipe input goes into the input slots through an Input
   side and into the fuel slot through a Fuel side.
 - **Turns with the machine**: sides are set relative to its front; hovering one shows its compass direction, like

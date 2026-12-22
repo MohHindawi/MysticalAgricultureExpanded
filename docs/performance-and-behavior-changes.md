@@ -225,7 +225,7 @@ the other tabs. It swaps the machine's part of the screen for a Sides panel, kee
 where each side can be set to let in and out only some of what the machine takes and makes. Pipes and cables of any
 mod see the side as set.
 
-![The Essence Furnace's screen with its Sides tab, a hopper, left of the redstone mode tab, open. Above the inventory and hotbar, the machine's slots give way to a Sides panel: a grid of the furnace's six sides unfolded around its front, with Top above the front, Left and Right beside it, and Bottom and Back below. The top is blue with an I for Input, the left yellow with an F for Fuel and the right orange with an O for Output. The right side is hovered, with its tooltip: "Right (West): Output. Gives out what the machine made, and empty buckets left in its fuel slot. Left-click: next mode, right-click: previous". Right of the grid, the two centred together, are the Auto-Input and Auto-Output switches side by side, both on: one a hopper with a light blue arrow going into it, the other a hopper with a light orange arrow coming out of it. A Reset button is right under them. Below, the six modes: Default, untinted; Input, blue, I; Fuel, yellow, F; Output, orange, O; Input/Output, purple, IO; and None, grey
+![The Essence Furnace's screen with its Sides tab, a hopper, left of the redstone mode tab, open. Above the inventory and hotbar, the machine's slots give way to a Sides panel: a grid of the furnace's six sides unfolded around its front, with Top above the front, Left and Right beside it, and Bottom and Back below. The top is blue with an I for Input, the left yellow with an F for Fuel and the right orange with an O for Output. Right of the grid, the two centred together, are the Auto-Input and Auto-Output switches side by side, both on: one a hopper with a light blue arrow going into it, the other a hopper with a light orange arrow coming out of it. A Reset button is right under them. Beside the screen, the six modes and what each does: Default, untinted; Input, blue, I; Fuel, yellow, F; Output, orange, O; Input/Output, purple, IO; and None, grey
 ](images/machine-sides.png)
 
 - **The grid**: one square per side, showing that side of the machine as it looks in the world, laid out as if the
@@ -239,6 +239,9 @@ mod see the side as set.
   direction in brackets, like `Left (East)`; Left and Right are as seen standing in front of the machine.
 - **Reset**: puts every side back to Default.
 - **Back**: the Sides tab brings the machine's slots back. The inventory stays usable while the panel is open.
+- **New machines**: every side starts on Default, so a machine works exactly as in its own mod until a side is set.
+- **Turns with the machine**: sides are set relative to its front, so they turn with it. Breaking the machine forgets
+  them.
 
 | Mode | Color | Letter | What the side does |
 |---|---|---|---|
@@ -266,9 +269,7 @@ into slots the machine accepts them in, so an Input side of the Essence Furnace 
 | Crafter, Infusion Altarnator, Awakening Altarnator | 9 slots | Yes | 1 slot |
 | Enchanternator | 3 slots | Yes | 1 slot |
 
-A new machine has every side on Default, so it works exactly as in its own mod until a side is set. Sides are set
-relative to the machine's front, so they turn with it. Breaking the machine forgets them. The tab only shows when the
-server has this option on, whatever the client's own config says.
+The tab only shows when the server has this option on, whatever the client's own config says.
 
 Option: `Machines.sideConfiguration`.
 
