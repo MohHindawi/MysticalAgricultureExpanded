@@ -10,12 +10,14 @@ import org.jspecify.annotations.Nullable;
 public final class ServerMachineSettings {
     private static volatile @Nullable Settings current;
 
-    private record Settings(boolean fullRedstoneControl, RedstoneMode defaultRedstoneMode, boolean showWorkingArea) { }
+    private record Settings(boolean fullRedstoneControl, RedstoneMode defaultRedstoneMode, boolean showWorkingArea,
+                            boolean sideConfiguration, boolean autoTransfer) { }
 
     private ServerMachineSettings() { }
 
-    public static void set(boolean fullRedstoneControl, RedstoneMode defaultRedstoneMode, boolean showWorkingArea) {
-        current = new Settings(fullRedstoneControl, defaultRedstoneMode, showWorkingArea);
+    public static void set(boolean fullRedstoneControl, RedstoneMode defaultRedstoneMode, boolean showWorkingArea,
+                           boolean sideConfiguration, boolean autoTransfer) {
+        current = new Settings(fullRedstoneControl, defaultRedstoneMode, showWorkingArea, sideConfiguration, autoTransfer);
     }
 
     public static void clear() {
@@ -38,5 +40,17 @@ public final class ServerMachineSettings {
     public static boolean showsWorkingArea() {
         var settings = current;
         return settings != null && settings.showWorkingArea();
+    }
+
+    /** Whether the server lets players configure machines' sides. */
+    public static boolean hasSideConfiguration() {
+        var settings = current;
+        return settings != null && settings.sideConfiguration();
+    }
+
+    /** Whether the server lets machines move items through their configured sides themselves. */
+    public static boolean hasAutoTransfer() {
+        var settings = current;
+        return settings != null && settings.autoTransfer();
     }
 }

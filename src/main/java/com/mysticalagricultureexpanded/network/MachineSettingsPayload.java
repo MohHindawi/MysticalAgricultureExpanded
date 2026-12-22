@@ -13,10 +13,11 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * The server's machine settings, sent to each player when they join. The client's own config may differ from a
- * dedicated server's, and machine screens need the server's to know which tabs to show and which redstone mode an
- * untouched machine is in.
+ * dedicated server's, and machine screens need the server's to know which tabs and switches to show and which redstone
+ * mode an untouched machine is in.
  */
-public record MachineSettingsPayload(boolean fullRedstoneControl, RedstoneMode defaultRedstoneMode, boolean showWorkingArea)
+public record MachineSettingsPayload(boolean fullRedstoneControl, RedstoneMode defaultRedstoneMode, boolean showWorkingArea,
+                                     boolean sideConfiguration, boolean autoTransfer)
         implements CustomPacketPayload {
     public static final Type<MachineSettingsPayload> TYPE = new Type<>(MysticalAgricultureExpanded.resource("machine_settings"));
 
@@ -24,13 +25,15 @@ public record MachineSettingsPayload(boolean fullRedstoneControl, RedstoneMode d
             ByteBufCodecs.BOOL, MachineSettingsPayload::fullRedstoneControl,
             RedstoneMode.STREAM_CODEC, MachineSettingsPayload::defaultRedstoneMode,
             ByteBufCodecs.BOOL, MachineSettingsPayload::showWorkingArea,
+            ByteBufCodecs.BOOL, MachineSettingsPayload::sideConfiguration,
+            ByteBufCodecs.BOOL, MachineSettingsPayload::autoTransfer,
             MachineSettingsPayload::new
     );
 
     /** This server's settings. */
     static MachineSettingsPayload current() {
         return new MachineSettingsPayload(ModConfigs.redstoneControl() == RedstoneControl.FULL, ModConfigs.defaultRedstoneMode(),
-                ModConfigs.machinesShowWorkingArea());
+                ModConfigs.machinesShowWorkingArea(), ModConfigs.machinesSideConfiguration(), ModConfigs.machinesAutoTransfer());
     }
 
     @Override
@@ -39,6 +42,7 @@ public record MachineSettingsPayload(boolean fullRedstoneControl, RedstoneMode d
     }
 
     static void handleClient(MachineSettingsPayload payload, IPayloadContext context) {
-        ServerMachineSettings.set(payload.fullRedstoneControl(), payload.defaultRedstoneMode(), payload.showWorkingArea());
+        ServerMachineSettings.set(payload.fullRedstoneControl(), payload.defaultRedstoneMode(), payload.showWorkingArea(),
+                payload.sideConfiguration(), payload.autoTransfer());
     }
 }

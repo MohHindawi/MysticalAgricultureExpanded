@@ -8,9 +8,9 @@ import java.util.List;
 import java.util.function.Predicate;
 
 /**
- * The tabs on top of machine screens: the {@link RedstoneModeTab} and the {@link WorkingAreaTab}, right-aligned in that
- * order like the creative inventory's last tabs, each only on the machines it applies to. The screen moves down to make
- * room for them when the window has the room.
+ * The tabs on top of machine screens: the {@link RedstoneModeTab}, the {@link WorkingAreaTab} and the
+ * {@link SidesTab}, right-aligned in that order like the creative inventory's last tabs, each only on the machines it
+ * applies to. The screen moves down to make room for them when the window has the room.
  */
 public final class MachineTabs {
     private interface Factory {
@@ -21,7 +21,8 @@ public final class MachineTabs {
 
     private static final List<Kind> KINDS = List.of(
             new Kind(RedstoneModeTab::appliesTo, RedstoneModeTab::new),
-            new Kind(WorkingAreaTab::appliesTo, WorkingAreaTab::new)
+            new Kind(WorkingAreaTab::appliesTo, WorkingAreaTab::new),
+            new Kind(SidesTab::appliesTo, SidesTab::new)
     );
     /** From one tab to the next, leaving a pixel between them as in the creative inventory. */
     private static final int SPACING = MachineTab.WIDTH + 1;
@@ -50,12 +51,14 @@ public final class MachineTabs {
     /** The tabs for this screen, none if it isn't a machine's. */
     public static List<MachineTab> forScreen(AbstractContainerScreen<?> screen) {
         var tile = MachineScreens.machineOf(screen);
-        if (tile == null)
-            return List.of();
+        return tile == null ? List.of() : create(screen.getLeftPos(), screen.getTopPos(), screen.getImageWidth(), tile);
+    }
 
+    /** The tabs of this machine for a screen at {@code left}, {@code top} and this wide. */
+    static List<MachineTab> create(int left, int top, int width, BlockEntity tile) {
         // The buttons end at the screen, so clicks on the screen still go to it
-        var right = screen.getLeftPos() + screen.getImageWidth() - MachineTab.WIDTH;
-        var y = screen.getTopPos() - MachineTab.HEIGHT;
+        var right = left + width - MachineTab.WIDTH;
+        var y = top - MachineTab.HEIGHT;
         var tabs = new ArrayList<MachineTab>();
 
         for (var kind : KINDS) {
