@@ -54,7 +54,7 @@ public final class CompactEnergyBarWidget extends EnergyBarWidget {
         long energy = this.energy.getAsInt();
         long capacity = this.capacity.getAsInt();
 
-        if (energy <= 0 || capacity <= 0)
+        if (capacity <= 0)
             return 0;
 
         return (int) Math.min(this.height - 1, energy * this.height / capacity);
