@@ -194,6 +194,17 @@ class SidesPanelTest {
     }
 
     @Test
+    void staysOpenWhenAnotherScreenCloses() {
+        var screen = this.open(EssenceFurnaceScreen.class);
+        var other = TestScreens.build(EssenceFurnaceScreen.class);
+        NeoForge.EVENT_BUS.post(new ScreenEvent.Closing(other));
+        NeoForge.EVENT_BUS.post(new ScreenEvent.Init.Post(other, new ArrayList<>(), _ -> fail("added to another screen"), _ -> { }));
+
+        assertTrue(SidesPanel.isOpenOn(screen));
+        assertTrue(other.children().stream().allMatch(child -> !(child instanceof AbstractWidget widget) || widget.visible), "another screen's widgets are hidden");
+    }
+
+    @Test
     void isOnlyOpenOnItsOwnScreen() {
         var screen = this.open(EssenceFurnaceScreen.class);
         var other = TestScreens.build(EssenceFurnaceScreen.class);
@@ -295,6 +306,19 @@ class SidesPanelTest {
         MachineSides.setConfig(this.tile, SideConfig.DEFAULT.withMode(RelativeSide.FRONT, SideMode.OUTPUT));
         assertEquals("Front (North): Output", TestGui.narration(front).get(NarratedElementType.TITLE),
                 "the server's copy once it has the change");
+    }
+
+    @Test
+    void showsTheServersConfigurationIfItNeverAnswers() throws InterruptedException {
+        var screen = this.open(EssenceFurnaceScreen.class);
+        var top = squares(screen).get(RelativeSide.TOP.ordinal());
+        var before = TestGui.narration(top).get(NarratedElementType.TITLE);
+        TestGui.click(top, 0);
+        assertEquals("Top: Input", TestGui.narration(top).get(NarratedElementType.TITLE));
+
+        Thread.sleep(1_100);
+
+        assertEquals(before, TestGui.narration(top).get(NarratedElementType.TITLE), "a second later, with the server still on the old one");
     }
 
     @Test
