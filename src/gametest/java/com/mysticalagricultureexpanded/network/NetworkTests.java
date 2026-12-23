@@ -14,17 +14,20 @@ import com.mysticalagricultureexpanded.lib.sides.RelativeSide;
 import com.mysticalagricultureexpanded.lib.sides.SideConfig;
 import com.mysticalagricultureexpanded.lib.sides.SideMode;
 import com.mysticalagricultureexpanded.lib.workingarea.WorkingAreaMachines;
+import com.mysticalagricultureexpanded.lib.workingarea.WorkingAreaWatchers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * What the server does with the payloads a client sends from a machine's screen, and what it sends back: a player
@@ -225,6 +228,50 @@ public final class NetworkTests {
     public static void workingAreasAreNotSentWhenOff(GameTestHelper helper) {
         machine(helper, MACHINE, ModBlocks.HARVESTER.get());
         expectNoAreas(helper, watching(helper, MACHINE));
+    }
+
+    @ModGameTest
+    public static void leavingTheDimensionStopsTheWorkingAreas(GameTestHelper helper) {
+        var harvester = machine(helper, MACHINE, ModBlocks.HARVESTER.get());
+        var player = watching(helper, MACHINE);
+        helper.runAtTickTime(2, () -> {
+            TestPlayers.received(player);
+            toTheNether(helper, player);
+        });
+        helper.runAtTickTime(4, () -> {
+            Expect.equal(helper, areas(player), List.of(WorkingAreaPayload.stop(harvester.getBlockPos())), "working areas sent after leaving");
+            done(helper, player);
+        });
+    }
+
+    @ModGameTest
+    public static void watchingInAnotherDimensionStopsTheOldAreas(GameTestHelper helper) {
+        var harvester = machine(helper, MACHINE, ModBlocks.HARVESTER.get());
+        var player = watching(helper, MACHINE);
+        // Before the next tick sees that the player left
+        toTheNether(helper, player);
+        var nether = BlockPos.containing(player.position());
+        WorkingAreaWatchers.watch(player, nether);
+        Expect.equal(helper, areas(player), List.of(WorkingAreaPayload.stop(harvester.getBlockPos())), "working areas sent on watching in the Nether");
+        WorkingAreaWatchers.unwatch(player, nether);
+        done(helper, player);
+    }
+
+    @ModGameTest
+    public static void aMachineInAnUnloadedChunkStaysWatched(GameTestHelper helper) {
+        var player = playerUsing(helper, MACHINE);
+        var far = helper.absolutePos(MACHINE).offset(1_000_000, 0, 0);
+        WorkingAreaWatchers.watch(player, far);
+        helper.runAtTickTime(3, () -> {
+            Expect.equal(helper, areas(player), List.of(), "working areas sent for a machine in an unloaded chunk");
+            WorkingAreaWatchers.unwatch(player, far);
+            done(helper, player);
+        });
+    }
+
+    private static void toTheNether(GameTestHelper helper, ServerPlayer player) {
+        var nether = helper.getLevel().getServer().getLevel(Level.NETHER);
+        player.teleportTo(nether, 0.5, 64, 0.5, Set.of(), 0, 0, true);
     }
 
     private static BlockEntity machine(GameTestHelper helper, BlockPos pos, Block block) {
