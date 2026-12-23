@@ -70,6 +70,7 @@ in `src/test/.../testing`:
 | `TestConnection` | Records the payloads the client sends |
 | `TestLevel` | A client level holding given block entities, for code that looks up the machine behind a screen |
 | `TestModels` | Block models with a texture named after each state and face, so a test can tell which face was drawn |
+| `TestConfig` | Runs a test with a config value changed, and changes it back afterwards |
 
 `MachineScreenLayoutTest` also saves a picture of each rearranged machine screen to `build/test-screens`, with its
 slots outlined.
@@ -78,7 +79,7 @@ Limits of the unit tests:
 
 - They run as a dedicated server (FML's JUnit support), so client mixins aren't applied and client event handlers
   have to be registered by the test itself.
-- Startup config values are their defaults.
+- Config values are their defaults unless a test changes them with `TestConfig`.
 - To run one package, give `--tests` the package (`--tests 'com.mysticalagricultureexpanded.client.*'`). On Windows a
   pattern like `'*client*'` gets expanded to a file name.
 
