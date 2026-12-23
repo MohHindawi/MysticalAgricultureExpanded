@@ -91,12 +91,12 @@ public final class UpgradeTests {
                 tile -> ((SouliumSpawnerTileEntity) tile).getEnergy());
     }
 
-    @ModGameTest(maxTicks = 400)
+    @ModGameTest(maxTicks = 400, alone = true)
     public static void harvesterMatchesItsTooltipsWithLowTiers(GameTestHelper helper) {
         measureHarvesters(helper, Arrays.asList(MachineUpgradeTier.TERTIUM, MachineUpgradeTier.PRUDENTIUM, MachineUpgradeTier.INFERIUM, null));
     }
 
-    @ModGameTest(maxTicks = 400)
+    @ModGameTest(maxTicks = 400, alone = true)
     public static void harvesterMatchesItsTooltipsWithHighTiers(GameTestHelper helper) {
         measureHarvesters(helper, List.of(MachineUpgradeTier.AWAKENED_SUPREMIUM, MachineUpgradeTier.SUPREMIUM, MachineUpgradeTier.IMPERIUM));
     }
@@ -156,6 +156,9 @@ public final class UpgradeTests {
         helper.succeedWhen(() -> {
             for (var run : runs)
                 run.check(helper);
+            // Stopped, so a Harvester doesn't reach into the tests placed next to this one after it
+            for (var run : runs)
+                run.energy.set(0);
         });
     }
 

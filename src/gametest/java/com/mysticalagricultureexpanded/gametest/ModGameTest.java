@@ -20,4 +20,10 @@ public @interface ModGameTest {
      * apart from the others, with the values set for them only.
      */
     String[] config() default { };
+
+    /**
+     * Runs the test on its own, after or before the others, for one whose machines reach past its area and would
+     * touch (or be touched by) the tests next to it.
+     */
+    boolean alone() default false;
 }

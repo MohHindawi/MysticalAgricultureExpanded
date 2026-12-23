@@ -13,6 +13,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
+import org.jspecify.annotations.Nullable;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -34,6 +35,7 @@ public final class ModGameTests {
     /** The classes with GameTests. */
     static final List<Class<?>> SUITES = List.of(
             SideTests.class,
+            AutoTransferTests.class,
             UpgradeTests.class,
             RedstoneTests.class,
             MachineFixTests.class,
@@ -46,6 +48,9 @@ public final class ModGameTests {
     private static final int SETUP_TICKS = 0;
 
     private record Test(Identifier name, Method method, ModGameTest settings) { }
+
+    /** Which tests run together. */
+    private record Batch(List<String> config, @Nullable Identifier alone) { }
 
     private static final List<Test> TESTS = SUITES.stream().flatMap(ModGameTests::testsOf).toList();
 
@@ -64,11 +69,13 @@ public final class ModGameTests {
 
     @SubscribeEvent
     static void registerTests(RegisterGameTestsEvent event) {
-        var environments = new HashMap<List<String>, Holder<TestEnvironmentDefinition<?>>>();
+        // Tests run in batches, one per environment: those with the same config together, and those alone each on their own
+        var environments = new HashMap<Batch, Holder<TestEnvironmentDefinition<?>>>();
         for (var test : TESTS) {
             var config = List.of(test.settings.config());
-            var environment = environments.computeIfAbsent(config, values -> event.registerEnvironment(
-                    MysticalAgricultureExpanded.resource("config_" + environments.size()), new ConfigEnvironment(values)));
+            var batch = new Batch(config, test.settings.alone() ? test.name : null);
+            var environment = environments.computeIfAbsent(batch, _ -> event.registerEnvironment(
+                    MysticalAgricultureExpanded.resource("config_" + environments.size()), new ConfigEnvironment(config)));
             var function = ResourceKey.create(Registries.TEST_FUNCTION, test.name);
             event.registerTest(test.name, new FunctionGameTestInstance(function,
                     new TestData<>(environment, EMPTY, test.settings.maxTicks(), SETUP_TICKS, true)));
