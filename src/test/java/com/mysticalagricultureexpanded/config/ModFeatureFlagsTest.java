@@ -1,0 +1,46 @@
+package com.mysticalagricultureexpanded.config;
+
+import com.mysticalagricultureexpanded.init.ModBlocks;
+import com.mysticalagricultureexpanded.lib.DenseAcceleratorTier;
+import com.mysticalagricultureexpanded.testing.TestItems;
+import net.minecraft.world.item.Items;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+
+import static com.mysticalagricultureexpanded.testing.TestConfig.with;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** The flags that hide a feature's items from the creative tab and JEI, and gate its recipes. */
+class ModFeatureFlagsTest {
+    @BeforeAll
+    static void bindItems() {
+        TestItems.bind();
+    }
+
+    @ParameterizedTest
+    @EnumSource(DenseAcceleratorTier.class)
+    void denseAcceleratorItemNeedsItsTiersFlag(DenseAcceleratorTier tier) {
+        var item = ModBlocks.DENSE_GROWTH_ACCELERATORS.get(tier).get().asItem();
+        assertArrayEquals(new Object[] { ModFeatureFlags.denseAccelerator(tier) }, ModFeatureFlags.forItem(item));
+    }
+
+    @Test
+    void otherItemsNeedNoFlag() {
+        assertEquals(0, ModFeatureFlags.forItem(Items.STICK).length);
+        assertEquals(0, ModFeatureFlags.forItem(Items.STONE).length, "a block that isn't one of ours");
+    }
+
+    @Test
+    void denseAcceleratorFlagFollowsTheConfig() {
+        var flag = ModFeatureFlags.denseAccelerator(DenseAcceleratorTier.PRUDENTIUM);
+        assertEquals("mysticalagricultureexpanded:dense_prudentium_growth_accelerator", flag.getId().toString());
+        assertTrue(flag.isEnabled());
+        with(ModConfigs.denseAccelerator(DenseAcceleratorTier.PRUDENTIUM).enabled(), false, () -> assertFalse(flag.isEnabled()));
+        with(ModConfigs.DENSE_ACCELERATORS_ENABLED, false, () -> assertFalse(flag.isEnabled()));
+    }
+}
