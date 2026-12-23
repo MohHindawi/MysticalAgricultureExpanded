@@ -46,7 +46,9 @@ The coverage report is in `build/reports/jacoco/coverageReport/` (`index.html`, 
 **GameTests** check how things behave in a real world: machines, accelerators, redstone, sides and upgrades. A test is
 a `public static void` method taking a `GameTestHelper`, annotated `@ModGameTest`, in a class listed in
 `ModGameTests.SUITES`. `@ModGameTest(config = "Section.option=value")` runs it with those config values, so a feature
-can also be tested switched off. Helpers in `src/gametest`:
+can also be tested switched off. `@ModGameTest(alone = true)` runs it in a batch of its own, for a test whose machines
+reach past its area. The test server leaves finished tests standing, so such a test should also stop its machines
+once it passes. Helpers in `src/gametest`:
 
 | Helper | Use |
 |---|---|
@@ -102,6 +104,7 @@ Paths are under `src/main/java/com/mysticalagricultureexpanded/`.
 | `lib/redstone/` | [Redstone control](performance-and-behavior-changes.md#redstone-control): `RedstoneControl` (full, basic or native, from the config), `RedstoneMode` (a machine's mode under full control), `MachineRedstone` (the check shared by all machine mixins, and setting a machine's mode), `RedstoneSignalCache` (the cached signal), `RedstoneMachines` (the machines with redstone control) |
 | `lib/workingarea/` | [Show working area](performance-and-behavior-changes.md#show-working-area): `WorkingArea` (the area and next block), `ScanSquare` (the Harvester's and Fertilizer's square), `WorkingAreaMachines` (the machines with a working area), `WorkingAreaWatchers` (server: which players watch which machines, sends changed areas each tick), `WatchedWorkingAreas` (client: the areas the player turned on) |
 | `lib/upgrade/` | [Upgrade effects](performance-and-behavior-changes.md#upgrade-effects): `UpgradeTiming` (how a machine turns its operation time and fuel usage into ticks and energy per operation), `UpgradeProfile` (a machine's stats without and with an upgrade), `UpgradeProfiles` (each machine's profile) |
+| `lib/sides/` | [Machine sides](performance-and-behavior-changes.md#machine-sides) and [auto-input and auto-output](performance-and-behavior-changes.md#auto-input-and-auto-output): `SideConfig` (a machine's `SideMode` for each `RelativeSide`), `MachineSlots` and `SidedMachines` (what each machine's slots are for), `SideItemHandler` (what a configured side gives pipes), `MachineSideCapabilities` (puts the sides between the machine and its neighbors), `MachineSideState` (a loaded machine's handlers and neighbors), `MachineSides` (reads and changes the configuration), `AutoTransfer` (moves the items). Mixins: `BaseTileEntitySidesMixin` (the state on every Cucumber block entity), `BlockEntitySidesMixin` (tells pipes when a configured machine turns), `MachineAutoTransferMixin` (runs `AutoTransfer` each tick), `BlockCapabilityAccessor` (the machines' own item providers) |
 | `lib/ServerMachineSettings` | The server's machine settings as the client knows them (redstone control, default mode, working area) |
 | `network/` | `ModNetwork` registers the payloads: `SetRedstoneModePayload` and `WatchWorkingAreaPayload` (client to server, from the tabs, checked on the server), `MachineSettingsPayload` (server to client on login, sent by `MachineSettingsSync`) and `WorkingAreaPayload` (server to client, a watched machine's area when it changes) |
 | `lib/AcceleratorRun`, `AcceleratorLight`, `NormalAcceleratorKind`, `DenseAcceleratorKind` | Accelerator cycle of a run of accelerators and their light, shared by MA's and the dense ones |

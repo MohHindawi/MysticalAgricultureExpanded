@@ -80,6 +80,7 @@ import java.util.Set;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 /**
  * Draws widgets in a unit test, without a window or a GPU. Since 26.1 the game draws in two steps: widgets fill a
@@ -148,6 +149,14 @@ public final class TestGui {
         var state = new GuiRenderState();
         var gfx = new GuiGraphicsExtractor(Minecraft.getInstance(), state, mouseX, mouseY);
         widget.extractRenderState(gfx, mouseX, mouseY, 0);
+        return new Drawn(state, gfx);
+    }
+
+    /** What {@code extract} draws, with the mouse nowhere near it. */
+    public static Drawn draw(Consumer<GuiGraphicsExtractor> extract) {
+        var state = new GuiRenderState();
+        var gfx = new GuiGraphicsExtractor(Minecraft.getInstance(), state, -1, -1);
+        extract.accept(gfx);
         return new Drawn(state, gfx);
     }
 

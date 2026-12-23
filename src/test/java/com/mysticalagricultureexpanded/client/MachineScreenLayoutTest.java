@@ -16,13 +16,24 @@ import com.blakebr0.mysticalautomation.client.screen.InfuserScreen;
 import com.blakebr0.mysticalautomation.client.screen.InfusionAltarnatorScreen;
 import com.mysticalagricultureexpanded.compat.automation.client.AutomationScreenLayouts;
 import com.mysticalagricultureexpanded.config.ModConfigs;
+import com.mysticalagricultureexpanded.MysticalAgricultureExpanded;
 import com.mysticalagricultureexpanded.testing.TestClient;
+import com.mysticalagricultureexpanded.testing.TestConfig;
+import com.mysticalagricultureexpanded.testing.TestGui;
+import com.mojang.blaze3d.platform.Window;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.renderer.state.gui.BlitRenderState;
+import net.minecraft.client.renderer.state.gui.ColoredRectangleRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
@@ -36,7 +47,9 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -55,10 +68,11 @@ class MachineScreenLayoutTest {
     private static final int FRAME_REACH = 5;
     private static final int ITEM = 16;
     private static final File PICTURES = new File("build/test-screens");
+    private static final Identifier FUEL_PLACEHOLDER = MysticalAgricultureExpanded.resource("textures/gui/fuel_slot_placeholder.png");
 
     @BeforeAll
     static void setUp() {
-        TestClient.install();
+        TestGui.install();
     }
 
     static Stream<Class<? extends BaseContainerScreen<?>>> screens() {
@@ -138,22 +152,158 @@ class MachineScreenLayoutTest {
         assertEquals(List.of(), problems);
     }
 
+    @ParameterizedTest
+    @MethodSource("screens")
+    void emptyFuelSlotShowsTheCoalOutlineInTheMiddle(Class<? extends BaseContainerScreen<?>> screenClass) throws IOException {
+        var built = Built.of(screenClass);
+        var fuel = built.fuelSlot();
+        var elements = built.extractBackground(true).elements();
+
+        // Last, so the fuel slot's frame copied back doesn't cover it
+        var outline = assertInstanceOf(BlitRenderState.class, elements.getLast());
+        assertEquals(FUEL_PLACEHOLDER, TestGui.Drawn.texture(outline));
+        assertEquals(List.of(0, 0, 16, 16), List.of(outline.x0(), outline.y0(), outline.x1(), outline.y1()));
+        assertEquals(List.of(0F, 1F, 0F, 1F), List.of(outline.u0(), outline.u1(), outline.v0(), outline.v1()), "the whole outline");
+        assertEquals(fuel.x - 0.5F, outline.pose().m20(), "half a pixel left of the item, at an even GUI scale");
+        assertEquals(fuel.y - 0.5F, outline.pose().m21(), "half a pixel above the item");
+        assertEquals(1, built.extractBackground(true).blits().stream().filter(blit -> TestGui.Drawn.texture(blit).equals(FUEL_PLACEHOLDER)).count());
+    }
+
+    @ParameterizedTest
+    @MethodSource("screens")
+    void paintsOverTheWholeMachineHalfFirst(Class<? extends BaseContainerScreen<?>> screenClass) throws IOException {
+        var built = Built.of(screenClass);
+        var half = built.layout().machineHalf();
+        var fills = built.extractBackground(false).fills();
+
+        assertEquals(1, fills.size());
+        var fill = fills.getFirst();
+        assertEquals(fill, built.extractBackground(false).elements().getFirst());
+        assertEquals(List.of(MachineScreenLayout.BORDER, MachineScreenLayout.BORDER, built.layout().width() - MachineScreenLayout.BORDER,
+                MachineScreenLayout.LOWER_TOP - built.layout().rise()), List.of(left(fill), top(fill), right(fill), bottom(fill)),
+                "inside the border, down to where the lower half now starts");
+        assertEquals(List.of(half.x(), half.y(), half.x() + half.width(), half.y() + half.height()), List.of(left(fill), top(fill), right(fill), bottom(fill)));
+        assertEquals(MachineScreenLayout.BACKGROUND_COLOR, fill.col1());
+        assertEquals(MachineScreenLayout.BACKGROUND_COLOR, fill.col2());
+    }
+
+    @ParameterizedTest
+    @MethodSource("screens")
+    void fuelSlotWithAnItemHasNoCoalOutline(Class<? extends BaseContainerScreen<?>> screenClass) throws IOException {
+        var built = Built.of(screenClass);
+        assertTrue(built.extractBackground(false).blits().stream().noneMatch(blit -> TestGui.Drawn.texture(blit).equals(FUEL_PLACEHOLDER)));
+    }
+
+    @Test
+    void coalOutlineGoesWhereTheItemWouldAtAnOddGuiScale() throws IOException {
+        var built = Built.of(EssenceFurnaceScreen.class);
+        var window = Minecraft.getInstance().getWindow();
+        TestClient.setInt(Window.class, window, "guiScale", 3);
+        try {
+            var outline = built.extractBackground(true).blits().getLast();
+            assertEquals(built.fuelSlot().x, outline.pose().m20());
+            assertEquals(built.fuelSlot().y, outline.pose().m21());
+        } finally {
+            TestClient.setInt(Window.class, window, "guiScale", 0);
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("screens")
+    void leftColumnLinesUpWithTheFuelSlot(Class<? extends BaseContainerScreen<?>> screenClass) throws IOException {
+        var built = Built.of(screenClass);
+        var layout = built.layout();
+        var fuel = built.fuelSlot();
+        var upgrade = built.menu.slots.getFirst();
+        int left = 100, top = 50;
+
+        var bar = layout.energyBar(left, top, () -> 0, () -> 1);
+        assertEquals(left + fuel.x + ITEM / 2, bar.getX() + bar.getWidth() / 2, "the energy bar is centred over the fuel slot");
+        assertEquals(top + upgrade.y - 1, bar.getY(), "the energy bar starts level with the upgrade slot's frame");
+        assertEquals(top + fuel.y - 3, bar.getY() + bar.getHeight(), "the energy bar ends two rows above the fuel slot's frame");
+
+        var tooltip = layout.fuelTooltip(left, top, fuel, () -> 0);
+        assertEquals(List.of(left + fuel.x - 1, top + fuel.y - 1, ITEM + 2, ITEM + 2),
+                List.of(tooltip.getX(), tooltip.getY(), tooltip.getWidth(), tooltip.getHeight()), "the fuel tooltip covers the slot's frame");
+
+        // Exclusive bounds, one pixel outside the frame
+        assertEquals(List.of(fuel.x - 2, fuel.y - 2, fuel.x + ITEM + 1, fuel.y + ITEM + 1), List.of(MachineScreenLayout.FUEL_HOVER_LEFT,
+                layout.fuelHoverTop(), MachineScreenLayout.FUEL_HOVER_RIGHT, layout.fuelHoverBottom()));
+    }
+
+    @Test
+    void thingsInTheWorkAreaMoveWithIt() {
+        var layout = MachineScreenLayout.ofClass(EssenceFurnaceScreen.class);
+        assertNotNull(layout);
+        assertTrue(layout.workOffset() != 0 && layout.rise() != 0, "a layout that moves the work area both ways");
+
+        assertEquals(50 + layout.workOffset(), MachineScreenLayout.workX(EssenceFurnaceScreen.class, 50));
+        assertEquals(60 - layout.rise(), MachineScreenLayout.workY(EssenceFurnaceScreen.class, 60));
+        assertEquals(50, MachineScreenLayout.workX(Object.class, 50), "not a machine screen");
+        assertEquals(60, MachineScreenLayout.workY(Object.class, 60), "not a machine screen");
+
+        var inWork = widget(100 + 80, 50 + 40);
+        layout.moveWidget(inWork, 100, 50);
+        assertEquals(List.of(100 + 80 + layout.workOffset(), 50 + 40 - layout.rise()), List.of(inWork.getX(), inWork.getY()));
+
+        var below = widget(100 + 80, 50 + MachineScreenLayout.LOWER_TOP);
+        layout.moveWidget(below, 100, 50);
+        assertEquals(List.of(100 + 80, 50 + MachineScreenLayout.LOWER_TOP - layout.rise()), List.of(below.getX(), below.getY()),
+                "below the machine half, only up");
+    }
+
+    @Test
+    void nothingMovesWithTheOptionOff() throws IOException {
+        var screen = Built.of(EssenceFurnaceScreen.class).screen;
+        assertEquals(MachineScreenLayout.TITLE_Y, MachineScreenLayout.titleY(screen));
+        TestConfig.with(ModConfigs.MACHINE_REARRANGE_SCREENS, false, () -> {
+            assertNull(MachineScreenLayout.of(screen));
+            assertEquals(6, MachineScreenLayout.titleY(screen), "where MA has it");
+            assertEquals(50, MachineScreenLayout.workX(EssenceFurnaceScreen.class, 50));
+            assertEquals(60, MachineScreenLayout.workY(EssenceFurnaceScreen.class, 60));
+        });
+    }
+
+    // A fill keeps its corners the other way round, the bottom right one first
+    private static int left(ColoredRectangleRenderState fill) {
+        return Math.min(fill.x0(), fill.x1());
+    }
+
+    private static int right(ColoredRectangleRenderState fill) {
+        return Math.max(fill.x0(), fill.x1());
+    }
+
+    private static int top(ColoredRectangleRenderState fill) {
+        return Math.min(fill.y0(), fill.y1());
+    }
+
+    private static int bottom(ColoredRectangleRenderState fill) {
+        return Math.max(fill.y0(), fill.y1());
+    }
+
+    private static AbstractWidget widget(int x, int y) {
+        return Button.builder(Component.empty(), _ -> { }).bounds(x, y, 20, 20).build();
+    }
+
     /**
      * The screen as built, its menu with the slots moved, a menu of the same kind as its
      * mod builds it, and its texture.
      */
-    private record Built(BaseContainerScreen<?> screen, AbstractContainerMenu menu, AbstractContainerMenu original, BufferedImage texture) {
+    private record Built(BaseContainerScreen<?> screen, AbstractContainerMenu menu, AbstractContainerMenu original,
+                         Identifier textureName, BufferedImage texture, @Nullable Slot fuel) {
         static Built of(Class<? extends BaseContainerScreen<?>> screenClass) throws IOException {
             var constructor = screenClass.getConstructors()[0];
             @SuppressWarnings("unchecked")
             var menuClass = (Class<? extends AbstractContainerMenu>) constructor.getParameterTypes()[0];
             var menu = TestClient.menu(menuClass);
             var screen = (BaseContainerScreen<?>) TestClient.newInstance(constructor, menu, TestClient.inventory(), Component.empty());
-            var texture = readTexture(screenClass, field(screen, "bgTexture", Identifier.class));
-            var built = new Built(screen, menu, TestClient.menu(menuClass), texture);
+            var textureName = field(screen, "bgTexture", Identifier.class);
+            var layout = MachineScreenLayout.of(screen);
+            assertNotNull(layout);
 
             // What the screen mixins do as the screen is built, which unit tests run without: they run on a server
-            built.layout().arrange(menu);
+            var fuel = layout.arrange(menu);
+            var built = new Built(screen, menu, TestClient.menu(menuClass), textureName, readTexture(screenClass, textureName), fuel);
             if (screen instanceof InfuserScreen)
                 AutomationScreenLayouts.hideInsaniumSlot(menu);
             return built;
@@ -165,20 +315,42 @@ class MachineScreenLayoutTest {
             return layout;
         }
 
-        /** The background as the rearranged screen draws it: its texture down to the new height, then the layout's. */
+        /**
+         * The background as the rearranged screen draws it: its texture down to the new height, then what
+         * {@link MachineScreenLayout#extractBackground} draws over it, with a fuel item in (so no coal outline).
+         */
         BufferedImage draw() {
             var layout = this.layout();
             var picture = new BufferedImage(layout.width(), layout.shortHeight(), BufferedImage.TYPE_INT_ARGB);
             copy(this.texture, picture, 0, 0, layout.width(), layout.shortHeight(), 0, 0);
 
-            var half = layout.machineHalf();
-            for (int x = half.x(); x < half.x() + half.width(); x++)
-                for (int y = half.y(); y < half.y() + half.height(); y++)
-                    picture.setRGB(x, y, MachineScreenLayout.BACKGROUND_COLOR);
-
-            for (var c : layout.copies())
-                copy(this.texture, picture, c.from().x(), c.from().y(), c.from().width(), c.from().height(), c.toX(), c.toY());
+            for (var element : this.extractBackground(false).elements()) {
+                if (element instanceof ColoredRectangleRenderState fill) {
+                    int dx = (int) fill.pose().m20(), dy = (int) fill.pose().m21();
+                    for (int x = left(fill); x < right(fill); x++)
+                        for (int y = top(fill); y < bottom(fill); y++)
+                            picture.setRGB(x + dx, y + dy, fill.col1());
+                } else if (element instanceof BlitRenderState blit && TestGui.Drawn.texture(blit).equals(this.textureName)) {
+                    int width = blit.x1() - blit.x0(), height = blit.y1() - blit.y0();
+                    assertEquals(width, Math.round((blit.u1() - blit.u0()) * 256), "a blit stretched across");
+                    assertEquals(height, Math.round((blit.v1() - blit.v0()) * 256), "a blit stretched down");
+                    copy(this.texture, picture, Math.round(blit.u0() * 256), Math.round(blit.v0() * 256), width, height,
+                            blit.x0() + (int) blit.pose().m20(), blit.y0() + (int) blit.pose().m21());
+                } else {
+                    fail("drew something but its texture: " + element);
+                }
+            }
             return picture;
+        }
+
+        /** What the layout draws over the screen's texture, the screen at (0, 0). */
+        TestGui.Drawn extractBackground(boolean fuelEmpty) {
+            return TestGui.draw(gfx -> this.layout().extractBackground(gfx, this.textureName, 0, 0, fuelEmpty));
+        }
+
+        Slot fuelSlot() {
+            assertNotNull(this.fuel, "no fuel slot");
+            return this.fuel;
         }
 
         /** The background as its mod draws it. */
