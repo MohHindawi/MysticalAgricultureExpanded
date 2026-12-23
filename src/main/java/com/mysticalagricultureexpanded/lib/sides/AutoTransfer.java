@@ -50,15 +50,10 @@ public final class AutoTransfer {
             return;
 
         var state = MachineSides.state(tile);
-        var facing = MachineSides.facing(blockState);
-        // Pipes next to it hold on to the side they were given, which is another side once the machine turns
-        if (state.turned(facing))
-            level.invalidateCapabilities(pos);
-
         if (!ModConfigs.machinesAutoTransfer() || !config.autoInput() && !config.autoOutput() || state.isWaiting(time))
             return;
 
-        var moved = transfer(serverLevel, pos, blockState, tile, config, state, facing);
+        var moved = transfer(serverLevel, pos, blockState, tile, config, state, MachineSides.facing(blockState));
         state.scheduleNext(time, interval, moved);
     }
 
@@ -116,7 +111,7 @@ public final class AutoTransfer {
      * Moves up to {@code budget} items from a neighbor into the machine, looking through at most {@value #SCAN_LIMIT}
      * of its slots, and going on from there next time.
      */
-    private static int pullFrom(ResourceHandler<ItemResource> from, ResourceHandler<ItemResource> to, int budget,
+    static int pullFrom(ResourceHandler<ItemResource> from, ResourceHandler<ItemResource> to, int budget,
                                 MachineSideState state, Direction direction) {
         var size = from.size();
         if (size == 0)

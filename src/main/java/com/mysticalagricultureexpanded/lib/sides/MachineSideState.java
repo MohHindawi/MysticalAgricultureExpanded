@@ -26,19 +26,11 @@ public final class MachineSideState {
     @SuppressWarnings("unchecked")
     private final @Nullable BlockCapabilityCache<ResourceHandler<ItemResource>, @Nullable Direction>[] neighbors = new BlockCapabilityCache[DIRECTIONS];
     private final int[] cursors = new int[DIRECTIONS];
-    private @Nullable Direction facing;
     private int backOff = 1;
     private long nextTransfer;
 
     SideItemHandler handler(SideMode mode, Supplier<SideItemHandler> factory) {
         return this.handlers.computeIfAbsent(mode, _ -> factory.get());
-    }
-
-    /** Whether the machine was turned since this was last asked; the first time it's seen it wasn't. */
-    boolean turned(Direction facing) {
-        var turned = this.facing != null && this.facing != facing;
-        this.facing = facing;
-        return turned;
     }
 
     /** The item handler of the block next to the machine in this direction, for its side facing the machine. */

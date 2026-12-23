@@ -240,8 +240,8 @@ mod see the side as set.
 - **Reset**: puts every side back to Default.
 - **Back**: the Sides tab brings the machine's slots back. The inventory stays usable while the panel is open.
 - **New machines**: every side starts on Default, so a machine works exactly as in its own mod until a side is set.
-- **Turns with the machine**: sides are set relative to its front, so they turn with it. Breaking the machine forgets
-  them.
+- **Turns with the machine**: sides are set relative to its front, so they turn with it, and pipes and cables on it
+  pick up the change straight away. Breaking the machine forgets them.
 
 | Mode | Color | Letter | What the side does |
 |---|---|---|---|

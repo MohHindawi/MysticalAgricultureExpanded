@@ -1,5 +1,6 @@
 package com.mysticalagricultureexpanded.lib.sides;
 
+import com.mysticalagricultureexpanded.config.ModConfigs;
 import com.mysticalagricultureexpanded.init.ModAttachmentTypes;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -33,6 +34,18 @@ public final class MachineSides {
         var level = tile.getLevel();
         if (level != null)
             level.invalidateCapabilities(tile.getBlockPos());
+    }
+
+    /**
+     * Tells pipes and cables next to a machine with configured sides that its sides moved, when it turns: they hold on
+     * to the handler of the side they were given, which is another side then. Server only.
+     */
+    public static void blockStateChanged(BlockEntity tile, BlockState old, BlockState now) {
+        var level = tile.getLevel();
+        if (level == null || level.isClientSide() || facing(old) == facing(now) || !ModConfigs.machinesSideConfiguration() || config(tile).allDefault())
+            return;
+
+        level.invalidateCapabilities(tile.getBlockPos());
     }
 
     /** The way a machine faces; every machine with sides has a horizontal facing. */
