@@ -39,6 +39,7 @@ public final class ModGameTests {
             UpgradeTests.class,
             RedstoneTests.class,
             PersistenceTests.class,
+            WorkingAreaTests.class,
             MachineFixTests.class,
             AcceleratorTests.class,
             com.mysticalagricultureexpanded.network.NetworkTests.class
