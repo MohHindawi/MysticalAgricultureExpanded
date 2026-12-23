@@ -33,6 +33,56 @@ The client/server runs load a small dev-only Java agent (`src/hotswap/`, never s
 
 Breakpoints: start with `./gradlew runClient -PdebugPort=5005`, then attach a Java debugger to port 5005.
 
+## Testing
+
+```sh
+./gradlew test                                   # unit tests (src/test), JUnit 5
+./gradlew runGameTestServer                      # GameTests (src/gametest) on a headless server
+./gradlew test runGameTestServer coverageReport  # both, then line and branch coverage
+```
+
+The coverage report is in `build/reports/jacoco/coverageReport/` (`index.html`, and `coverageReport.csv` for scripts).
+
+**GameTests** check how things behave in a real world: machines, accelerators, redstone, sides and upgrades. A test is
+a `public static void` method taking a `GameTestHelper`, annotated `@ModGameTest`, in a class listed in
+`ModGameTests.SUITES`. `@ModGameTest(config = "Section.option=value")` runs it with those config values, so a feature
+can also be tested switched off. Helpers in `src/gametest`:
+
+| Helper | Use |
+|---|---|
+| `Machines` | Place a machine facing a way, put items in and read its slots |
+| `Expect` | Assertions with readable failure messages |
+| `CountingPlant` | A plant that grows a stage on every random tick and counts them, for accelerators |
+| `TestPlayers` | Players that talk to the server like a client, and keep the payloads sent to them |
+| `ConfigEnvironment` | Sets the config values a group of tests runs with, and changes them back afterwards |
+
+**Unit tests** cover the logic and the client screens without a game window. The screens are built, laid out, drawn
+and clicked for real, and the tests check what they draw: the rectangles, sprites, items, text and tooltips. Helpers
+in `src/test/.../testing`:
+
+| Helper | Use |
+|---|---|
+| `TestClient` | Enough of a `Minecraft` to build screens and their menus |
+| `TestGui` | Draws a widget and gives back what it drew; clicks it; reads its narration; runs what it scheduled |
+| `TestItems` | Gives items their default components, so a test can make item stacks |
+| `TestConnection` | Records the payloads the client sends |
+| `TestLevel` | A client level holding given block entities, for code that looks up the machine behind a screen |
+| `TestModels` | Block models with a texture named after each state and face, so a test can tell which face was drawn |
+
+`MachineScreenLayoutTest` also saves a picture of each rearranged machine screen to `build/test-screens`, with its
+slots outlined.
+
+Limits of the unit tests:
+
+- They run as a dedicated server (FML's JUnit support), so client mixins aren't applied and client event handlers
+  have to be registered by the test itself.
+- Startup config values are their defaults.
+- To run one package, give `--tests` the package (`--tests 'com.mysticalagricultureexpanded.client.*'`). On Windows a
+  pattern like `'*client*'` gets expanded to a file name.
+
+Anything a test can't reach, such as real rendering, a dedicated server against a client, or other mods' pipes, still
+needs checking in game.
+
 ## Layout
 
 Paths are under `src/main/java/com/mysticalagricultureexpanded/`.
@@ -55,7 +105,7 @@ Paths are under `src/main/java/com/mysticalagricultureexpanded/`.
 | `lib/ServerMachineSettings` | The server's machine settings as the client knows them (redstone control, default mode, working area) |
 | `network/` | `ModNetwork` registers the payloads: `SetRedstoneModePayload` and `WatchWorkingAreaPayload` (client to server, from the tabs, checked on the server), `MachineSettingsPayload` (server to client on login, sent by `MachineSettingsSync`) and `WorkingAreaPayload` (server to client, a watched machine's area when it changes) |
 | `lib/AcceleratorRun`, `AcceleratorLight`, `NormalAcceleratorKind`, `DenseAcceleratorKind` | Accelerator cycle of a run of accelerators and their light, shared by MA's and the dense ones |
-| `client/` | Client-only handlers: `ModClientEvents` (mod bus: screens, renderers), `MachineTabs` (the tabs on top of machine screens: `RedstoneModeTab` and `WorkingAreaTab`, both `MachineTab`s drawn with the creative inventory's tab sprites), `MachineTabEvents` (game bus: adds the tabs, forgets the server's settings and watched areas on logout), `WorkingAreaRenderer` (game bus: draws the watched areas as gizmos), `UpgradeTooltips` (game bus: upgrade tooltips and the empty upgrade slot's stats on machine screens), `MachineScreens` (the machine behind a screen) and `AwakenedSupremiumTooltips` (game bus: Awakened Supremium tooltip values in orange) |
+| `client/` | Client-only handlers: `ModClientEvents` (mod bus: screens, renderers), `MachineTabs` (the tabs on top of machine screens: `RedstoneModeTab`, `WorkingAreaTab` and `SidesTab`, all `MachineTab`s drawn with the creative inventory's tab sprites), `SidesPanel` (the sides panel the Sides tab opens, with a `SideSquare` per side and the `AutoTransferSwitch`es), `MachineScreenLayout` and `RearrangedScreen` (the rearranged machine screens, with `CompactEnergyBarWidget` and `FuelTooltipWidget`), `MachineTabEvents` (game bus: adds the tabs, forgets the server's settings and watched areas on logout), `WorkingAreaRenderer` (game bus: draws the watched areas as gizmos), `UpgradeTooltips` (game bus: upgrade tooltips and the empty upgrade slot's stats on machine screens), `MachineScreens` (the machine behind a screen) and `AwakenedSupremiumTooltips` (game bus: Awakened Supremium tooltip values in orange) |
 | `compat/JeiCompat.java` | JEI plugin, including a GUI handler that keeps JEI's item list clear of the machine tabs |
 | `compat/automation/` | Mystical Automation: `AutomationRedstoneMachines` (its machines with redstone control), `AutomationWorkingAreas` (the Fertilizer's working area), `AutomationUpgradeProfiles` (its machines' upgrade profiles) and `mixin/` (`AutomationRedstoneControlMixin`, `FertilizerTileEntityMixin`, `FertilizerTileEntityAccessor`). These mixins are in their own config, `mysticalagricultureexpanded.automation.mixins.json`, which `neoforge.mods.toml` only applies when Automation is installed (`requiredMods`) |
 | `data/` | Datagen |
