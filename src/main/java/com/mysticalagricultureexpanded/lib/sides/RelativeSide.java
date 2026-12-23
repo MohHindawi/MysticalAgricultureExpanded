@@ -19,16 +19,10 @@ public enum RelativeSide implements StringRepresentable {
 
     public static final Codec<RelativeSide> CODEC = StringRepresentable.fromEnum(RelativeSide::values);
 
-    private static final RelativeSide[] VALUES = values();
-
     private final String name;
 
     RelativeSide(String name) {
         this.name = name;
-    }
-
-    public static RelativeSide byIndex(int index) {
-        return VALUES[index];
     }
 
     /** The side of a machine facing {@code facing} that looks toward {@code direction}. */
