@@ -30,6 +30,18 @@ public final class SideTests {
     private SideTests() { }
 
     @ModGameTest
+    public static void askingWithoutASideSeesTheWholeMachine(GameTestHelper helper) {
+        var furnace = place(helper, MACHINE, ModBlocks.FURNACE.get(), Direction.NORTH);
+        for (var side : RelativeSide.values())
+            setSide(furnace, side, SideMode.NONE);
+        set(furnace, INPUT, new ItemStack(Items.RAW_IRON, 2));
+        set(furnace, OUTPUT, new ItemStack(Items.IRON_INGOT, 3));
+        Expect.equal(helper, count(helper, MACHINE, Items.RAW_IRON), 2, "raw iron seen without a side");
+        Expect.equal(helper, count(helper, MACHINE, Items.IRON_INGOT), 3, "iron ingots seen without a side");
+        helper.succeed();
+    }
+
+    @ModGameTest
     public static void defaultSidesWorkAsBefore(GameTestHelper helper) {
         var furnace = place(helper, MACHINE, ModBlocks.FURNACE.get(), Direction.NORTH);
         Expect.equal(helper, insert(handler(helper, MACHINE, Direction.UP), new ItemStack(Items.RAW_IRON, 4)), 4, "raw iron in from the top");
