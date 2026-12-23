@@ -135,7 +135,7 @@ Machines nobody has picked a mode for use `defaultRedstoneMode`, so changing tha
 Breaking a machine resets its mode. The server only accepts a change from a player who has that machine's screen
 open, and the tab only shows when the server has full redstone control on, whatever the client's own config says.
 
-![The Essence Furnace's rearranged screen, its energy bar above an empty fuel slot showing a coal outline on the left, with the redstone mode tab on top, showing a redstone torch, and its tooltip: "Redstone: Pause When Powered. Works until it gets a redstone signal. Left-click: next mode, right-click: previous". Below, whether the machine works without and with a signal in each mode: Ignore Redstone yes and yes, Pause When Powered (default) yes and no, Run When Powered no and yes, Pulse no and once per pulse, Always Off no and no](images/full-redstone-control.png)
+![The Essence Furnace's rearranged screen with the redstone mode tab on top, showing a redstone torch, and its tooltip: "Redstone: Pause When Powered. Works until it gets a redstone signal. Left-click: next mode, right-click: previous". Beside it, whether the machine works unpowered and powered in each mode: Ignore Redstone yes and yes, Pause When Powered yes and no, Run When Powered no and yes, Pulse no and once per pulse, Always Off no and no](images/full-redstone-control.png)
 
 #### Basic redstone control
 
@@ -169,7 +169,7 @@ is in their slots, so they have no tab.
 The server works out the area, since only it knows the machine's upgrade for sure, and sends a player an update only
 when it changes. The tab only shows when the server has this option on, whatever the client's own config says.
 
-![The top of the Harvester's screen with the Show Working Area tab forward, showing an Eye of Ender, left of the redstone mode tab, and its tooltip: "Show Working Area: On. Shows the blocks this machine works on in white. The block it works on next is green." Below, a Harvester facing a 5 by 5 field of Inferium crops, with a white see-through box over the field and a green box over the next block it checks; the crops before it are harvested and replanted](images/working-area.png)
+![The top of the Harvester's screen with the Show Working Area tab forward, showing an Eye of Ender, left of the redstone mode tab, and its tooltip: "Show Working Area: On. Shows the blocks this machine works on in white. The block it works on next is green." Below, a Harvester facing a 5 by 5 field of Inferium crops, with a white see-through box over the field and a green box over the next block it checks; the crops before it are harvested and replanted. Beside the field, the tab while off, showing a spyglass](images/working-area.png)
 
 Option: `Machines.showWorkingArea`.
 
@@ -214,7 +214,7 @@ a vanilla furnace's.
 
 Only the client's config matters, so players can turn it off for themselves.
 
-![Upgrade effects, holding Shift over a Supremium Machine Upgrade. In Mystical Agriculture the tooltip only shows the multipliers: Operation Speed 40x, Fuel Usage 48x, Fuel Capacity 6x, Area +5. In MA: Expanded, on the Harvester, it adds what they come to: 101 to 3 ticks; 40 to 1,920 FE per operation; 80,000 to 480,000 FE; 3×3 to 13×13. On the Essence Furnace it shows 200 to 5 ticks, 20 to 960 FE/t, Energy per Operation 4,000 to 4,800 FE and the area struck out. Hovering the empty upgrade slot shows the Harvester's stats without one: 101 ticks, 40 FE per operation, 80,000 FE, area 3×3](images/upgrade-effects.png)
+![A Supremium Machine Upgrade's tooltip, holding Shift in a machine's screen. In Mystical Agriculture it only shows the multipliers: Operation Speed 40x, Fuel Usage 48x, Fuel Capacity 6x, Area +5. In MA: Expanded each stat also shows its value on the open machine before and after the upgrade](images/upgrade-effects.png)
 
 Option: `Machines.showUpgradeEffects`.
 
@@ -383,7 +383,7 @@ When a harvest drop didn't fit in a slot already holding that item, MA's Harvest
 the drop's full count, not what was left, into the next empty slot. The part already added was created twice: 62 wheat
 in a slot plus a drop of 3 became 64 + 3. Now the empty slot only gets what's left.
 
-![62 wheat in the Harvester's first slot and a harvest drop of 3: Mystical Agriculture ends with 64 and 3, 67 wheat with 2 created; MA: Expanded with 64 and 1, 65 wheat](images/harvester-duplication.png)
+![62 wheat in the Harvester's first slot and a harvest drop of 3. Mystical Agriculture ends with 64 and 3, 67 wheat, 2 created; MA: Expanded with 64 and 1, 65 wheat, none created](images/harvester-duplication.png)
 
 Option: `Machines.fixHarvesterItemDuplication`.
 

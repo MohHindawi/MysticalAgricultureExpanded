@@ -50,7 +50,8 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
 
   ![Six Inferium Growth Accelerators under farmland with a growing Inferium crop. In Mystical Agriculture each block ticks and runs its own search line up to the plant: 6 ticks, 6 searches. In MA: Expanded only the top block, the head, ticks and searches, giving the plant all 6 random ticks at once, while the 5 below it sleep: 1 tick, 1 search](docs/images/grouped-runs.png)
 
-- **No ticks for grown plants**: a fully grown plant gets no more random ticks, which did nothing.
+- **No ticks for grown plants**: a fully grown plant gets no more random ticks, which did nothing. Plants that still
+  use random ticks once grown keep getting them.
 
   ![One Inferium Growth Accelerator under farmland with a fully grown Inferium crop. In Mystical Agriculture green +1s float around the plant: it still gets a random tick every 10 seconds. In MA: Expanded the accelerator is lit and the plant sleeps, Zzz: no random ticks until it is replanted](docs/images/grown-plants.png)
 
@@ -65,6 +66,8 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
 
 - **A redstone mode per machine**: a tab on top of the machine's screen picks Ignore Redstone, Pause When
   Powered (the default), Run When Powered, Pulse (one operation per redstone pulse) or Always Off. Click for the next mode, right-click or Shift-click for the previous one.
+- **Kept until broken**: machines nobody picked a mode for follow `defaultRedstoneMode`; a picked mode stays until the
+  machine is broken.
 - **Covers 13 machines**:
   - Mystical Agriculture: Harvester, Soulium Spawner, Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser
   - Mystical Automation: Fertilizer, Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator,
@@ -73,24 +76,26 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
   both off, machines react to redstone as in their own mods.
 - **While stopped**: the machine shows its off face, keeps burning fuel into its energy and keeps its progress.
 
-![The Essence Furnace's rearranged screen, its energy bar above an empty fuel slot showing a coal outline on the left, with the redstone mode tab on top, showing a redstone torch, and its tooltip: "Redstone: Pause When Powered. Works until it gets a redstone signal. Left-click: next mode, right-click: previous". Below, whether the machine works without and with a signal in each mode: Ignore Redstone yes and yes, Pause When Powered (default) yes and no, Run When Powered no and yes, Pulse no and once per pulse, Always Off no and no](docs/images/full-redstone-control.png)
+![The Essence Furnace's rearranged screen with the redstone mode tab on top, showing a redstone torch, and its tooltip: "Redstone: Pause When Powered. Works until it gets a redstone signal. Left-click: next mode, right-click: previous". Beside it, whether the machine works unpowered and powered in each mode: Ignore Redstone yes and yes, Pause When Powered yes and no, Run When Powered no and yes, Pulse no and once per pulse, Always Off no and no](docs/images/full-redstone-control.png)
 
 ![Basic redstone control: an Essence Furnace next to a redstone block. In Mystical Agriculture it keeps working; in MA: Expanded it shows its off face and pauses. Below, a table of the machines that pause on a signal: the Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator and Enchanternator go from No to Yes; the Harvester, Soulium Spawner and Fertilizer already did](docs/images/machine-redstone.png)
 
 #### [Show working area](docs/performance-and-behavior-changes.md#show-working-area)
 
-![The top of the Harvester's screen with the Show Working Area tab forward, showing an Eye of Ender, left of the redstone mode tab, and its tooltip: "Show Working Area: On. Shows the blocks this machine works on in white. The block it works on next is green." Below, a Harvester facing a 5 by 5 field of Inferium crops, with a white see-through box over the field and a green box over the next block it checks; the crops before it are harvested and replanted](docs/images/working-area.png)
+![The top of the Harvester's screen with the Show Working Area tab forward, showing an Eye of Ender, left of the redstone mode tab, and its tooltip: "Show Working Area: On. Shows the blocks this machine works on in white. The block it works on next is green." Below, a Harvester facing a 5 by 5 field of Inferium crops, with a white see-through box over the field and a green box over the next block it checks; the crops before it are harvested and replanted. Beside the field, the tab while off, showing a spyglass](docs/images/working-area.png)
 
 - **See what a machine covers**: a tab on top of the Harvester's, Soulium Spawner's and Fertilizer's screens
-  shows the blocks the machine works on as a white see-through box in the world. It stays on after the screen is
-  closed, until it's clicked again, and only the player who turned it on sees it.
+  shows the blocks the machine works on as a white see-through box in the world. The tab shows an Eye of Ender while
+  on and a spyglass while off. It stays on after the screen is closed, until it's clicked again, and only the player
+  who turned it on sees it.
 - **Next block**: the Harvester and Fertilizer go through their area one block at a time; the one they work on next
   is green. The Soulium Spawner picks a random spot, so it has none.
-- **Follows upgrades**: the box grows with the machine's range, and follows it if it's turned.
+- **Follows upgrades**: the box grows with the machine's range (the Harvester's from 3×3 to 15×15), and follows it if
+  it's turned.
 
 #### [Upgrade effects](docs/performance-and-behavior-changes.md#upgrade-effects)
 
-![Upgrade effects, holding Shift over a Supremium Machine Upgrade. In Mystical Agriculture the tooltip only shows the multipliers: Operation Speed 40x, Fuel Usage 48x, Fuel Capacity 6x, Area +5. In MA: Expanded, on the Harvester, it adds what they come to: 101 to 3 ticks; 40 to 1,920 FE per operation; 80,000 to 480,000 FE; 3×3 to 13×13. On the Essence Furnace it shows 200 to 5 ticks, 20 to 960 FE/t, Energy per Operation 4,000 to 4,800 FE and the area struck out. Hovering the empty upgrade slot shows the Harvester's stats without one: 101 ticks, 40 FE per operation, 80,000 FE, area 3×3](docs/images/upgrade-effects.png)
+![A Supremium Machine Upgrade's tooltip, holding Shift in a machine's screen. In Mystical Agriculture it only shows the multipliers: Operation Speed 40x, Fuel Usage 48x, Fuel Capacity 6x, Area +5. In MA: Expanded each stat also shows its value on the open machine before and after the upgrade](docs/images/upgrade-effects.png)
 
 - **What an upgrade does here**: while a machine's screen is open, a machine upgrade's tooltip (with Shift) shows
   each stat on that machine before and after: `Operation Speed: 40x (200 → 5 ticks)`, `Fuel Usage: 48x (20 → 960 FE/t)`,
@@ -146,6 +151,7 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
 
 - **No per-tick client updates**: the Harvester, Essence Furnace, Seed Reprocessor, Soul Extractor and Ore Infuser
   no longer send their whole contents to nearby players every tick while they run. Nothing on the client used them.
+  They still send it when the chunk loads and when the machine starts or stops.
 - **Soulium Spawner**: sends an update only when its mob changes, so clients no longer rebuild the mob 20 times a
   second.
 - **Cached redstone signal**: machines whose work depends on redstone check the signal only when a block next to
@@ -159,8 +165,9 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
 ![The Awakened Supremium Sickle's tooltip before and after. Its tier, 5, is red in both, since Awakened Supremium is still tier 5. Its area, 17x17, is red like Supremium Essence in Mystical Agriculture and orange like Awakened Supremium Essence in MA: Expanded](docs/images/awakened-supremium-color.png)
 
 - **Orange, not red**: ranges and upgrade stats in the tooltips of Awakened Supremium items and blocks are shown in
-  Awakened Supremium's orange instead of Supremium's red. Tiers stay red, since Awakened Supremium is still tier 5.
-  The color can be changed in the config.
+  Awakened Supremium's orange instead of Supremium's red: the ranges of the Growth Accelerator, Watering Can and
+  Scythe, the machine upgrade's stats and the Dense Awakened Supremium Growth Accelerator's values. Tiers stay red,
+  since Awakened Supremium is still tier 5. The color can be changed in the config.
 
 ## [Bug fixes](docs/performance-and-behavior-changes.md#bug-fixes)
 
@@ -176,7 +183,7 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 - **Bug**: a drop split between a partly filled slot and an empty one created extra items.
 - **Fix**: the empty slot only gets what's left of the drop.
 
-![62 wheat in the Harvester's first slot and a harvest drop of 3: Mystical Agriculture ends with 64 and 3, 67 wheat with 2 created; MA: Expanded with 64 and 1, 65 wheat](docs/images/harvester-duplication.png)
+![62 wheat in the Harvester's first slot and a harvest drop of 3. Mystical Agriculture ends with 64 and 3, 67 wheat, 2 created; MA: Expanded with 64 and 1, 65 wheat, none created](docs/images/harvester-duplication.png)
 
 ### [Progress arrow overflow](docs/performance-and-behavior-changes.md#progress-arrow-overflow-fix)
 
