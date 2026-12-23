@@ -109,6 +109,35 @@ public final class RedstoneTests {
 
     @ModGameTest(maxTicks = 80)
     public static void cachedSignalFollowsAPoweredBlock(GameTestHelper helper) {
+        followsAPoweredBlock(helper);
+    }
+
+    @ModGameTest(maxTicks = 80, config = "Machines.cacheRedstoneSignal=false")
+    public static void uncachedSignalFollowsAPoweredBlock(GameTestHelper helper) {
+        followsAPoweredBlock(helper);
+    }
+
+    @ModGameTest(config = "Machines.defaultRedstoneMode=OFF")
+    public static void untouchedMachineUsesTheConfiguredMode(GameTestHelper helper) {
+        var furnace = furnace(helper, null);
+        expectWorking(helper, furnace, false, "a machine nobody set a mode for, with the default mode off,");
+    }
+
+    @ModGameTest(config = "Machines.defaultRedstoneMode=PULSE")
+    public static void untouchedMachineInPulseModeWaitsForAPulse(GameTestHelper helper) {
+        var pulsed = furnace(helper, null);
+        var waiting = place(helper, MACHINE.north(2), ModBlocks.FURNACE.get(), Direction.NORTH);
+        fill((EssenceFurnaceTileEntity) waiting, null);
+        helper.runAtTickTime(5, () -> helper.setBlock(POWER, Blocks.REDSTONE_BLOCK));
+        helper.runAtTickTime(CHECK_TICK, () -> {
+            helper.assertTrue(progress(pulsed) > 0, "a pulsed machine didn't work");
+            Expect.equal(helper, progress((EssenceFurnaceTileEntity) waiting), 0, "progress of a machine that got no pulse");
+            helper.assertTrue(MachineRedstone.isPaused(helper.getLevel(), helper.absolutePos(MACHINE.above()), false), "a pulse machine that isn't there can work");
+            helper.succeed();
+        });
+    }
+
+    private static void followsAPoweredBlock(GameTestHelper helper) {
         // A lever powers the stone it's on, and the stone powers the machine: the machine is two blocks from the change
         var furnace = furnace(helper, null);
         var stone = MACHINE.south();
