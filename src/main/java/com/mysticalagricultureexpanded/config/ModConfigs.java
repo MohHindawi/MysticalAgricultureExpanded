@@ -42,6 +42,8 @@ public final class ModConfigs {
 
     public static final ModConfigSpec.BooleanValue MACHINE_CHANGES_ENABLED;
     public static final ModConfigSpec.BooleanValue MACHINE_SKIP_CLIENT_SYNC;
+    public static final ModConfigSpec.BooleanValue MACHINE_PAUSE_FAR_SPAWNER_ANIMATION;
+    public static final ModConfigSpec.IntValue MACHINE_SPAWNER_ANIMATION_RANGE;
     public static final ModConfigSpec.BooleanValue HARVESTER_FIX_DUPLICATION;
     public static final ModConfigSpec.BooleanValue MACHINE_FIX_PROGRESS_OVERFLOW;
     public static final ModConfigSpec.BooleanValue MACHINE_REARRANGE_SCREENS;
@@ -129,8 +131,18 @@ public final class ModConfigs {
                 .comment("Stops the Harvester, Essence Furnace, Soul Extractor, Seed Reprocessor and Ore Infuser sending",
                         "their whole contents to nearby players every tick while they run, which nothing on the client",
                         "uses (their screens are synced separately). The Soulium Spawner only sends when its recipe,",
-                        "the mob shown in its cage, changes.")
+                        "the mob shown in its cage, changes, and then only the recipe.")
                 .define("skipUnusedClientSync", true);
+        MACHINE_PAUSE_FAR_SPAWNER_ANIMATION = common
+                .comment("Stops the mob in the Soulium Spawner's cage spinning, and its flame particles, while no player",
+                        "is within spawnerAnimationRange blocks of it, like vanilla spawners. Saves the client work for",
+                        "spawners nobody is near; they keep spawning. Only changes what players see, so it can differ",
+                        "between a server and its players.")
+                .define("pauseFarSpawnerAnimation", true);
+        MACHINE_SPAWNER_ANIMATION_RANGE = common
+                .comment("How near, in blocks, a player has to be for the Soulium Spawner to animate, with",
+                        "pauseFarSpawnerAnimation. Vanilla spawners use 16.")
+                .defineInRange("spawnerAnimationRange", 16, 1, 64);
         HARVESTER_FIX_DUPLICATION = common
                 .comment("Fixes MA's Harvester creating extra items when a drop is split between a partly filled slot",
                         "and an empty one.")
@@ -323,6 +335,16 @@ public final class ModConfigs {
     /** Whether MA's machines skip the client updates nothing reads (see {@code MachineClientSync}). */
     public static boolean machinesSkipUnusedClientSync() {
         return MACHINE_CHANGES_ENABLED.get() && MACHINE_SKIP_CLIENT_SYNC.get();
+    }
+
+    /** Whether the Soulium Spawner stops animating with no player near (see {@code SouliumSpawnerTileEntityMixin}). */
+    public static boolean machinesPauseFarSpawnerAnimation() {
+        return MACHINE_CHANGES_ENABLED.get() && MACHINE_PAUSE_FAR_SPAWNER_ANIMATION.get();
+    }
+
+    /** How near, in blocks, a player has to be for the Soulium Spawner to animate. */
+    public static int spawnerAnimationRange() {
+        return MACHINE_SPAWNER_ANIMATION_RANGE.get();
     }
 
     /** Which redstone control the machines have (see {@code MachineRedstone}). */

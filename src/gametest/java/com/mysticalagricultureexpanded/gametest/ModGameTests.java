@@ -36,6 +36,7 @@ public final class ModGameTests {
     static final List<Class<?>> SUITES = List.of(
             SideTests.class,
             SoulJarTests.class,
+            SouliumSpawnerTests.class,
             AutoTransferTests.class,
             UpgradeTests.class,
             RedstoneTests.class,

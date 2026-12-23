@@ -13,7 +13,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Runs a batch of GameTests with some config values changed, and changes them back afterwards. The values are
+ * Runs a batch of GameTests with some config values changed, and changes them back afterwards. Logs out the batch's
+ * test players afterwards as well. The values are
  * {@code "Section.option=value"}, as in {@link ModGameTest#config}.
  */
 public record ConfigEnvironment(List<String> values) implements TestEnvironmentDefinition<Map<ModConfigSpec.ConfigValue<Object>, Object>> {
@@ -35,6 +36,8 @@ public record ConfigEnvironment(List<String> values) implements TestEnvironmentD
 
     @Override
     public void teardown(ServerLevel level, Map<ModConfigSpec.ConfigValue<Object>, Object> previous) {
+        // The batch's test players too, so the next batch starts with nobody near its machines
+        TestPlayers.removeAll();
         previous.forEach(ModConfigSpec.ConfigValue::set);
     }
 

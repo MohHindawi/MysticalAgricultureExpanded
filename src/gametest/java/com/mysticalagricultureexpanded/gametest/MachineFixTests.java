@@ -60,15 +60,6 @@ public final class MachineFixTests {
         helper.succeed();
     }
 
-    @ModGameTest
-    public static void souliumSpawnerSendsRecipeChangesOnly(GameTestHelper helper) {
-        var spawner = place(helper, MACHINE, ModBlocks.SOULIUM_SPAWNER.get(), Direction.NORTH);
-        // The first check after loading sends once, then nothing until the recipe changes
-        MachineClientSync.shouldDispatch(spawner);
-        helper.assertFalse(MachineClientSync.shouldDispatch(spawner), "the Soulium Spawner sends updates without a recipe change");
-        helper.succeed();
-    }
-
     /** Harvests 10 wheat into a Harvester with 60 wheat in its first output slot, and gives how many it has then. */
     private static int harvestTenWheat(GameTestHelper helper) {
         var harvester = (HarvesterTileEntity) place(helper, MACHINE, ModBlocks.HARVESTER.get(), Direction.NORTH);

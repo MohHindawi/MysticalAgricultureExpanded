@@ -55,6 +55,9 @@ public final class TestPlayers {
         }
     };
 
+    /** The players logged in by {@link #at} and not logged out yet. */
+    private static final List<ServerPlayer> LOGGED_IN = new ArrayList<>();
+
     private TestPlayers() { }
 
     /** A player logged in and standing at {@code pos}, with every mod the server has. */
@@ -68,6 +71,7 @@ public final class TestPlayers {
         level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
         var feet = helper.absolutePos(pos).getBottomCenter();
         player.teleportTo(feet.x, feet.y, feet.z);
+        LOGGED_IN.add(player);
         return player;
     }
 
@@ -96,7 +100,14 @@ public final class TestPlayers {
 
     /** Logs the player out. */
     public static void remove(ServerPlayer player) {
+        LOGGED_IN.remove(player);
         player.level().getServer().getPlayerList().remove(player);
+    }
+
+    /** Logs out every player still logged in, so none is left standing near the tests that come after. */
+    public static void removeAll() {
+        for (var player : List.copyOf(LOGGED_IN))
+            remove(player);
     }
 
     /** What a payload handler gets for a payload the player sent. */

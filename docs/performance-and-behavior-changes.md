@@ -12,6 +12,7 @@ grow or are harvested.
 | Dense accelerators take over | Behavior | MA's Growth Accelerators | `DenseGrowthAccelerators.overrideNormalAccelerators` | [Mixing with normal accelerators](dense-growth-accelerators.md#mixing-with-normal-accelerators) |
 | No zero-delay cycles | Behavior | MA's Growth Accelerators, Dense Growth Accelerators | none, see below | [Below](#no-zero-delay-cycles) |
 | No per-tick client sync | Performance | MA's Harvester, Essence Furnace, Soul Extractor, Seed Reprocessor, Ore Infuser and Soulium Spawner | `Machines.skipUnusedClientSync` | [Below](#machines) |
+| Spawner animation pause | Performance | MA's Soulium Spawner | `Machines.pauseFarSpawnerAnimation`, `spawnerAnimationRange` | [Below](#soulium-spawner-animation) |
 | Item duplication fix | Bug fix | MA's Harvester | `Machines.fixHarvesterItemDuplication` | [Below](#item-duplication-fix) |
 | Progress arrow overflow fix | Bug fix | MA's Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser and Soulium Spawner; Mystical Automation's machines | `Machines.fixProgressOverflow` | [Below](#progress-arrow-overflow-fix) |
 | Screen layout | Behavior | MA's Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner and Harvester (and the Enchanter's and Tinkering Table's titles), and Mystical Automation's machines | `Machines.rearrangeScreens`, `Machines.hideUnusableInsaniumSlot` | [Below](#screen-layout) |
@@ -63,7 +64,8 @@ contents in the world, such as the Infusion Altar and pedestals. For these machi
   a block state. With this mod they skip the packet.
 - **Soulium Spawner**: the client only uses its recipe, to show the mob spinning in its cage and in its screen. Each
   packet also made the client create that mob again, 20 times a second. With this mod it only sends when the recipe
-  changes.
+  changes, and the packet holds only the recipe, as vanilla spawners leave out what their client doesn't draw. Its
+  redstone mode and sides reach the client on their own, as for every machine.
 
 The machines still save with the chunk as before, and the client still gets their data when the chunk loads and
 when they start or stop running. The altars, pedestals, Enchanter, Tinkering Table and Essence Vessel already only
@@ -73,6 +75,15 @@ never sent these packets.
 ![Work one running machine does per second: client updates sent drop from 20 to 0 for the Harvester, Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser and Soulium Spawner; the Soulium Spawner's mob rebuilt on clients from 20 to 0; and blocks read for redstone from 120-840 to 0 for the 13 machines that pause on redstone](images/machine-performance.png)
 
 Option: `Machines.skipUnusedClientSync`.
+
+#### Soulium Spawner animation
+
+MA spins the mob in every Soulium Spawner's cage, and adds flame particles while it runs, on every client tick for
+every spawner the client has loaded, near or not. Vanilla spawners only do that while a player is within 16 blocks.
+With this mod the Soulium Spawner does the same: with nobody near, the mob holds still where it was and the particles
+stop. It keeps spawning as before.
+
+Options: `Machines.pauseFarSpawnerAnimation`, `Machines.spawnerAnimationRange`.
 
 ### Cached redstone signal
 

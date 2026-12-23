@@ -152,8 +152,8 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
 - **No per-tick client updates**: the Harvester, Essence Furnace, Seed Reprocessor, Soul Extractor and Ore Infuser
   no longer send their whole contents to nearby players every tick while they run. Nothing on the client used them.
   They still send it when the chunk loads and when the machine starts or stops.
-- **Soulium Spawner**: sends an update only when its mob changes, so clients no longer rebuild the mob 20 times a
-  second.
+- **Soulium Spawner**: sends an update only when its mob changes, holding just the mob, so clients no longer
+  rebuild the mob 20 times a second. Like vanilla spawners, the mob only spins while a player is within 16 blocks.
 - **Cached redstone signal**: machines whose work depends on redstone check the signal only when a block next to
   them changes, instead of every tick.
 - **Unchanged**: speed, range, fuel use and recipes.
@@ -216,6 +216,8 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 [Machines]
 	enabled = true                    # all fixes on/off
 	skipUnusedClientSync = true
+	pauseFarSpawnerAnimation = true   # Soulium Spawner mob still with no player near
+	spawnerAnimationRange = 16
 	fixHarvesterItemDuplication = true
 	fixProgressOverflow = true
 	rearrangeScreens = true           # tidier machine screens
