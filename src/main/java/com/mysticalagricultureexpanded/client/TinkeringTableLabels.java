@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * With {@code TinkeringTable.labelSlots}, names the side slots of MA's Tinkering Table screen: "Augments" over the
  * augment slots and I and II left of them, and Air, Earth, Water and Fire right of the elemental essence slots, in
- * the order MA adds them. A slot hidden by {@code hideUnusableSlots} has no name; a padlocked one's is grey.
+ * the order MA adds them. A padlocked slot's name is grey.
  */
 public final class TinkeringTableLabels {
     static final int COLOR = 0xFF404040;
@@ -34,20 +34,15 @@ public final class TinkeringTableLabels {
         if (!ModConfigs.tinkeringTableLabelsSlots())
             return;
 
-        boolean hides = ModConfigs.tinkeringTableHidesUnusableSlots();
         int essence = 0;
         int augment = 0;
         boolean headed = false;
         for (var slot : slots) {
             if (slot instanceof ElementSlot && essence < ESSENCES.size()) {
                 var name = Component.translatable("gui.mysticalagricultureexpanded.tinkering_table." + ESSENCES.get(essence++));
-                if (shows(slot, hides))
-                    gfx.text(font, name, slot.x + ESSENCE_GAP, slot.y + TEXT_DOWN, colorOf(slot), false);
+                gfx.text(font, name, slot.x + ESSENCE_GAP, slot.y + TEXT_DOWN, colorOf(slot), false);
             } else if (slot instanceof AugmentSlot && augment < NUMERALS.size()) {
                 var numeral = Component.translatable("gui.mysticalagricultureexpanded.tinkering_table.augment_" + NUMERALS.get(augment++));
-                if (!shows(slot, hides))
-                    continue;
-
                 gfx.text(font, numeral, slot.x - NUMERAL_GAP - font.width(numeral), slot.y + TEXT_DOWN, colorOf(slot), false);
                 if (!headed) {
                     var heading = Component.translatable("gui.mysticalagricultureexpanded.tinkering_table.augments");
@@ -56,10 +51,6 @@ public final class TinkeringTableLabels {
                 }
             }
         }
-    }
-
-    private static boolean shows(Slot slot, boolean hides) {
-        return slot.isActive() || !hides;
     }
 
     private static int colorOf(Slot slot) {

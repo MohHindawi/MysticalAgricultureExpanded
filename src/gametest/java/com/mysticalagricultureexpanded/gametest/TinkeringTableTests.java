@@ -12,7 +12,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-/** Which slots of MA's Tinkering Table take items, with the slots the item in it can't use hidden. */
+/** Which slots of MA's Tinkering Table take items: no essence in the padlocked essence slots, no item with no use there. */
 public final class TinkeringTableTests {
     private static final BlockPos PLAYER = new BlockPos(3, 1, 3);
     private static final int ITEM_SLOT = 0;
@@ -24,17 +24,17 @@ public final class TinkeringTableTests {
     private TinkeringTableTests() { }
 
     @ModGameTest
-    public static void hiddenEssenceSlotsTakeNoEssence(GameTestHelper helper) {
+    public static void lockedEssenceSlotsTakeNoEssence(GameTestHelper helper) {
         var menu = menuWith(helper, ModItems.INFERIUM_SWORD.get());
         var essence = new ItemStack(ModCrops.AIR.getEssenceItem());
 
-        helper.assertFalse(menu.getSlot(FIRST_ESSENCE_SLOT).mayPlace(essence), "a hidden essence slot takes essence");
+        helper.assertFalse(menu.getSlot(FIRST_ESSENCE_SLOT).mayPlace(essence), "a padlocked essence slot takes essence");
         Expect.equal(helper, shiftClickEssence(helper, menu), 1, "air essence left in the inventory after shift-clicking it under a sword");
         helper.succeed();
     }
 
     @ModGameTest
-    public static void shownEssenceSlotsTakeEssence(GameTestHelper helper) {
+    public static void openEssenceSlotsTakeEssence(GameTestHelper helper) {
         var menu = menuWith(helper, ModItems.INFERIUM_STAFF.get());
 
         Expect.equal(helper, shiftClickEssence(helper, menu), 0, "air essence left in the inventory after shift-clicking it under a staff");
@@ -42,16 +42,16 @@ public final class TinkeringTableTests {
         helper.succeed();
     }
 
-    @ModGameTest(config = "TinkeringTable.hideUnusableSlots=false")
-    public static void hiddenEssenceSlotsTakeEssenceWithTheOptionOff(GameTestHelper helper) {
-        // MA's own behavior: the essence goes into the locked slot, out of sight
+    @ModGameTest(config = "TinkeringTable.lockedSlotsTakeNoEssence=false")
+    public static void lockedEssenceSlotsTakeEssenceWithTheOptionOff(GameTestHelper helper) {
+        // MA's own behavior: the essence goes into the padlocked slot, out of sight
         Expect.equal(helper, shiftClickEssence(helper, menuWith(helper, ModItems.INFERIUM_SWORD.get())), 0,
                 "air essence left in the inventory after shift-clicking it under a sword, with the option off");
         helper.succeed();
     }
 
     @ModGameTest(config = "TinkeringTable.enabled=false")
-    public static void hiddenEssenceSlotsTakeEssenceWithTheChangesOff(GameTestHelper helper) {
+    public static void lockedEssenceSlotsTakeEssenceWithTheChangesOff(GameTestHelper helper) {
         Expect.equal(helper, shiftClickEssence(helper, menuWith(helper, ModItems.INFERIUM_SWORD.get())), 0,
                 "air essence left in the inventory after shift-clicking it under a sword, with the changes off");
         helper.succeed();

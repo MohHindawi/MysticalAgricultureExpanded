@@ -23,7 +23,7 @@ public abstract class TinkeringTableScreenMixin extends AbstractContainerScreen<
 
     @Inject(method = "extractBackground", at = @At("TAIL"))
     private void mysticalagricultureexpanded$coverSlots(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float a, CallbackInfo ci) {
-        TinkeringTableCovers.extract(gfx, this.leftPos, this.topPos, this.menu.slots);
+        TinkeringTableCovers.extract(gfx, this.leftPos, this.topPos);
     }
 
     @Inject(method = "extractLabels", at = @At("TAIL"))

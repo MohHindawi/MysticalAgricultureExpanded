@@ -60,18 +60,18 @@ class TinkeringTableRulesTest {
     }
 
     @Test
-    void essenceSlotsOnlyTakeEssenceWhileTheyShow() {
+    void essenceSlotsOnlyTakeEssenceWhileOpen() {
         var menu = TestClient.menu(TinkeringTableContainer.class);
         var essenceSlot = menu.getSlot(FIRST_ESSENCE_SLOT);
 
         menu.getSlot(ITEM_SLOT).set(new ItemStack(ModItems.INFERIUM_SWORD.get()));
-        assertFalse(TinkeringTableRules.essenceSlotTakes(essenceSlot), "locked under a sword");
+        assertFalse(TinkeringTableRules.essenceSlotTakes(essenceSlot), "padlocked under a sword");
 
         menu.getSlot(ITEM_SLOT).set(new ItemStack(ModItems.INFERIUM_STAFF.get()));
         assertTrue(TinkeringTableRules.essenceSlotTakes(essenceSlot), "open under a staff");
 
         menu.getSlot(ITEM_SLOT).set(ItemStack.EMPTY);
-        assertFalse(TinkeringTableRules.essenceSlotTakes(essenceSlot), "locked with nothing in the table");
+        assertFalse(TinkeringTableRules.essenceSlotTakes(essenceSlot), "padlocked with nothing in the table");
     }
 
     @Test
@@ -80,7 +80,7 @@ class TinkeringTableRulesTest {
         var essenceSlot = menu.getSlot(FIRST_ESSENCE_SLOT);
         menu.getSlot(ITEM_SLOT).set(new ItemStack(ModItems.INFERIUM_SWORD.get()));
 
-        TestConfig.with(ModConfigs.TINKERING_TABLE_HIDE_UNUSABLE_SLOTS, false, () ->
+        TestConfig.with(ModConfigs.TINKERING_TABLE_LOCKED_SLOTS_TAKE_NO_ESSENCE, false, () ->
                 assertTrue(TinkeringTableRules.essenceSlotTakes(essenceSlot)));
         TestConfig.with(ModConfigs.TINKERING_TABLE_CHANGES_ENABLED, false, () ->
                 assertTrue(TinkeringTableRules.essenceSlotTakes(essenceSlot)));

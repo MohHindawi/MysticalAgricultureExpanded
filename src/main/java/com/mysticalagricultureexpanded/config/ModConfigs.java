@@ -60,7 +60,7 @@ public final class ModConfigs {
     public static final ModConfigSpec.BooleanValue MACHINE_AUTO_TRANSFER_SCALES_WITH_UPGRADES;
 
     public static final ModConfigSpec.BooleanValue TINKERING_TABLE_CHANGES_ENABLED;
-    public static final ModConfigSpec.BooleanValue TINKERING_TABLE_HIDE_UNUSABLE_SLOTS;
+    public static final ModConfigSpec.BooleanValue TINKERING_TABLE_LOCKED_SLOTS_TAKE_NO_ESSENCE;
     public static final ModConfigSpec.BooleanValue TINKERING_TABLE_REJECT_ITEMS_WITHOUT_SLOTS;
     public static final ModConfigSpec.BooleanValue TINKERING_TABLE_LABEL_SLOTS;
 
@@ -234,14 +234,11 @@ public final class ModConfigs {
         TINKERING_TABLE_CHANGES_ENABLED = common
                 .comment("Turns all of these changes on or off. When off, the Tinkering Table works exactly as in MA.")
                 .define("enabled", true);
-        TINKERING_TABLE_HIDE_UNUSABLE_SLOTS = common
-                .comment("Hides the slots the item in the table can't use, which MA shows padlocked: the four elemental",
-                        "essence slots unless the item takes elemental essence (MA's Essence Staffs), and the augment",
-                        "slots past the number it has. Without labelSlots, an arrow goes too once no slot on its side is",
-                        "left. An empty table shows only its middle slot. Hidden essence slots also stop taking",
-                        "shift-clicked essence, which MA puts in them out of sight. Hiding is up to each player's config,",
-                        "the shift-click change up to the server's.")
-                .define("hideUnusableSlots", true);
+        TINKERING_TABLE_LOCKED_SLOTS_TAKE_NO_ESSENCE = common
+                .comment("Keeps shift-clicked elemental essence out of the padlocked essence slots. MA puts it in them",
+                        "while the item in the table doesn't take essence, or with no item in it, where it can't be seen.",
+                        "Up to the server's config.")
+                .define("lockedSlotsTakeNoEssence", true);
         TINKERING_TABLE_REJECT_ITEMS_WITHOUT_SLOTS = common
                 .comment("Keeps items out of the table that have no augment slots and don't take elemental essence, as",
                         "nothing can be done with them there. Every tool and armor piece of MA and Mystical Agradditions",
@@ -249,9 +246,8 @@ public final class ModConfigs {
                 .define("rejectItemsWithoutSlots", true);
         TINKERING_TABLE_LABEL_SLOTS = common
                 .comment("Names the slots instead of pointing arrows at the middle one: Augments, I and II by the augment",
-                        "slots, Air, Earth, Water and Fire by the elemental essence slots. A hidden slot's name goes with",
-                        "it, and a padlocked one's is grey. Only changes how the screen looks, so each player's config",
-                        "decides.")
+                        "slots, Air, Earth, Water and Fire by the elemental essence slots. A padlocked slot's name is grey.",
+                        "Only changes how the screen looks, so each player's config decides.")
                 .define("labelSlots", true);
         common.pop();
 
@@ -431,9 +427,9 @@ public final class ModConfigs {
         return MACHINE_AUTO_TRANSFER_SCALES_WITH_UPGRADES.get();
     }
 
-    /** Whether the Tinkering Table hides the slots its item can't use (see {@code TinkeringTableCovers}). */
-    public static boolean tinkeringTableHidesUnusableSlots() {
-        return TINKERING_TABLE_CHANGES_ENABLED.get() && TINKERING_TABLE_HIDE_UNUSABLE_SLOTS.get();
+    /** Whether the Tinkering Table's padlocked essence slots refuse essence (see {@code TinkeringTableRules}). */
+    public static boolean tinkeringTableLockedSlotsTakeNoEssence() {
+        return TINKERING_TABLE_CHANGES_ENABLED.get() && TINKERING_TABLE_LOCKED_SLOTS_TAKE_NO_ESSENCE.get();
     }
 
     /** Whether the Tinkering Table keeps out items with nothing to put in them (see {@code TinkeringTableRules}). */

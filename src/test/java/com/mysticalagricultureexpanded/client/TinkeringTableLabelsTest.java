@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -36,6 +37,10 @@ class TinkeringTableLabelsTest {
     /** MA's middle box, around the item slot. */
     private static final ScreenRectangle ITEM_BOX = new ScreenRectangle(75, 44, 26, 26);
     private static final int TITLE_Y = 8;
+    /** A slot's frame, around the 16 by 16 item, from one pixel above and left of it. */
+    private static final int FRAME = 18;
+    /** Every name, in the order they're drawn. */
+    private static final List<String> ALL = List.of("I", "Augments", "II", "Air", "Earth", "Water", "Fire");
 
     @BeforeAll
     static void setUp() {
@@ -43,11 +48,11 @@ class TinkeringTableLabelsTest {
     }
 
     @Test
-    void anItemWithOneAugmentSlotHasItsSlotNamed() {
+    void theAugmentSlotsAreNamedAndHeaded() {
         var menu = menuWith(ModItems.INFERIUM_SWORD::get);
         var texts = labels(menu);
 
-        assertEquals(List.of("I", "Augments"), names(texts));
+        assertEquals(ALL, names(texts));
         var slot = menu.getSlot(FIRST_AUGMENT_SLOT);
         var numeral = texts.getFirst();
         assertEquals(slot.x - TinkeringTableLabels.NUMERAL_GAP, numeral.x + width("I"), "I ends left of its slot");
@@ -58,52 +63,46 @@ class TinkeringTableLabelsTest {
     }
 
     @Test
-    void anItemWithTwoAugmentSlotsHasBothNamed() {
-        var texts = labels(menuWith(ModItems.AWAKENED_SUPREMIUM_SWORD::get));
-
-        assertEquals(List.of("I", "Augments", "II"), names(texts));
-        assertTrue(texts.stream().allMatch(text -> text.color == TinkeringTableLabels.COLOR), "all dark, as they're open");
-    }
-
-    @Test
-    void aStaffHasItsEssenceSlotsNamed() {
+    void theEssenceSlotsAreNamedRightOfThem() {
         var menu = menuWith(ModItems.INFERIUM_STAFF::get);
         var texts = labels(menu);
 
-        assertEquals(List.of("I", "Augments", "Air", "Earth", "Water", "Fire"), names(texts));
+        assertEquals(ALL, names(texts));
         for (int i = 0; i < 4; i++) {
             var slot = menu.getSlot(FIRST_ESSENCE_SLOT + i);
-            var text = texts.get(2 + i);
+            var text = texts.get(3 + i);
             assertEquals(List.of(slot.x + TinkeringTableLabels.ESSENCE_GAP, slot.y + TinkeringTableLabels.TEXT_DOWN), List.of(text.x, text.y));
         }
     }
 
     @Test
-    void anEmptyTableHasNoNames() {
-        assertEquals(List.of(), names(labels(menuWith(null))));
+    void aSwordLeavesTheSecondAugmentAndTheEssenceNamesGrey() {
+        assertEquals(colors(Set.of("I")), colorsOf(labels(menuWith(ModItems.INFERIUM_SWORD::get))));
     }
 
     @Test
-    void takingTheItemOutTakesItsNamesToo() {
+    void anItemWithTwoAugmentSlotsHasBothNamedDark() {
+        assertEquals(colors(Set.of("I", "II")), colorsOf(labels(menuWith(ModItems.AWAKENED_SUPREMIUM_SWORD::get))));
+    }
+
+    @Test
+    void aStaffHasItsEssenceNamesDark() {
+        assertEquals(colors(Set.of("I", "Air", "Earth", "Water", "Fire")), colorsOf(labels(menuWith(ModItems.INFERIUM_STAFF::get))));
+    }
+
+    @Test
+    void anEmptyTableHasEveryNameGrey() {
+        assertEquals(colors(Set.of()), colorsOf(labels(menuWith(null))));
+    }
+
+    @Test
+    void takingTheItemOutTurnsItsNamesGrey() {
         var menu = menuWith(ModItems.INFERIUM_STAFF::get);
-        assertEquals(6, labels(menu).size());
+        assertEquals(colors(Set.of("I", "Air", "Earth", "Water", "Fire")), colorsOf(labels(menu)));
 
         menu.getSlot(ITEM_SLOT).set(ItemStack.EMPTY);
 
-        assertEquals(List.of(), names(labels(menu)));
-    }
-
-    @Test
-    void withoutHidingLockedSlotsAreNamedInGrey() {
-        TestConfig.with(ModConfigs.TINKERING_TABLE_HIDE_UNUSABLE_SLOTS, false, () -> {
-            var colors = labels(menuWith(ModItems.INFERIUM_SWORD::get)).stream()
-                    .collect(Collectors.toMap(TestGui.Drawn::string, text -> text.color));
-
-            assertEquals(Map.of("I", TinkeringTableLabels.COLOR, "Augments", TinkeringTableLabels.COLOR,
-                    "II", TinkeringTableLabels.LOCKED_COLOR, "Air", TinkeringTableLabels.LOCKED_COLOR,
-                    "Earth", TinkeringTableLabels.LOCKED_COLOR, "Water", TinkeringTableLabels.LOCKED_COLOR,
-                    "Fire", TinkeringTableLabels.LOCKED_COLOR), colors);
-        });
+        assertEquals(colors(Set.of()), colorsOf(labels(menu)));
     }
 
     @Test
@@ -114,31 +113,39 @@ class TinkeringTableLabelsTest {
         TestConfig.with(ModConfigs.TINKERING_TABLE_CHANGES_ENABLED, false, () -> assertEquals(List.of(), labels(menu)));
     }
 
+    /** Each name's colour: dark for the heading and these open slots, grey for the padlocked rest. */
+    private static Map<String, Integer> colors(Set<String> open) {
+        return ALL.stream().collect(Collectors.toMap(name -> name,
+                name -> name.equals("Augments") || open.contains(name) ? TinkeringTableLabels.COLOR : TinkeringTableLabels.LOCKED_COLOR));
+    }
+
+    private static Map<String, Integer> colorsOf(List<GuiTextRenderState> texts) {
+        return texts.stream().collect(Collectors.toMap(TestGui.Drawn::string, text -> text.color));
+    }
+
     @Test
     void namesStayInsideTheScreenClearOfSlotsTheTitleAndEachOther() {
-        TestConfig.with(ModConfigs.TINKERING_TABLE_HIDE_UNUSABLE_SLOTS, false, () -> {
-            var menu = menuWith(ModItems.INFERIUM_SWORD::get);
-            var boxes = new ArrayList<ScreenRectangle>();
-            for (var text : labels(menu)) {
-                var box = new ScreenRectangle(text.x, text.y, width(TestGui.Drawn.string(text)), font().lineHeight - 1);
-                assertTrue(contains(INSIDE, box), TestGui.Drawn.string(text) + " outside the screen: " + box);
-                boxes.add(box);
-            }
+        var menu = menuWith(ModItems.INFERIUM_SWORD::get);
+        var boxes = new ArrayList<ScreenRectangle>();
+        for (var text : labels(menu)) {
+            var box = new ScreenRectangle(text.x, text.y, width(TestGui.Drawn.string(text)), font().lineHeight - 1);
+            assertTrue(contains(INSIDE, box), TestGui.Drawn.string(text) + " outside the screen: " + box);
+            boxes.add(box);
+        }
 
-            var taken = new ArrayList<ScreenRectangle>();
-            taken.add(ITEM_BOX);
-            taken.add(new ScreenRectangle((176 - width("Tinkering Table")) / 2, TITLE_Y, width("Tinkering Table"), font().lineHeight - 1));
-            for (var slot : menu.slots)
-                if (slot instanceof IToggleableSlot)
-                    taken.add(new ScreenRectangle(slot.x - 1, slot.y - 1, TinkeringTableCovers.FRAME, TinkeringTableCovers.FRAME));
+        var taken = new ArrayList<ScreenRectangle>();
+        taken.add(ITEM_BOX);
+        taken.add(new ScreenRectangle((176 - width("Tinkering Table")) / 2, TITLE_Y, width("Tinkering Table"), font().lineHeight - 1));
+        for (var slot : menu.slots)
+            if (slot instanceof IToggleableSlot)
+                taken.add(new ScreenRectangle(slot.x - 1, slot.y - 1, FRAME, FRAME));
 
-            for (int i = 0; i < boxes.size(); i++) {
-                for (var other : taken)
-                    assertTrue(boxes.get(i).intersection(other) == null, boxes.get(i) + " overlaps " + other);
-                for (int j = i + 1; j < boxes.size(); j++)
-                    assertTrue(boxes.get(i).intersection(boxes.get(j)) == null, boxes.get(i) + " overlaps " + boxes.get(j));
-            }
-        });
+        for (int i = 0; i < boxes.size(); i++) {
+            for (var other : taken)
+                assertTrue(boxes.get(i).intersection(other) == null, boxes.get(i) + " overlaps " + other);
+            for (int j = i + 1; j < boxes.size(); j++)
+                assertTrue(boxes.get(i).intersection(boxes.get(j)) == null, boxes.get(i) + " overlaps " + boxes.get(j));
+        }
     }
 
     private static TinkeringTableContainer menuWith(@Nullable Supplier<Item> item) {

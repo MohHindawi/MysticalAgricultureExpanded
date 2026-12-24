@@ -163,12 +163,11 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
 
 ### [Tinkering Table](docs/performance-and-behavior-changes.md#tinkering-table)
 
-![The Tinkering Table's screen. In Mystical Agriculture, an Awakened Supremium Sword in it leaves the four elemental essence slots showing padlocked, with an arrow pointing at the middle slot from each side. In MA: Expanded there are no arrows and only the slots the item can use show, each named: an Inferium Staff shows the four essence slots, named Air, Earth, Water and Fire, and one augment slot, named I under the heading Augments; the Awakened Supremium Sword shows only its two augment slots, I and II, under Augments](docs/images/tinkering-table.png)
+![The Tinkering Table's screen. In Mystical Agriculture, an Awakened Supremium Sword in it has an arrow pointing at the middle slot from each side and no names by its slots. In MA: Expanded there are no arrows and every slot is named, with all six still showing: an Inferium Staff opens the four essence slots, named Air, Earth, Water and Fire, and the first augment slot, named I under the heading Augments, while the padlocked second augment slot, II, is grey; the Awakened Supremium Sword opens its two augment slots, I and II, while the padlocked essence slots and their names are grey](docs/images/tinkering-table.png)
 
-- **Only usable slots**: the elemental essence slots only show for items that take essence (Essence Staffs), and only
-  as many augment slots show as the item has. Shift-clicked essence no longer goes into hidden slots.
 - **Named slots**: Air, Earth, Water and Fire by the essence slots, I and II under Augments by the augment slots,
-  instead of arrows.
+  instead of arrows. Padlocked slots still show, their names grey.
+- **No hidden essence**: shift-clicked essence no longer goes into padlocked slots, out of sight.
 - **No useless items**: items with no augment slots that take no essence can't be put in the table.
 
 ### [Awakened Supremium color](docs/performance-and-behavior-changes.md#awakened-supremium-color)
@@ -248,7 +247,7 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 
 [TinkeringTable]
 	enabled = true                    # all changes on/off
-	hideUnusableSlots = true          # only the slots the item in the table can use
+	lockedSlotsTakeNoEssence = true   # no shift-clicked essence in padlocked slots
 	rejectItemsWithoutSlots = true    # no items the table can do nothing with
 	labelSlots = true                 # names the slots, no arrows
 

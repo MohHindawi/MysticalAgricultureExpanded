@@ -25,9 +25,9 @@ public final class TinkeringTableRules {
 
     /**
      * Whether an elemental essence slot takes items. MA lets one take them while the item in the table doesn't use
-     * essence and the slot is locked, out of sight; with {@code hideUnusableSlots} it only takes them while it shows.
+     * essence and the slot is padlocked, out of sight; with {@code lockedSlotsTakeNoEssence} only while it's open.
      */
     public static boolean essenceSlotTakes(Slot slot) {
-        return !ModConfigs.tinkeringTableHidesUnusableSlots() || slot.isActive();
+        return !ModConfigs.tinkeringTableLockedSlotsTakeNoEssence() || slot.isActive();
     }
 }

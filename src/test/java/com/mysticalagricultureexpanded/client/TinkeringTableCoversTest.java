@@ -19,12 +19,10 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -43,6 +41,8 @@ class TinkeringTableCoversTest {
     private static final int FIRST_AUGMENT_SLOT = 1;
     private static final int SECOND_AUGMENT_SLOT = 2;
     private static final List<Integer> ESSENCE_SLOTS = List.of(3, 4, 5, 6);
+    /** A slot's frame, around the 16 by 16 item, from one pixel above and left of it. */
+    private static final int FRAME = 18;
 
     private static BufferedImage texture;
 
@@ -58,106 +58,88 @@ class TinkeringTableCoversTest {
     }
 
     @Test
-    void theBlankPartOfTheTextureCoversASlotFrameAndEitherArrow() {
-        int width = Math.max(TinkeringTableCovers.FRAME, Math.max(TinkeringTableCovers.LEFT_ARROW.width(), TinkeringTableCovers.RIGHT_ARROW.width()));
-        int height = Math.max(TinkeringTableCovers.FRAME, Math.max(TinkeringTableCovers.LEFT_ARROW.height(), TinkeringTableCovers.RIGHT_ARROW.height()));
+    void theBlankPartOfTheTextureCoversEitherArrow() {
+        int width = Math.max(TinkeringTableCovers.LEFT_ARROW.width(), TinkeringTableCovers.RIGHT_ARROW.width());
+        int height = Math.max(TinkeringTableCovers.LEFT_ARROW.height(), TinkeringTableCovers.RIGHT_ARROW.height());
 
         assertTrue(isBlank(texture, TinkeringTableCovers.BLANK_U, TinkeringTableCovers.BLANK_V, width, height));
     }
 
     @Test
-    void anEmptyTableShowsOnlyTheItemSlot() {
+    void anEmptyTableShowsEverySlotPadlocked() {
         var picture = picture(null, "tinkering_table_empty");
 
-        assertHidden(picture, List.of(FIRST_AUGMENT_SLOT, SECOND_AUGMENT_SLOT, 3, 4, 5, 6));
+        assertPadlocked(picture, List.of(FIRST_AUGMENT_SLOT, SECOND_AUGMENT_SLOT, 3, 4, 5, 6));
         assertNoArrows(picture);
         assertFalse(isBlank(picture, 75, 44, 26, 26), "the item slot");
     }
 
     @Test
-    void anItemWithOneAugmentSlotShowsOneAugmentSlot() {
+    void anItemWithOneAugmentSlotLeavesTheOthersPadlocked() {
         var picture = picture(ModItems.INFERIUM_SWORD::get, "tinkering_table_one_augment");
 
-        assertShown(picture, List.of(FIRST_AUGMENT_SLOT));
-        assertHidden(picture, List.of(SECOND_AUGMENT_SLOT, 3, 4, 5, 6));
+        assertOpen(picture, List.of(FIRST_AUGMENT_SLOT));
+        assertPadlocked(picture, List.of(SECOND_AUGMENT_SLOT, 3, 4, 5, 6));
         assertNoArrows(picture);
     }
 
     @Test
-    void anItemWithTwoAugmentSlotsShowsBoth() {
+    void anItemWithTwoAugmentSlotsOpensBoth() {
         var picture = picture(ModItems.AWAKENED_SUPREMIUM_SWORD::get, "tinkering_table_two_augments");
 
-        assertShown(picture, List.of(FIRST_AUGMENT_SLOT, SECOND_AUGMENT_SLOT));
-        assertHidden(picture, ESSENCE_SLOTS);
+        assertOpen(picture, List.of(FIRST_AUGMENT_SLOT, SECOND_AUGMENT_SLOT));
+        assertPadlocked(picture, ESSENCE_SLOTS);
         assertNoArrows(picture);
     }
 
     @Test
-    void aStaffShowsTheEssenceSlotsAndItsAugmentSlot() {
+    void aStaffOpensTheEssenceSlotsAndItsAugmentSlot() {
         var picture = picture(ModItems.INFERIUM_STAFF::get, "tinkering_table_staff");
 
-        assertShown(picture, List.of(FIRST_AUGMENT_SLOT, 3, 4, 5, 6));
-        assertHidden(picture, List.of(SECOND_AUGMENT_SLOT));
+        assertOpen(picture, List.of(FIRST_AUGMENT_SLOT, 3, 4, 5, 6));
+        assertPadlocked(picture, List.of(SECOND_AUGMENT_SLOT));
         assertNoArrows(picture);
     }
 
     @Test
-    void takingTheItemOutHidesItsSlotsAgain() {
+    void onlyTheArrowsAreCoveredWhateverIsInTheTable() {
         var menu = TestClient.menu(TinkeringTableContainer.class);
+        var arrows = List.of(TinkeringTableCovers.LEFT_ARROW, TinkeringTableCovers.RIGHT_ARROW);
+        assertEquals(arrows, TinkeringTableCovers.covered(), "empty");
+
         menu.getSlot(ITEM_SLOT).set(new ItemStack(ModItems.INFERIUM_STAFF.get()));
-        assertEquals(3, covers(menu).size(), "only the second augment slot and the arrows covered");
 
-        menu.getSlot(ITEM_SLOT).set(ItemStack.EMPTY);
-
-        assertEquals(8, covers(menu).size(), "six slots and both arrows covered");
+        assertEquals(arrows, TinkeringTableCovers.covered(), "a staff");
+        assertEquals(2, covers().size());
     }
 
     @Test
-    void withoutLabelsAnArrowOnlyGoesWithTheSlotsOnItsSide() {
+    void withoutLabelsBothArrowsStay() {
         TestConfig.with(ModConfigs.TINKERING_TABLE_LABEL_SLOTS, false, () -> {
             var sword = picture(ModItems.INFERIUM_SWORD::get, "tinkering_table_one_augment_unlabelled");
-            assertTrue(isBlank(sword, TinkeringTableCovers.LEFT_ARROW), "no left arrow without essence slots");
-            assertFalse(isBlank(sword, TinkeringTableCovers.RIGHT_ARROW), "the right arrow by the augment slot");
-
-            var staff = picture(ModItems.INFERIUM_STAFF::get, "tinkering_table_staff_unlabelled");
-            assertFalse(isBlank(staff, TinkeringTableCovers.LEFT_ARROW), "the left arrow by the essence slots");
-            assertFalse(isBlank(staff, TinkeringTableCovers.RIGHT_ARROW), "the right arrow by the augment slot");
-
-            var empty = picture(null, "tinkering_table_empty_unlabelled");
-            assertNoArrows(empty);
-        });
-    }
-
-    @Test
-    void withoutHidingOnlyTheArrowsAreCovered() {
-        var menu = TestClient.menu(TinkeringTableContainer.class);
-
-        TestConfig.with(ModConfigs.TINKERING_TABLE_HIDE_UNUSABLE_SLOTS, false, () -> {
-            assertEquals(List.of(TinkeringTableCovers.LEFT_ARROW, TinkeringTableCovers.RIGHT_ARROW), TinkeringTableCovers.covered(menu.slots));
-            TestConfig.with(ModConfigs.TINKERING_TABLE_LABEL_SLOTS, false, () -> assertEquals(List.of(), covers(menu)));
+            assertFalse(isBlank(sword, TinkeringTableCovers.LEFT_ARROW), "the left arrow");
+            assertFalse(isBlank(sword, TinkeringTableCovers.RIGHT_ARROW), "the right arrow");
+            assertEquals(List.of(), covers());
         });
     }
 
     @Test
     void coversNothingWithTheChangesOff() {
-        var menu = TestClient.menu(TinkeringTableContainer.class);
-
-        TestConfig.with(ModConfigs.TINKERING_TABLE_CHANGES_ENABLED, false, () -> assertEquals(List.of(), covers(menu)));
+        TestConfig.with(ModConfigs.TINKERING_TABLE_CHANGES_ENABLED, false, () -> assertEquals(List.of(), covers()));
     }
 
     @Test
     void coversAreDrawnWhereTheScreenIs() {
-        var menu = TestClient.menu(TinkeringTableContainer.class);
-        var blits = TestGui.draw(gfx -> TinkeringTableCovers.extract(gfx, 100, 50, menu.slots)).blits();
-        var slot = menu.getSlot(SECOND_AUGMENT_SLOT);
+        var blits = TestGui.draw(gfx -> TinkeringTableCovers.extract(gfx, 100, 50)).blits();
+        var arrow = TinkeringTableCovers.RIGHT_ARROW;
 
         assertTrue(blits.stream().allMatch(blit -> TestGui.Drawn.texture(blit).equals(TinkeringTableCovers.TEXTURE)));
-        assertTrue(blits.stream().anyMatch(blit -> blit.x0() == 100 + slot.x - 1 && blit.y0() == 50 + slot.y - 1
-                && blit.x1() - blit.x0() == 18 && blit.y1() - blit.y0() == 18), "the second augment slot's frame");
+        assertTrue(blits.stream().anyMatch(blit -> blit.x0() == 100 + arrow.x() && blit.y0() == 50 + arrow.y()
+                && blit.x1() - blit.x0() == arrow.width() && blit.y1() - blit.y0() == arrow.height()), "the right arrow");
     }
 
-    private static List<BlitRenderState> covers(TinkeringTableContainer menu) {
-        return TestGui.draw(gfx -> TinkeringTableCovers.extract(gfx, 0, 0, menu.slots)).blits();
+    private static List<BlitRenderState> covers() {
+        return TestGui.draw(gfx -> TinkeringTableCovers.extract(gfx, 0, 0)).blits();
     }
 
     /** The screen's background with this item in the table, drawn as MA draws it and then the covers. */
@@ -171,7 +153,7 @@ class TinkeringTableCoversTest {
         for (var slot : menu.slots)
             if (slot instanceof IToggleableSlot && slot.isActive())
                 copy(PLAIN_SLOT_U, PLAIN_SLOT_V, 16, 16, picture, slot.x, slot.y);
-        for (var blit : TestGui.draw(gfx -> TinkeringTableCovers.extract(gfx, 0, 0, menu.slots)).blits()) {
+        for (var blit : TestGui.draw(gfx -> TinkeringTableCovers.extract(gfx, 0, 0)).blits()) {
             int width = blit.x1() - blit.x0(), height = blit.y1() - blit.y0();
             assertEquals(width, Math.round((blit.u1() - blit.u0()) * 256), "a blit stretched across");
             assertEquals(height, Math.round((blit.v1() - blit.v0()) * 256), "a blit stretched down");
@@ -186,25 +168,36 @@ class TinkeringTableCoversTest {
         assertTrue(isBlank(picture, TinkeringTableCovers.RIGHT_ARROW), "no right arrow");
     }
 
-    private static void assertShown(BufferedImage picture, List<Integer> slots) {
+    /** Open slots have MA's plain slot drawn over their padlocked frame. */
+    private static void assertOpen(BufferedImage picture, List<Integer> slots) {
         var menu = TestClient.menu(TinkeringTableContainer.class);
         for (int index : slots) {
             Slot slot = menu.getSlot(index);
-            assertFalse(isBlank(picture, slot.x - 1, slot.y - 1, TinkeringTableCovers.FRAME, TinkeringTableCovers.FRAME), "slot " + index + " shows");
-            assertNotEquals(BACKGROUND, picture.getRGB(slot.x, slot.y), "slot " + index + " has its inside");
+            assertTrue(matches(picture, slot.x, slot.y, PLAIN_SLOT_U, PLAIN_SLOT_V), "slot " + index + " is open");
         }
     }
 
-    private static void assertHidden(BufferedImage picture, List<Integer> slots) {
+    /** Padlocked slots are left as MA's texture draws them, padlock and all. */
+    private static void assertPadlocked(BufferedImage picture, List<Integer> slots) {
         var menu = TestClient.menu(TinkeringTableContainer.class);
-        var shown = new ArrayList<Integer>();
         for (int index : slots) {
             Slot slot = menu.getSlot(index);
-            // The frame and a pixel round it, so nothing of the padlocked box is left at its edges
-            if (!isBlank(picture, slot.x - 2, slot.y - 2, TinkeringTableCovers.FRAME + 2, TinkeringTableCovers.FRAME + 2))
-                shown.add(index);
+            assertTrue(matches(picture, slot.x - 1, slot.y - 1, slot.x - 1, slot.y - 1, FRAME), "slot " + index + " is as in MA");
+            assertFalse(matches(picture, slot.x, slot.y, PLAIN_SLOT_U, PLAIN_SLOT_V), "slot " + index + " has its padlock");
         }
-        assertEquals(List.of(), shown, "slots left showing");
+    }
+
+    /** Whether the 16 by 16 square of the picture at (x, y) is the texture's at (u, v). */
+    private static boolean matches(BufferedImage picture, int x, int y, int u, int v) {
+        return matches(picture, x, y, u, v, 16);
+    }
+
+    private static boolean matches(BufferedImage picture, int x0, int y0, int u, int v, int size) {
+        for (int x = 0; x < size; x++)
+            for (int y = 0; y < size; y++)
+                if (picture.getRGB(x0 + x, y0 + y) != texture.getRGB(u + x, v + y))
+                    return false;
+        return true;
     }
 
     private static void assertFalse(boolean condition, String message) {
