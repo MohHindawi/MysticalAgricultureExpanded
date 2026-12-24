@@ -16,7 +16,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -24,6 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.transfer.item.ItemResource;
@@ -131,6 +134,24 @@ public final class AugmentingTableTests {
     }
 
     @ModGameTest
+    public static void playersAreSentTheEquipmentAndItsAugmentsToShowOnTheTable(GameTestHelper helper) {
+        var table = place(helper, Direction.SOUTH);
+        var menu = new AugmentingTableMenu(0, player(helper).getInventory(), table.getInventory(), table.getBlockPos());
+        menu.getSlot(EQUIPMENT).set(new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get()));
+        menu.getSlot(FIRST_AUGMENT + 1).set(new ItemStack(ModAugments.ATTACK_AOE_I.getItem()));
+
+        // What a client's table loads from what the server sends when the chunk loads or the table changes
+        var registries = helper.getLevel().registryAccess();
+        var client = new AugmentingTableBlockEntity(table.getBlockPos(), table.getBlockState());
+        client.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, table.getUpdateTag(registries)));
+        var stacks = client.getInventory().getStacks();
+        helper.assertTrue(stacks.get(EQUIPMENT).is(ModItems.AWAKENED_SUPREMIUM_SWORD.get()), "the client's table has no sword");
+        helper.assertTrue(stacks.get(FIRST_AUGMENT).isEmpty(), "the client's table has an augment in slot I");
+        helper.assertTrue(stacks.get(FIRST_AUGMENT + 1).is(ModAugments.ATTACK_AOE_I.getItem()), "the client's table has no augment in slot II");
+        helper.succeed();
+    }
+
+    @ModGameTest
     public static void theTableOpensFacingEveryWay(GameTestHelper helper) {
         var player = player(helper);
         for (var facing : Direction.Plane.HORIZONTAL) {
@@ -185,7 +206,7 @@ public final class AugmentingTableTests {
     }
 
     /** The player right-clicking the table's top with an empty hand. */
-    private static net.minecraft.world.InteractionResult use(GameTestHelper helper, ServerPlayer player) {
+    private static InteractionResult use(GameTestHelper helper, ServerPlayer player) {
         var pos = helper.absolutePos(TABLE);
         var hit = new BlockHitResult(pos.getCenter(), Direction.UP, pos, false);
         return helper.getLevel().getBlockState(pos).useItemOn(ItemStack.EMPTY, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);

@@ -29,7 +29,14 @@ when it is taken out of the table. Breaking the table drops the equipment with i
   Augment II, with the same padlock and augment placeholders as Mystical Agriculture's table.
 - Under each heading:
   - Equipment: "Put one here", or the equipment's tier, in its tier's colour.
-  - Augment I and II: "Locked", "Empty", or the name of the augment in the slot, in the augment's tier colour.
+  - Augment I and II: "Locked", "Empty", or the name of the augment in the slot, in the augment's tier
+    colour. A long name wraps onto a second line; one too long for two lines is drawn smaller. Names are never cut
+    short.
+
+## On the table
+
+The equipment lies flat on the table's green top, with its augments in a column on its right, as on the screen:
+Augment I further from you, Augment II nearer. Its top points away from where you stood when you placed the table.
 
 ## Config
 

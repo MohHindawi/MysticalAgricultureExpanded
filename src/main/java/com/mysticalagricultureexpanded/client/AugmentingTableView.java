@@ -13,12 +13,16 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * Draws the Augmenting Table's screen. On the left the equipment floats, three times its size, over a shadow in its
@@ -56,6 +60,9 @@ public final class AugmentingTableView {
     static final int LABEL_GAP = 5;
     static final int SUB_DOWN = 10;
     static final int LABEL_RIGHT = 168;
+    /** How many lines the text under a heading may wrap onto, and how much smaller it gets each try while it still doesn't fit. */
+    static final int SUB_LINES = 2;
+    static final float SHRINK_STEP = 0.05F;
     /** The line between the equipment and its augments. */
     static final int SEPARATOR_Y = 49;
 
@@ -148,18 +155,31 @@ public final class AugmentingTableView {
         return tierColor(augment.getTier());
     }
 
-    /** The text, cut short with "..." to fit between {@code x} and the screen's right edge. */
-    static String fit(Font font, String text, int x) {
+    /**
+     * The text as the lines it's drawn in between {@code x} and the screen's right edge, and the scale they're drawn
+     * at: wrapped onto up to {@link #SUB_LINES} lines, and only made smaller if it doesn't fit in them. Never cut short.
+     */
+    record Wrapped(List<String> lines, float scale) { }
+
+    static Wrapped wrap(Font font, String text, int x) {
         int width = LABEL_RIGHT - x;
-        if (font.width(text) <= width)
-            return text;
-        return font.plainSubstrByWidth(text, width - font.width("...")).stripTrailing() + "...";
+        for (float scale = 1.0F; ; scale -= SHRINK_STEP) {
+            var lines = font.getSplitter().splitLines(text, (int) (width / scale), Style.EMPTY).stream().map(line -> line.getString().strip()).toList();
+            if (lines.size() <= SUB_LINES || scale <= SHRINK_STEP)
+                return new Wrapped(lines, scale);
+        }
     }
 
     private static void extractLabel(GuiGraphicsExtractor gfx, Font font, Slot slot, String title, int titleColor, String sub, int subColor) {
         int x = labelX(slot);
-        gfx.text(font, fit(font, title, x), x, slot.y, titleColor, false);
-        gfx.text(font, fit(font, sub, x), x, slot.y + SUB_DOWN, subColor, false);
+        gfx.text(font, title, x, slot.y, titleColor, false);
+        var wrapped = wrap(font, sub, x);
+        gfx.pose().pushMatrix();
+        gfx.pose().translate(x, slot.y + SUB_DOWN);
+        gfx.pose().scale(wrapped.scale(), wrapped.scale());
+        for (int line = 0; line < wrapped.lines().size(); line++)
+            gfx.text(font, wrapped.lines().get(line), 0, line * font.lineHeight, subColor, false);
+        gfx.pose().popMatrix();
     }
 
     static int labelX(Slot slot) {

@@ -1,7 +1,9 @@
 package com.mysticalagricultureexpanded.client;
 
+import com.mysticalagricultureexpanded.init.ModBlockEntities;
 import com.mysticalagricultureexpanded.init.ModMenuTypes;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 /**
@@ -12,5 +14,10 @@ public final class ModClientEvents {
     @SubscribeEvent
     public void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenuTypes.AUGMENTING_TABLE.get(), AugmentingTableScreen::new);
+    }
+
+    @SubscribeEvent
+    public void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ModBlockEntities.AUGMENTING_TABLE.get(), AugmentingTableRenderer::new);
     }
 }

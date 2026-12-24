@@ -22,7 +22,7 @@ blocks. They light up while a plant is in range.
 Puts augments on tools and armor and takes them off, like MA's Tinkering Table without the elemental essence. It
 takes only equipment with augment slots, and augments. Crafted from three Prudentium Ingots over two Soulium Dust and
 four Stone. The screen shows the equipment large, the name of each augment on it in its tier's colour, and a padlock
-on the slots it doesn't have.
+on the slots it doesn't have. The equipment and its augments lie on the table's top.
 
 ## [Performance and behavior changes](docs/performance-and-behavior-changes.md)
 

@@ -1,5 +1,6 @@
 package com.mysticalagricultureexpanded.client;
 
+import com.blakebr0.mysticalagriculture.api.MysticalAgricultureAPI;
 import com.blakebr0.mysticalagriculture.api.tinkering.Augment;
 import com.blakebr0.mysticalagriculture.api.util.AugmentUtils;
 import com.blakebr0.mysticalagriculture.init.ModItems;
@@ -144,14 +145,50 @@ class AugmentingTableViewTest {
     }
 
     @Test
-    void aLongNameIsCutShortToFitTheScreen() {
+    void everyAugmentNameFitsOnTwoLinesAtFullSizeAndIsNeverCut() {
         var font = font();
         int x = AugmentingTableView.labelX(menu(null).getSlot(FIRST_AUGMENT));
-        var cut = AugmentingTableView.fit(font, name(ModAugments.MINING_FATIGUE_RESISTANCE), x);
+        for (var augment : MysticalAgricultureAPI.getAugmentRegistry().getAugments()) {
+            var wrapped = AugmentingTableView.wrap(font, name(augment), x);
+            assertEquals(1.0F, wrapped.scale(), name(augment));
+            assertTrue(wrapped.lines().size() <= AugmentingTableView.SUB_LINES, name(augment));
+            assertEquals(name(augment), String.join(" ", wrapped.lines()));
+            for (var line : wrapped.lines())
+                assertTrue(x + font.width(line) <= AugmentingTableView.LABEL_RIGHT, line);
+        }
+        assertEquals(List.of("Mining Fatigue", "Resistance"), AugmentingTableView.wrap(font, name(ModAugments.MINING_FATIGUE_RESISTANCE), x).lines());
+        assertEquals(List.of("Empty"), AugmentingTableView.wrap(font, "Empty", x).lines());
+    }
 
-        assertTrue(cut.endsWith("..."), cut);
-        assertTrue(x + font.width(cut) <= AugmentingTableView.LABEL_RIGHT, cut);
-        assertEquals("Empty", AugmentingTableView.fit(font, "Empty", x));
+    @Test
+    void aNameTooLongForTwoLinesIsMadeSmallerNotCut() {
+        var font = font();
+        int x = AugmentingTableView.labelX(menu(null).getSlot(FIRST_AUGMENT));
+        var name = "Extraordinarily Long Augment Name From Another Mod";
+        var wrapped = AugmentingTableView.wrap(font, name, x);
+
+        assertTrue(wrapped.scale() < 1.0F);
+        assertEquals(AugmentingTableView.SUB_LINES, wrapped.lines().size());
+        assertEquals(name, String.join(" ", wrapped.lines()));
+        for (var line : wrapped.lines())
+            assertTrue(x + font.width(line) * wrapped.scale() <= AugmentingTableView.LABEL_RIGHT, line);
+    }
+
+    @Test
+    void aLongAugmentNameWrapsUnderItsHeadingInItsTiersColour() {
+        var sword = new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get());
+        AugmentUtils.addAugment(sword, ModAugments.MINING_FATIGUE_RESISTANCE, 0);
+        var menu = menu(sword);
+        var labels = labels(menu);
+        picture(menu, "augmenting_table_long_name");
+
+        int color = AugmentingTableView.tierColor(ModAugments.MINING_FATIGUE_RESISTANCE.getTier());
+        assertLabels(labels.subList(4, 7), List.of(List.of("Augment I", AugmentingTableView.LABEL_COLOR),
+                List.of("Mining Fatigue", color), List.of("Resistance", color)));
+        var slot = menu.getSlot(FIRST_AUGMENT);
+        assertEquals(slot.y + AugmentingTableView.SUB_DOWN, labels.get(5).bounds().top());
+        assertEquals(slot.y + AugmentingTableView.SUB_DOWN + font().lineHeight, labels.get(6).bounds().top());
+        assertEquals(AugmentingTableView.labelX(slot), labels.get(6).bounds().left());
     }
 
     @Test
@@ -186,6 +223,7 @@ class AugmentingTableViewTest {
     void labelsFramesAndTheShowcaseStayClearOfEachOtherAndInsideThePanel() {
         var sword = new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get());
         AugmentUtils.addAugment(sword, ModAugments.MINING_FATIGUE_RESISTANCE, 0);
+        AugmentUtils.addAugment(sword, ModAugments.BLINDNESS_RESISTANCE, 1);
         var menu = menu(sword);
         var boxes = new ArrayList<ScreenRectangle>();
         for (var text : labels(menu))
