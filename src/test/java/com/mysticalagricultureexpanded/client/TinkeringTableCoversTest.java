@@ -70,8 +70,7 @@ class TinkeringTableCoversTest {
         var picture = picture(null, "tinkering_table_empty");
 
         assertHidden(picture, List.of(FIRST_AUGMENT_SLOT, SECOND_AUGMENT_SLOT, 3, 4, 5, 6));
-        assertTrue(isBlank(picture, TinkeringTableCovers.LEFT_ARROW), "no left arrow");
-        assertTrue(isBlank(picture, TinkeringTableCovers.RIGHT_ARROW), "no right arrow");
+        assertNoArrows(picture);
         assertFalse(isBlank(picture, 75, 44, 26, 26), "the item slot");
     }
 
@@ -81,8 +80,7 @@ class TinkeringTableCoversTest {
 
         assertShown(picture, List.of(FIRST_AUGMENT_SLOT));
         assertHidden(picture, List.of(SECOND_AUGMENT_SLOT, 3, 4, 5, 6));
-        assertTrue(isBlank(picture, TinkeringTableCovers.LEFT_ARROW), "no left arrow");
-        assertFalse(isBlank(picture, TinkeringTableCovers.RIGHT_ARROW), "the right arrow");
+        assertNoArrows(picture);
     }
 
     @Test
@@ -91,8 +89,7 @@ class TinkeringTableCoversTest {
 
         assertShown(picture, List.of(FIRST_AUGMENT_SLOT, SECOND_AUGMENT_SLOT));
         assertHidden(picture, ESSENCE_SLOTS);
-        assertTrue(isBlank(picture, TinkeringTableCovers.LEFT_ARROW), "no left arrow");
-        assertFalse(isBlank(picture, TinkeringTableCovers.RIGHT_ARROW), "the right arrow");
+        assertNoArrows(picture);
     }
 
     @Test
@@ -101,15 +98,14 @@ class TinkeringTableCoversTest {
 
         assertShown(picture, List.of(FIRST_AUGMENT_SLOT, 3, 4, 5, 6));
         assertHidden(picture, List.of(SECOND_AUGMENT_SLOT));
-        assertFalse(isBlank(picture, TinkeringTableCovers.LEFT_ARROW), "the left arrow");
-        assertFalse(isBlank(picture, TinkeringTableCovers.RIGHT_ARROW), "the right arrow");
+        assertNoArrows(picture);
     }
 
     @Test
     void takingTheItemOutHidesItsSlotsAgain() {
         var menu = TestClient.menu(TinkeringTableContainer.class);
         menu.getSlot(ITEM_SLOT).set(new ItemStack(ModItems.INFERIUM_STAFF.get()));
-        assertEquals(1, covers(menu).size(), "only the second augment slot covered");
+        assertEquals(3, covers(menu).size(), "only the second augment slot and the arrows covered");
 
         menu.getSlot(ITEM_SLOT).set(ItemStack.EMPTY);
 
@@ -117,10 +113,35 @@ class TinkeringTableCoversTest {
     }
 
     @Test
-    void coversNothingWithTheOptionOrTheChangesOff() {
+    void withoutLabelsAnArrowOnlyGoesWithTheSlotsOnItsSide() {
+        TestConfig.with(ModConfigs.TINKERING_TABLE_LABEL_SLOTS, false, () -> {
+            var sword = picture(ModItems.INFERIUM_SWORD::get, "tinkering_table_one_augment_unlabelled");
+            assertTrue(isBlank(sword, TinkeringTableCovers.LEFT_ARROW), "no left arrow without essence slots");
+            assertFalse(isBlank(sword, TinkeringTableCovers.RIGHT_ARROW), "the right arrow by the augment slot");
+
+            var staff = picture(ModItems.INFERIUM_STAFF::get, "tinkering_table_staff_unlabelled");
+            assertFalse(isBlank(staff, TinkeringTableCovers.LEFT_ARROW), "the left arrow by the essence slots");
+            assertFalse(isBlank(staff, TinkeringTableCovers.RIGHT_ARROW), "the right arrow by the augment slot");
+
+            var empty = picture(null, "tinkering_table_empty_unlabelled");
+            assertNoArrows(empty);
+        });
+    }
+
+    @Test
+    void withoutHidingOnlyTheArrowsAreCovered() {
         var menu = TestClient.menu(TinkeringTableContainer.class);
 
-        TestConfig.with(ModConfigs.TINKERING_TABLE_HIDE_UNUSABLE_SLOTS, false, () -> assertEquals(List.of(), covers(menu)));
+        TestConfig.with(ModConfigs.TINKERING_TABLE_HIDE_UNUSABLE_SLOTS, false, () -> {
+            assertEquals(List.of(TinkeringTableCovers.LEFT_ARROW, TinkeringTableCovers.RIGHT_ARROW), TinkeringTableCovers.covered(menu.slots));
+            TestConfig.with(ModConfigs.TINKERING_TABLE_LABEL_SLOTS, false, () -> assertEquals(List.of(), covers(menu)));
+        });
+    }
+
+    @Test
+    void coversNothingWithTheChangesOff() {
+        var menu = TestClient.menu(TinkeringTableContainer.class);
+
         TestConfig.with(ModConfigs.TINKERING_TABLE_CHANGES_ENABLED, false, () -> assertEquals(List.of(), covers(menu)));
     }
 
@@ -158,6 +179,11 @@ class TinkeringTableCoversTest {
         }
         save(picture, name);
         return picture;
+    }
+
+    private static void assertNoArrows(BufferedImage picture) {
+        assertTrue(isBlank(picture, TinkeringTableCovers.LEFT_ARROW), "no left arrow");
+        assertTrue(isBlank(picture, TinkeringTableCovers.RIGHT_ARROW), "no right arrow");
     }
 
     private static void assertShown(BufferedImage picture, List<Integer> slots) {

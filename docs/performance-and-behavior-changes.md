@@ -22,7 +22,7 @@ grow or are harvested.
 | Upgrade effects | Behavior | Machine upgrades, in the screens of the 13 machines that take one | `Machines.showUpgradeEffects` | [Below](#upgrade-effects) |
 | Machine sides | Behavior | The 13 fuel-powered machines of MA and Mystical Automation | `Machines.sideConfiguration` | [Below](#machine-sides) |
 | Auto-input and auto-output | Behavior | The 13 fuel-powered machines of MA and Mystical Automation | `Machines.autoTransfer`, `autoTransferInterval`, `autoInputItems`, `autoOutputItems`, `autoTransferScalesWithUpgrades` | [Below](#auto-input-and-auto-output) |
-| Tinkering Table slots | Behavior | MA's Tinkering Table | `TinkeringTable.enabled`, `hideUnusableSlots`, `rejectItemsWithoutSlots` | [Below](#tinkering-table) |
+| Tinkering Table slots | Behavior | MA's Tinkering Table | `TinkeringTable.enabled`, `hideUnusableSlots`, `rejectItemsWithoutSlots`, `labelSlots` | [Below](#tinkering-table) |
 | Awakened Supremium color | Behavior | MA's Awakened Supremium items and blocks, and the Dense Awakened Supremium Growth Accelerator | `AwakenedSupremiumColor.enabled`, `color` | [Below](#awakened-supremium-color) |
 
 The `GrowthAccelerators` options sit under one master switch, `GrowthAccelerators.enabled`, and the `Machines` ones
@@ -357,7 +357,7 @@ Options: `Machines.rearrangeScreens`, `Machines.hideUnusableInsaniumSlot`.
 
 ### Tinkering Table
 
-![The Tinkering Table's screen. In Mystical Agriculture, an Inferium Sword in it leaves 6 padlocked slots showing: the four elemental essence slots and the second augment slot. In MA: Expanded the same sword shows only its 1 augment slot and the arrow from it, and an Awakened Supremium Sword its 2 augment slots](images/tinkering-table.png)
+![The Tinkering Table's screen. In Mystical Agriculture, an Awakened Supremium Sword in it leaves the four elemental essence slots showing padlocked, with an arrow pointing at the middle slot from each side. In MA: Expanded there are no arrows and only the slots the item can use show, each named: an Inferium Staff shows the four essence slots, named Air, Earth, Water and Fire, and one augment slot, named I under the heading Augments; the Awakened Supremium Sword shows only its two augment slots, I and II, under Augments](images/tinkering-table.png)
 
 MA's Tinkering Table always draws all six of its side slots, with a padlock on those the item in it can't use. Now
 only the slots it can use show:
@@ -365,8 +365,11 @@ only the slots it can use show:
 - **Elemental essence slots**: the four on the left only show for an item that takes elemental essence, MA's Essence
   Staffs.
 - **Augment slots**: as many show as the item has, one or two. The second stays where it is in MA, below the first.
-- **Arrows**: the arrow from a side goes too once no slot on that side shows, so an empty table only shows its middle
-  slot.
+- **Names instead of arrows**: the arrows pointing at the middle slot are gone. Each slot that shows is named
+  instead: Air, Earth, Water and Fire beside the essence slots, I and II beside the augment slots, with an Augments
+  heading above them. A hidden slot's name goes with it, and a padlocked one's is grey when slots aren't hidden.
+  Without the names the arrows stay, and the arrow from a side goes once no slot on that side shows, so an empty table
+  only shows its middle slot.
 
 Shift-clicking elemental essence into the table used to put it in the locked essence slots, out of sight, with any
 item in the table or none. Now it only goes in while they show.
@@ -375,10 +378,11 @@ Items that have no augment slots and don't take elemental essence can't be put i
 with them there. Every tool and armor piece of MA and Mystical Agradditions has at least one augment slot, so this is
 for other mods' items.
 
-Which slots show only changes how the screen looks, so each player's config decides it. What the slots take is up to
-the server's config.
+Which slots show, and their names, only change how the screen looks, so each player's config decides them. What the
+slots take is up to the server's config.
 
-Options: `TinkeringTable.enabled`, `TinkeringTable.hideUnusableSlots`, `TinkeringTable.rejectItemsWithoutSlots`.
+Options: `TinkeringTable.enabled`, `TinkeringTable.hideUnusableSlots`, `TinkeringTable.rejectItemsWithoutSlots`,
+`TinkeringTable.labelSlots`.
 
 ### Awakened Supremium color
 

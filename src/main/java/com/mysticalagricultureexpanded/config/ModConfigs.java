@@ -62,6 +62,7 @@ public final class ModConfigs {
     public static final ModConfigSpec.BooleanValue TINKERING_TABLE_CHANGES_ENABLED;
     public static final ModConfigSpec.BooleanValue TINKERING_TABLE_HIDE_UNUSABLE_SLOTS;
     public static final ModConfigSpec.BooleanValue TINKERING_TABLE_REJECT_ITEMS_WITHOUT_SLOTS;
+    public static final ModConfigSpec.BooleanValue TINKERING_TABLE_LABEL_SLOTS;
 
     public static final ModConfigSpec.BooleanValue AWAKENED_SUPREMIUM_ORANGE_ENABLED;
     public static final ModConfigSpec.ConfigValue<String> AWAKENED_SUPREMIUM_ORANGE_COLOR;
@@ -236,16 +237,22 @@ public final class ModConfigs {
         TINKERING_TABLE_HIDE_UNUSABLE_SLOTS = common
                 .comment("Hides the slots the item in the table can't use, which MA shows padlocked: the four elemental",
                         "essence slots unless the item takes elemental essence (MA's Essence Staffs), and the augment",
-                        "slots past the number it has. An arrow goes too once no slot on its side is left, so an empty",
-                        "table shows only its middle slot. Hidden essence slots also stop taking shift-clicked essence,",
-                        "which MA puts in them out of sight. Hiding is up to each player's config, the shift-click",
-                        "change up to the server's.")
+                        "slots past the number it has. Without labelSlots, an arrow goes too once no slot on its side is",
+                        "left. An empty table shows only its middle slot. Hidden essence slots also stop taking",
+                        "shift-clicked essence, which MA puts in them out of sight. Hiding is up to each player's config,",
+                        "the shift-click change up to the server's.")
                 .define("hideUnusableSlots", true);
         TINKERING_TABLE_REJECT_ITEMS_WITHOUT_SLOTS = common
                 .comment("Keeps items out of the table that have no augment slots and don't take elemental essence, as",
                         "nothing can be done with them there. Every tool and armor piece of MA and Mystical Agradditions",
                         "has at least one augment slot, so this is for other mods' items. Up to the server's config.")
                 .define("rejectItemsWithoutSlots", true);
+        TINKERING_TABLE_LABEL_SLOTS = common
+                .comment("Names the slots instead of pointing arrows at the middle one: Augments, I and II by the augment",
+                        "slots, Air, Earth, Water and Fire by the elemental essence slots. A hidden slot's name goes with",
+                        "it, and a padlocked one's is grey. Only changes how the screen looks, so each player's config",
+                        "decides.")
+                .define("labelSlots", true);
         common.pop();
 
         common.comment("Shows the values in the tooltips of Awakened Supremium items and blocks (ranges, machine upgrade",
@@ -432,6 +439,10 @@ public final class ModConfigs {
     /** Whether the Tinkering Table keeps out items with nothing to put in them (see {@code TinkeringTableRules}). */
     public static boolean tinkeringTableRejectsItemsWithoutSlots() {
         return TINKERING_TABLE_CHANGES_ENABLED.get() && TINKERING_TABLE_REJECT_ITEMS_WITHOUT_SLOTS.get();
+    }
+
+    public static boolean tinkeringTableLabelsSlots() {
+        return TINKERING_TABLE_CHANGES_ENABLED.get() && TINKERING_TABLE_LABEL_SLOTS.get();
     }
 
     /** The color of the values in Awakened Supremium tooltips, as RGB, or empty to leave them red. */

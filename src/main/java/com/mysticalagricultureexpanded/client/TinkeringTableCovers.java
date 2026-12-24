@@ -10,12 +10,15 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.Slot;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * With {@code TinkeringTable.hideUnusableSlots}, paints over the padlocked slots of MA's Tinkering Table screen with a
- * blank part of its own texture, so only the slots the item in the table can use show. An arrow goes too once no slot
- * on its side shows: the left one points from the elemental essence slots, the right one from the augment slots.
+ * Paints over parts of MA's Tinkering Table screen with a blank part of its own texture. With
+ * {@code TinkeringTable.hideUnusableSlots}, the padlocked slots, so only the slots the item in the table can use show.
+ * With {@code labelSlots}, both arrows, as the slots are named instead (see {@link TinkeringTableLabels}); without it,
+ * an arrow goes once no slot on its side shows: the left one points from the elemental essence slots, the right one
+ * from the augment slots.
  */
 public final class TinkeringTableCovers {
     public static final Identifier TEXTURE = MysticalAgriculture.resource("textures/gui/tinkering_table.png");
@@ -33,25 +36,25 @@ public final class TinkeringTableCovers {
     /** A part of the screen, from its top left corner. */
     record Area(int x, int y, int width, int height) { }
 
-    /** Covers the slots and arrows the item in the table can't use, the screen's top left at (left, top). */
+    /** Covers what the options take off the screen, its top left at (left, top). */
     public static void extract(GuiGraphicsExtractor gfx, int left, int top, List<Slot> slots) {
-        if (!ModConfigs.tinkeringTableHidesUnusableSlots())
-            return;
-
         for (var area : covered(slots))
             gfx.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, left + area.x(), top + area.y(), BLANK_U, BLANK_V, area.width(), area.height(), 256, 256);
     }
 
-    /** The parts of the screen to cover: each locked slot's frame, and the arrow of a side with no slot left. */
+    /** The parts of the screen to cover: each locked slot's frame, and the arrows that are no longer wanted. */
     static List<Area> covered(List<Slot> slots) {
-        var areas = new java.util.ArrayList<Area>();
+        boolean hides = ModConfigs.tinkeringTableHidesUnusableSlots();
+        boolean labels = ModConfigs.tinkeringTableLabelsSlots();
+        var areas = new ArrayList<Area>();
         boolean essenceShows = false;
         boolean augmentShows = false;
         for (var slot : slots) {
             if (!(slot instanceof IToggleableSlot))
                 continue;
 
-            if (!slot.isActive())
+            boolean shows = slot.isActive() || !hides;
+            if (!shows)
                 areas.add(new Area(slot.x - 1, slot.y - 1, FRAME, FRAME));
             else if (slot instanceof ElementSlot)
                 essenceShows = true;
@@ -59,9 +62,9 @@ public final class TinkeringTableCovers {
                 augmentShows = true;
         }
 
-        if (!essenceShows)
+        if (labels || !essenceShows)
             areas.add(LEFT_ARROW);
-        if (!augmentShows)
+        if (labels || !augmentShows)
             areas.add(RIGHT_ARROW);
         return areas;
     }
