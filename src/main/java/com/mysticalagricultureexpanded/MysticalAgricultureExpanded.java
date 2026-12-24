@@ -20,6 +20,7 @@ import com.mysticalagricultureexpanded.init.ModRecipeTypes;
 import com.mysticalagricultureexpanded.network.ModNetwork;
 import com.mysticalagricultureexpanded.lib.workingarea.WorkingAreaWatchers;
 import com.mysticalagricultureexpanded.lib.sides.MachineSideCapabilities;
+import com.mysticalagricultureexpanded.lib.HiddenTinkeringTable;
 import com.mysticalagricultureexpanded.network.MachineSettingsSync;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
@@ -56,6 +57,7 @@ public final class MysticalAgricultureExpanded {
         bus.register(new ModDataGenerators());
         bus.register(new ModNetwork());
         bus.register(new MachineSideCapabilities());
+        bus.register(new HiddenTinkeringTable());
 
         ModBlocks.REGISTRY.register(bus);
         ModItems.REGISTRY.register(bus);

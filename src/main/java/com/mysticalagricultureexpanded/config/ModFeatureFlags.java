@@ -28,6 +28,9 @@ public final class ModFeatureFlags {
     /** One flag per tier, named after its block (e.g. {@code mysticalagricultureexpanded:dense_inferium_growth_accelerator}). */
     private static final Map<DenseAcceleratorTier, FeatureFlag> DENSE_ACCELERATORS = createDenseAcceleratorFlags();
 
+    /** On while MA's Tinkering Table is kept in the game; gates its recipe, which this mod overrides. */
+    public static final FeatureFlag TINKERING_TABLE = FeatureFlag.create(MysticalAgricultureExpanded.resource("tinkering_table"), () -> !ModConfigs.tinkeringTableHidden());
+
     private static final FeatureFlag[] NONE = new FeatureFlag[0];
 
     private ModFeatureFlags() { }

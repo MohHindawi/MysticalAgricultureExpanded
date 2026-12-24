@@ -43,6 +43,7 @@ and its players the same file. Every value is commented and range-checked in the
 | `TinkeringTable.lockedSlotsTakeNoEssence` | `true` | Keeps shift-clicked elemental essence out of the padlocked essence slots. MA puts it in them while the item in the table doesn't take essence, or with no item in it, where it can't be seen. The server's config decides |
 | `TinkeringTable.rejectItemsWithoutSlots` | `true` | Keeps items out of the table that have no augment slots and don't take elemental essence. Every tool and armor piece of MA and Mystical Agradditions has at least one, so this is for other mods' items. The server's config decides |
 | `TinkeringTable.rearrangeScreen` | `true` | Lays out the screen anew: the item on the left, its augment slots side by side right of it at the top under an Augments heading, and the four elemental essence slots in a row under them. The arrows go. Only changes how the screen looks, so each player's config decides |
+| `TinkeringTable.hideTable` | `true` | Takes the Tinkering Table out of the game: its recipe goes, and it leaves the creative tab and JEI. This mod is replacing it with two tables of its own. Tables already placed still work, so nothing in them is lost. Set to `false` to keep it. The server's config decides the recipe, each player's the creative tab and JEI |
 | `AwakenedSupremiumColor.enabled` | `true` | Values in the tooltips of Awakened Supremium items and blocks (growth accelerator, watering can, sickle and scythe ranges, machine upgrade stats, Dense Growth Accelerator) are orange instead of Supremium's red. Tiers stay red, since Awakened Supremium is still tier 5. Only changes how tooltips look, so a server and its players can differ. [Awakened Supremium color](performance-and-behavior-changes.md#awakened-supremium-color) |
 | `AwakenedSupremiumColor.color` | `"#E28400"` (`#RRGGBB`) | The orange, by default the brightest orange of Awakened Supremium Essence |
 
@@ -58,7 +59,7 @@ Turning a feature or tier off:
 The "uncraft into 9" recipes always stay, so players can get their accelerators back.
 
 The `GrowthAccelerators`, `Machines`, `TinkeringTable` and `AwakenedSupremiumColor` options only change how existing blocks of MA and Mystical Automation behave,
-so they have no recipes or feature flags.
+so they have no recipes or feature flags of their own, apart from `TinkeringTable.hideTable`, which gates the Tinkering Table's recipe.
 What each one does is in [Performance and behavior changes](performance-and-behavior-changes.md).
 
 ## Feature flags (for datapacks and other mods)
@@ -72,6 +73,10 @@ tier are enabled. Datapacks can use it as a recipe condition:
   { "type": "cucumber:feature_flag", "flag": "mysticalagricultureexpanded:dense_inferium_growth_accelerator" }
 ]
 ```
+
+`mysticalagricultureexpanded:tinkering_table` is on while MA's Tinkering Table is kept, that is while
+`TinkeringTable.enabled` or `TinkeringTable.hideTable` is off. This mod overrides MA's recipe for the table
+(`data/mysticalagriculture/recipe/tinkering_table.json`) with a copy gated on it.
 
 ## Recipes and loot
 

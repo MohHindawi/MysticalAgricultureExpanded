@@ -163,6 +163,10 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
 
 ### [Tinkering Table](docs/performance-and-behavior-changes.md#tinkering-table)
 
+> **Off by default.** This mod is replacing the Tinkering Table with two tables of its own, so the table has no
+> recipe and is left out of the creative tab and JEI. Placed tables still work. To bring it back, set
+> `hideTable = false` under `[TinkeringTable]`; the changes below then apply to it.
+
 ![The Tinkering Table's screen. In Mystical Agriculture, an Awakened Supremium Sword sits in the middle, with the four padlocked elemental essence slots in a column on the left, the two augment slots on the right, and an arrow pointing at the sword from each side. In MA: Expanded the item is on the left in its box, its two augment slots side by side right of it at the top under the heading Augments, and the four essence slots in a row under them under the heading Essences (WIP); there are no arrows. An Inferium Staff opens all four essence slots and the first augment slot, the second padlocked; the Awakened Supremium Sword opens both augment slots, the essence slots padlocked](docs/images/tinkering-table.png)
 
 - **New layout**: the item on the left, its augment slots side by side at the top right under Augments, the essence
@@ -249,6 +253,7 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 	enabled = true                    # all changes on/off
 	lockedSlotsTakeNoEssence = true   # no shift-clicked essence in padlocked slots
 	rejectItemsWithoutSlots = true    # no items the table can do nothing with
+	hideTable = true                  # no recipe, not in the creative tab or JEI
 	rearrangeScreen = true            # item left, slots in rows, no arrows
 
 [AwakenedSupremiumColor]

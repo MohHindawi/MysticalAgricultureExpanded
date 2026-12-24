@@ -63,6 +63,7 @@ public final class ModConfigs {
     public static final ModConfigSpec.BooleanValue TINKERING_TABLE_LOCKED_SLOTS_TAKE_NO_ESSENCE;
     public static final ModConfigSpec.BooleanValue TINKERING_TABLE_REJECT_ITEMS_WITHOUT_SLOTS;
     public static final ModConfigSpec.BooleanValue TINKERING_TABLE_REARRANGE_SCREEN;
+    public static final ModConfigSpec.BooleanValue TINKERING_TABLE_HIDE_TABLE;
 
     public static final ModConfigSpec.BooleanValue AWAKENED_SUPREMIUM_ORANGE_ENABLED;
     public static final ModConfigSpec.ConfigValue<String> AWAKENED_SUPREMIUM_ORANGE_COLOR;
@@ -249,6 +250,12 @@ public final class ModConfigs {
                         "the top under an Augments heading, and the four elemental essence slots in a row under them. The",
                         "arrows go. Only changes how the screen looks, so each player's config decides.")
                 .define("rearrangeScreen", true);
+        TINKERING_TABLE_HIDE_TABLE = common
+                .comment("Takes the Tinkering Table out of the game: no recipe, and gone from the creative tab and JEI.",
+                        "This mod is replacing it with two tables of its own. Tables already placed still work,",
+                        "so nothing in them is lost. Turn this off to keep the table. Up to the server's config for the",
+                        "recipe, and each player's for the creative tab and JEI.")
+                .define("hideTable", true);
         common.pop();
 
         common.comment("Shows the values in the tooltips of Awakened Supremium items and blocks (ranges, machine upgrade",
@@ -440,6 +447,11 @@ public final class ModConfigs {
     /** Whether the Tinkering Table's screen is laid out anew (see {@code TinkeringTableLayout}). */
     public static boolean tinkeringTableRearrangesScreen() {
         return TINKERING_TABLE_CHANGES_ENABLED.get() && TINKERING_TABLE_REARRANGE_SCREEN.get();
+    }
+
+    /** Whether MA's Tinkering Table is taken out of the game (see {@code HiddenTinkeringTable}). */
+    public static boolean tinkeringTableHidden() {
+        return TINKERING_TABLE_CHANGES_ENABLED.get() && TINKERING_TABLE_HIDE_TABLE.get();
     }
 
     /** The color of the values in Awakened Supremium tooltips, as RGB, or empty to leave them red. */

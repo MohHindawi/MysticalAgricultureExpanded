@@ -5,6 +5,7 @@ import com.mysticalagricultureexpanded.MysticalAgricultureExpanded;
 import com.mysticalagricultureexpanded.client.MachineTab;
 import com.mysticalagricultureexpanded.config.ModFeatureFlags;
 import com.mysticalagricultureexpanded.init.ModItems;
+import com.mysticalagricultureexpanded.lib.HiddenTinkeringTable;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.VanillaTypes;
@@ -19,8 +20,10 @@ import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * JEI integration. JEI discovers this via {@link JeiPlugin}; the class is only loaded when JEI is installed,
@@ -61,13 +64,17 @@ public final class JeiCompat implements IModPlugin {
         });
     }
 
-    /** Hides items whose feature is turned off in the config, the same ones the creative tab leaves out. */
+    /**
+     * Hides items whose feature is turned off in the config, the same ones the creative tab leaves out, and MA's
+     * Tinkering Table while it's hidden.
+     */
     @Override
     public void onRuntimeAvailable(IJeiRuntime runtime) {
         var disabled = ModItems.REGISTRY.getEntries().stream()
                 .filter(item -> !Arrays.stream(ModFeatureFlags.forItem(item.get())).allMatch(FeatureFlag::isEnabled))
                 .map(item -> new ItemStack(item.get()))
-                .toList();
+                .collect(Collectors.toCollection(ArrayList::new));
+        disabled.addAll(HiddenTinkeringTable.hiddenStacks());
 
         if (!disabled.isEmpty()) {
             runtime.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, disabled);

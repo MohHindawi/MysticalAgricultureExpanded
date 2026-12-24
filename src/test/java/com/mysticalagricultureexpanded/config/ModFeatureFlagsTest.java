@@ -43,4 +43,13 @@ class ModFeatureFlagsTest {
         with(ModConfigs.denseAccelerator(DenseAcceleratorTier.PRUDENTIUM).enabled(), false, () -> assertFalse(flag.isEnabled()));
         with(ModConfigs.DENSE_ACCELERATORS_ENABLED, false, () -> assertFalse(flag.isEnabled()));
     }
+
+    @Test
+    void tinkeringTableFlagIsOffWhileTheTableIsHidden() {
+        var flag = ModFeatureFlags.TINKERING_TABLE;
+        assertEquals("mysticalagricultureexpanded:tinkering_table", flag.getId().toString());
+        assertFalse(flag.isEnabled(), "hidden by default");
+        with(ModConfigs.TINKERING_TABLE_HIDE_TABLE, false, () -> assertTrue(flag.isEnabled()));
+        with(ModConfigs.TINKERING_TABLE_CHANGES_ENABLED, false, () -> assertTrue(flag.isEnabled()));
+    }
 }
