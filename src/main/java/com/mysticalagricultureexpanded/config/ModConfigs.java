@@ -66,6 +66,7 @@ public final class ModConfigs {
     public static final ModConfigSpec.BooleanValue TINKERING_TABLE_HIDE_TABLE;
 
     public static final ModConfigSpec.BooleanValue AUGMENTING_TABLE_ENABLED;
+    public static final ModConfigSpec.BooleanValue AUGMENTING_TABLE_WARN_UNFILLABLE;
 
     public static final ModConfigSpec.BooleanValue AWAKENED_SUPREMIUM_ORANGE_ENABLED;
     public static final ModConfigSpec.ConfigValue<String> AWAKENED_SUPREMIUM_ORANGE_COLOR;
@@ -266,6 +267,11 @@ public final class ModConfigs {
                 .comment("Turns the table on or off. When off, it has no recipe and is gone from the creative tab and JEI,",
                         "and placed tables don't open. Whatever is in one stays in it.")
                 .define("enabled", true);
+        AUGMENTING_TABLE_WARN_UNFILLABLE = common
+                .comment("Shows an augment slot in red, with a tooltip saying why, when no augment can usefully go in it: none",
+                        "that is turned on fits the equipment, or all that fit don't stack with the augments already on it.",
+                        "Only changes how the screen looks, so it can differ between a server and its players.")
+                .define("warnUnfillableSlots", true);
         common.pop();
 
         common.comment("Shows the values in the tooltips of Awakened Supremium items and blocks (ranges, machine upgrade",
@@ -467,6 +473,11 @@ public final class ModConfigs {
     /** Whether the Augmenting Table is in the game and placed ones open. */
     public static boolean augmentingTableEnabled() {
         return AUGMENTING_TABLE_ENABLED.get();
+    }
+
+    /** Whether the Augmenting Table shows the augment slots no augment can usefully fill in red. */
+    public static boolean augmentingTableWarnsUnfillableSlots() {
+        return AUGMENTING_TABLE_ENABLED.get() && AUGMENTING_TABLE_WARN_UNFILLABLE.get();
     }
 
     /** The color of the values in Awakened Supremium tooltips, as RGB, or empty to leave them red. */

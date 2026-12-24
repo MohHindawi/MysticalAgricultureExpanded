@@ -22,7 +22,9 @@ blocks. They light up while a plant is in range.
 Puts augments on tools and armor and takes them off, like MA's Tinkering Table without the elemental essence. It
 takes only equipment with augment slots, and augments. Crafted from three Prudentium Ingots over two Soulium Dust and
 four Stone. The screen shows the equipment large, the name of each augment on it in its tier's colour, and a padlock
-on the slots it doesn't have. The equipment and its augments lie on the table's top.
+on the slots it doesn't have. A slot no augment can usefully fill, because none fits the equipment or none would add
+anything to the augments already on it, is red, and its tooltip says why. The equipment and its augments lie on the
+table's top.
 
 ## [Performance and behavior changes](docs/performance-and-behavior-changes.md)
 
@@ -265,6 +267,7 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 
 [AugmentingTable]
 	enabled = true                    # the table on/off
+	warnUnfillableSlots = true        # red slots no augment can usefully fill
 
 [AwakenedSupremiumColor]
 	enabled = true                    # orange values in Awakened Supremium tooltips

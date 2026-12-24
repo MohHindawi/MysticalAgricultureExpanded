@@ -33,6 +33,32 @@ when it is taken out of the table. Breaking the table drops the equipment with i
     colour. A long name wraps onto a second line; one too long for two lines is drawn smaller. Names are never cut
     short.
 
+## Slots nothing fits
+
+An empty augment slot that no augment can usefully fill is red, with "Nothing fits" under its heading. Hovering over
+it says why:
+
+- **No augment goes on this item.** No augment that is turned on is for this kind of equipment. In Mystical
+  Agriculture that's bows, crossbows, spears, shears, fishing rods, sickles, scythes and staffs.
+- **Its augments start at tier N.** Augments go on this kind of equipment, but none at its tier. An Inferium Sword
+  can't take Strength or Attack AOE, which start at tier 3.
+- **Its augments don't stack with each other.** Every augment that fits is of one kind, and two of a kind don't add
+  up, so the slots after the first can't add anything. The tooltip lists what the item takes. An Awakened Supremium
+  Pickaxe, Axe or Hoe only takes Mining AOE (or Tilling AOE), so its second slot is red.
+- **Its other augments don't stack with these.** Every augment that fits is of the kind of an augment already on, and
+  lists those.
+
+If a modpack turns augments off (with Mystical Customization), they don't count, and the tooltip says how many more
+would have fit. A red slot still takes an augment: it's a warning, not a lock.
+
+What counts as one kind: the same augment at different levels, like Mining AOE I to IV, or Health Boost I to V.
+Mystical Agriculture lets one item take two of a kind, but only one of them does anything: the larger area, the
+higher level, the first slot's Strength, and one shared Absorption timer. Two Speeds and two Attack AOEs do add up,
+so a slot is never red for those. An augment from another mod is a kind of its own.
+
+The client works this out from its own list of augments, so if a player's Mystical Customization config turns on
+other augments than the server's, the warning follows the player's.
+
 ## On the table
 
 The equipment lies flat on the table's green top, with its augments in a column on its right, as on the screen:
@@ -41,5 +67,6 @@ Augment I further from you, Augment II nearer. Its top points away from where yo
 ## Config
 
 `AugmentingTable.enabled` turns the table on or off. When it's off, the table has no recipe, it's hidden from the
-creative tab and JEI, and placed tables don't open. Whatever is in one stays in it. See
+creative tab and JEI, and placed tables don't open. Whatever is in one stays in it.
+`AugmentingTable.warnUnfillableSlots` turns the red slots off. See
 [Configuration](configuration.md).

@@ -19,6 +19,12 @@ public class AugmentingTableScreen extends BaseContainerScreen<AugmentingTableMe
     }
 
     @Override
+    protected void extractTooltip(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
+        super.extractTooltip(gfx, mouseX, mouseY);
+        AugmentingTableView.extractTooltip(gfx, this.font, this.menu, this.hoveredSlot, mouseX, mouseY);
+    }
+
+    @Override
     public void extractBackground(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float a) {
         super.extractBackground(gfx, mouseX, mouseY, a);
         AugmentingTableView.extractBackground(gfx, this.getLeftPos(), this.getTopPos(), this.menu, Util.getMillis());

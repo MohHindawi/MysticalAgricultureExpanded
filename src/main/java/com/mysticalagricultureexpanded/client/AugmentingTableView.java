@@ -1,5 +1,6 @@
 package com.mysticalagricultureexpanded.client;
 
+import com.blakebr0.mysticalagriculture.api.MysticalAgricultureAPI;
 import com.blakebr0.mysticalagriculture.api.tinkering.Augment;
 import com.blakebr0.mysticalagriculture.api.tinkering.ITinkerable;
 import com.blakebr0.mysticalagriculture.api.util.AugmentUtils;
@@ -7,12 +8,15 @@ import com.blakebr0.mysticalagriculture.api.util.TinkerableUtils;
 import com.blakebr0.mysticalagriculture.init.ModItems;
 import com.mysticalagricultureexpanded.MysticalAgricultureExpanded;
 import com.mysticalagricultureexpanded.block.entity.AugmentingTableBlockEntity;
+import com.mysticalagricultureexpanded.config.ModConfigs;
+import com.mysticalagricultureexpanded.lib.UnfillableAugmentSlots;
 import com.mysticalagricultureexpanded.menu.AugmentingTableMenu;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
@@ -24,6 +28,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Draws the Augmenting Table's screen. On the left the equipment floats, three times its size, over a shadow in its
@@ -39,6 +44,7 @@ public final class AugmentingTableView {
     static final int LABEL_COLOR = 0xFF404040;
     static final int SUB_COLOR = 0xFF707070;
     static final int LOCKED_COLOR = 0xFF8B8B8B;
+    static final int UNFILLABLE_COLOR = 0xFFA03030;
     static final int SEPARATOR_COLOR = 0xFFA0A0A0;
     /** MA's slot inside, see-through, over a ghost item to grey it out, as Cucumber does. */
     static final int GHOST_COVER = ARGB.color(0xAB, 0x8B8B8B);
@@ -52,6 +58,9 @@ public final class AugmentingTableView {
     static final int LOCKED_FRAME_V = 0;
     static final int OPEN_FRAME_U = 176;
     static final int OPEN_FRAME_V = 18;
+    /** The padlocked frame in red, for a slot no augment can usefully fill. */
+    static final int UNFILLABLE_FRAME_U = 176;
+    static final int UNFILLABLE_FRAME_V = 36;
     static final int FRAME = 18;
 
     static final int TITLE_Y = 6;
@@ -92,11 +101,18 @@ public final class AugmentingTableView {
     public static void extractBackground(GuiGraphicsExtractor gfx, int left, int top, AugmentingTableMenu menu, long millis) {
         gfx.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, left, top, 0, 0, WIDTH, HEIGHT, 256, 256);
 
+        var unfillable = unfillable(menu);
         for (int i = 0; i < AugmentingTableBlockEntity.SIZE; i++) {
             var slot = menu.getSlot(i);
-            boolean open = i == AugmentingTableBlockEntity.EQUIPMENT || slot.isActive();
-            gfx.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, left + slot.x - 1, top + slot.y - 1,
-                    open ? OPEN_FRAME_U : LOCKED_FRAME_U, open ? OPEN_FRAME_V : LOCKED_FRAME_V, FRAME, FRAME, 256, 256);
+            int u = LOCKED_FRAME_U, v = LOCKED_FRAME_V;
+            if (unfillable.containsKey(i - AugmentingTableBlockEntity.FIRST_AUGMENT)) {
+                u = UNFILLABLE_FRAME_U;
+                v = UNFILLABLE_FRAME_V;
+            } else if (i == AugmentingTableBlockEntity.EQUIPMENT || slot.isActive()) {
+                u = OPEN_FRAME_U;
+                v = OPEN_FRAME_V;
+            }
+            gfx.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, left + slot.x - 1, top + slot.y - 1, u, v, FRAME, FRAME, 256, 256);
         }
 
         int separatorX = left + AugmentingTableMenu.EQUIPMENT_X - 1;
@@ -128,17 +144,72 @@ public final class AugmentingTableView {
         else
             extractLabel(gfx, font, equipmentSlot, text("equipment"), LABEL_COLOR, text("tier", tier(equipment)), tierColor(tier(equipment)));
 
+        var unfillable = unfillable(menu);
         for (int i = 0; i < AugmentingTableBlockEntity.AUGMENT_SLOTS; i++) {
             var slot = menu.getSlot(AugmentingTableBlockEntity.FIRST_AUGMENT + i);
             var heading = text("augment_" + (i + 1));
             var augment = equipment.isEmpty() ? null : AugmentUtils.getAugment(equipment, i);
             if (!slot.isActive())
                 extractLabel(gfx, font, slot, heading, LOCKED_COLOR, text("locked"), LOCKED_COLOR);
+            else if (unfillable.containsKey(i))
+                extractLabel(gfx, font, slot, heading, LABEL_COLOR, text("nothing_fits"), UNFILLABLE_COLOR);
             else if (augment == null)
                 extractLabel(gfx, font, slot, heading, LABEL_COLOR, text("empty"), SUB_COLOR);
             else
                 extractLabel(gfx, font, slot, heading, LABEL_COLOR, augment.getDisplayName().getString(), augmentColor(augment));
         }
+    }
+
+    /** Why the hovered slot can't be filled, as a tooltip, if it's an augment slot that can't be. */
+    public static void extractTooltip(GuiGraphicsExtractor gfx, Font font, AugmentingTableMenu menu, @Nullable Slot hovered, int mouseX, int mouseY) {
+        if (hovered == null || hovered.hasItem())
+            return;
+        int augment = menu.slots.indexOf(hovered) - AugmentingTableBlockEntity.FIRST_AUGMENT;
+        if (augment < 0 || augment >= AugmentingTableBlockEntity.AUGMENT_SLOTS)
+            return;
+        var lines = tooltip(menu, augment);
+        if (!lines.isEmpty())
+            gfx.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY);
+    }
+
+    /** Why augment slot {@code augment} can't be filled, line by line, or nothing if it can be. */
+    static List<Component> tooltip(AugmentingTableMenu menu, int augment) {
+        var why = unfillable(menu).get(augment);
+        if (why == null)
+            return List.of();
+
+        var lines = new ArrayList<Component>();
+        lines.add(component("unfillable").withStyle(ChatFormatting.RED));
+        switch (why.reason()) {
+            case NO_AUGMENT -> lines.add(component("unfillable.no_augment").withStyle(ChatFormatting.GRAY));
+            case TIER_TOO_LOW -> lines.add(component("unfillable.tier_too_low", why.lowestTier()).withStyle(ChatFormatting.GRAY));
+            case ONE_EACH -> {
+                lines.add(component("unfillable.one_each").withStyle(ChatFormatting.GRAY));
+                lines.add(component("unfillable.one_each_takes").withStyle(ChatFormatting.GRAY));
+                why.augments().forEach(fit -> lines.add(augmentLine(fit)));
+            }
+            case CLASHES -> {
+                lines.add(component("unfillable.clashes").withStyle(ChatFormatting.GRAY));
+                why.augments().forEach(on -> lines.add(augmentLine(on)));
+            }
+        }
+        if (why.turnedOff() == 1)
+            lines.add(component("unfillable.turned_off_one").withStyle(ChatFormatting.DARK_GRAY));
+        else if (why.turnedOff() > 1)
+            lines.add(component("unfillable.turned_off", why.turnedOff()).withStyle(ChatFormatting.DARK_GRAY));
+        return lines;
+    }
+
+    /** The equipment's augment slots no augment can usefully fill, by augment slot, if the screen warns about them. */
+    static Map<Integer, UnfillableAugmentSlots.Unfillable> unfillable(AugmentingTableMenu menu) {
+        var equipment = equipment(menu);
+        if (equipment.isEmpty() || !ModConfigs.augmentingTableWarnsUnfillableSlots())
+            return Map.of();
+        return UnfillableAugmentSlots.find(equipment, MysticalAgricultureAPI.getAugmentRegistry().getAugments());
+    }
+
+    private static Component augmentLine(Augment augment) {
+        return Component.literal("  ").append(augment.getDisplayName().withColor(augmentColor(augment)));
     }
 
     /** How far up (negative) or down the big equipment is at this time. */
@@ -233,5 +304,9 @@ public final class AugmentingTableView {
 
     private static String text(String key, Object... args) {
         return Component.translatable(KEY + key, args).getString();
+    }
+
+    private static MutableComponent component(String key, Object... args) {
+        return Component.translatable(KEY + key, args);
     }
 }

@@ -6,8 +6,10 @@ import com.blakebr0.mysticalagriculture.api.util.AugmentUtils;
 import com.blakebr0.mysticalagriculture.init.ModItems;
 import com.blakebr0.mysticalagriculture.lib.ModAugments;
 import com.mysticalagricultureexpanded.block.entity.AugmentingTableBlockEntity;
+import com.mysticalagricultureexpanded.config.ModConfigs;
 import com.mysticalagricultureexpanded.menu.AugmentingTableMenu;
 import com.mysticalagricultureexpanded.testing.TestClient;
+import com.mysticalagricultureexpanded.testing.TestConfig;
 import com.mysticalagricultureexpanded.testing.TestGui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -90,14 +92,14 @@ class AugmentingTableViewTest {
     }
 
     @Test
-    void aSwordOpensItsAugmentSlotAndFloatsOverAShadowInItsTiersColour() {
-        var menu = menu(new ItemStack(ModItems.INFERIUM_SWORD.get()));
+    void aHelmetOpensItsAugmentSlotAndFloatsOverAShadowInItsTiersColour() {
+        var menu = menu(new ItemStack(ModItems.INFERIUM_HELMET.get()));
         var background = background(menu, 0);
         var labels = labels(menu);
         picture(menu, "augmenting_table_one_augment");
 
         assertFrames(background, menu, true, true, false);
-        assertEquals(List.of(ModItems.INFERIUM_SWORD.get()), items(background));
+        assertEquals(List.of(ModItems.INFERIUM_HELMET.get()), items(background));
         var big = big(background).bounds();
         assertEquals(new ScreenRectangle(AugmentingTableView.SHOWCASE_X, AugmentingTableView.SHOWCASE_Y, 48, 48), big);
         var shadow = shadow(background);
@@ -257,6 +259,80 @@ class AugmentingTableViewTest {
         assertTrue(!AugmentingTableBlockEntity.takesAugment(ModItems.INFERIUM_SWORD.get()));
     }
 
+    @Test
+    void aSlotNoAugmentCanUsefullyFillIsRedAndSaysWhyOnHover() {
+        var menu = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_AXE.get()));
+        var background = background(menu, 0);
+        var labels = labels(menu);
+        picture(menu, "augmenting_table_unfillable");
+
+        assertFrames(background, menu, Frame.OPEN, Frame.OPEN, Frame.UNFILLABLE);
+        assertLabels(labels.subList(4, labels.size()), List.of(
+                List.of("Augment I", AugmentingTableView.LABEL_COLOR), List.of("Empty", AugmentingTableView.SUB_COLOR),
+                List.of("Augment II", AugmentingTableView.LABEL_COLOR), List.of("Nothing fits", AugmentingTableView.UNFILLABLE_COLOR)));
+        assertEquals(List.of("Nothing fits here", "Its augments don't stack with each other,", "so only one does anything. It takes:",
+                "  " + name(ModAugments.MINING_AOE_I), "  " + name(ModAugments.MINING_AOE_II), "  " + name(ModAugments.MINING_AOE_III),
+                "  " + name(ModAugments.MINING_AOE_IV)), tooltip(menu, FIRST_AUGMENT + 1));
+        assertEquals(List.of(), tooltip(menu, FIRST_AUGMENT), "a slot that can be filled");
+        assertEquals(List.of(), tooltip(menu, EQUIPMENT));
+        assertEquals(List.of(), TestGui.draw(gfx -> AugmentingTableView.extractTooltip(gfx, font(), menu, null, 0, 0)).tooltip());
+    }
+
+    @Test
+    void anAugmentPutInMovesTheWarningToTheOtherSlotAndNamesWhatItClashesWith() {
+        var menu = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_AXE.get()));
+        menu.getSlot(FIRST_AUGMENT + 1).set(new ItemStack(ModAugments.MINING_AOE_III.getItem()));
+        var background = background(menu, 0);
+        picture(menu, "augmenting_table_unfillable_clash");
+
+        assertFrames(background, menu, Frame.OPEN, Frame.UNFILLABLE, Frame.OPEN);
+        assertEquals(List.of("Nothing fits here", "Its other augments don't stack with:", "  " + name(ModAugments.MINING_AOE_III)),
+                tooltip(menu, FIRST_AUGMENT));
+        assertEquals(List.of(), tooltip(menu, FIRST_AUGMENT + 1), "a filled slot");
+
+        menu.getSlot(FIRST_AUGMENT + 1).set(ItemStack.EMPTY);
+        assertFrames(background(menu, 0), menu, Frame.OPEN, Frame.OPEN, Frame.UNFILLABLE);
+        menu.getSlot(EQUIPMENT).set(ItemStack.EMPTY);
+        assertFrames(background(menu, 0), menu, Frame.OPEN, Frame.LOCKED, Frame.LOCKED);
+    }
+
+    @Test
+    void equipmentNoAugmentGoesOnOrAtTooLowATierIsRedInEverySlot() {
+        var bow = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_BOW.get()));
+        assertFrames(background(bow, 0), bow, Frame.OPEN, Frame.UNFILLABLE, Frame.UNFILLABLE);
+        assertEquals(List.of("Nothing fits here", "No augment goes on this item."), tooltip(bow, FIRST_AUGMENT + 1));
+
+        var sword = menu(new ItemStack(ModItems.INFERIUM_SWORD.get()));
+        assertFrames(background(sword, 0), sword, Frame.OPEN, Frame.UNFILLABLE, Frame.LOCKED);
+        assertEquals(List.of("Nothing fits here", "Its augments start at tier 3."), tooltip(sword, FIRST_AUGMENT));
+    }
+
+    @Test
+    void theWarningCountsAugmentsTurnedOffInThePack() {
+        var menu = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_AXE.get()));
+        try {
+            ModAugments.MINING_AOE_I.setEnabled(false);
+            assertEquals("1 more is turned off in this pack.", tooltip(menu, FIRST_AUGMENT + 1).getLast());
+            ModAugments.MINING_AOE_II.setEnabled(false);
+            assertEquals("2 more are turned off in this pack.", tooltip(menu, FIRST_AUGMENT + 1).getLast());
+        } finally {
+            ModAugments.MINING_AOE_I.setEnabled(true);
+            ModAugments.MINING_AOE_II.setEnabled(true);
+        }
+    }
+
+    @Test
+    void withTheWarningOrTheTableTurnedOffEverySlotIsPlain() {
+        var menu = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_AXE.get()));
+        for (var option : List.of(ModConfigs.AUGMENTING_TABLE_WARN_UNFILLABLE, ModConfigs.AUGMENTING_TABLE_ENABLED)) {
+            TestConfig.with(option, false, () -> {
+                assertFrames(background(menu, 0), menu, Frame.OPEN, Frame.OPEN, Frame.OPEN);
+                assertEquals("Empty", TestGui.Drawn.string(labels(menu).getLast()));
+                assertEquals(List.of(), tooltip(menu, FIRST_AUGMENT + 1));
+            });
+        }
+    }
+
     // --- helpers ---------------------------------------------------------------------------------------------------
 
     private static AugmentingTableMenu menu(@Nullable ItemStack equipment) {
@@ -264,6 +340,10 @@ class AugmentingTableViewTest {
         if (equipment != null)
             menu.getSlot(EQUIPMENT).set(equipment);
         return menu;
+    }
+
+    private static List<String> tooltip(AugmentingTableMenu menu, int slot) {
+        return TestGui.draw(gfx -> AugmentingTableView.extractTooltip(gfx, font(), menu, menu.getSlot(slot), 0, 0)).tooltip();
     }
 
     private static TestGui.Drawn background(AugmentingTableMenu menu, long millis) {
@@ -279,16 +359,28 @@ class AugmentingTableViewTest {
         return List.of(menu.getSlot(index).x, menu.getSlot(index).y);
     }
 
+    private enum Frame { OPEN, LOCKED, UNFILLABLE }
+
     /** Each table slot has the open or padlocked frame, in that order. */
     private static void assertFrames(TestGui.Drawn drawn, AugmentingTableMenu menu, boolean... open) {
+        var frames = new Frame[open.length];
+        for (int i = 0; i < open.length; i++)
+            frames[i] = open[i] ? Frame.OPEN : Frame.LOCKED;
+        assertFrames(drawn, menu, frames);
+    }
+
+    /** Each table slot has the given frame, in that order, and no other. */
+    private static void assertFrames(TestGui.Drawn drawn, AugmentingTableMenu menu, Frame... frames) {
         var blits = drawn.blits();
-        for (int i = 0; i < open.length; i++) {
+        for (int i = 0; i < frames.length; i++) {
             var slot = menu.getSlot(i);
-            int u = open[i] ? AugmentingTableView.OPEN_FRAME_U : AugmentingTableView.LOCKED_FRAME_U;
-            int v = open[i] ? AugmentingTableView.OPEN_FRAME_V : AugmentingTableView.LOCKED_FRAME_V;
-            int index = i;
-            assertTrue(blits.stream().anyMatch(blit -> blit.x0() == slot.x - 1 && blit.y0() == slot.y - 1
-                    && Math.round(blit.u0() * 256) == u && Math.round(blit.v0() * 256) == v), "slot " + index + (open[i] ? " open" : " padlocked"));
+            for (var frame : Frame.values()) {
+                int u = switch (frame) { case OPEN -> AugmentingTableView.OPEN_FRAME_U; case LOCKED -> AugmentingTableView.LOCKED_FRAME_U; case UNFILLABLE -> AugmentingTableView.UNFILLABLE_FRAME_U; };
+                int v = switch (frame) { case OPEN -> AugmentingTableView.OPEN_FRAME_V; case LOCKED -> AugmentingTableView.LOCKED_FRAME_V; case UNFILLABLE -> AugmentingTableView.UNFILLABLE_FRAME_V; };
+                boolean drawnHere = blits.stream().anyMatch(blit -> blit.x0() == slot.x - 1 && blit.y0() == slot.y - 1
+                        && Math.round(blit.u0() * 256) == u && Math.round(blit.v0() * 256) == v);
+                assertEquals(frame == frames[i], drawnHere, "slot " + i + " " + frame);
+            }
         }
     }
 
