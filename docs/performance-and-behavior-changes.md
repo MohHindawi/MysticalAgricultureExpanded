@@ -22,7 +22,7 @@ grow or are harvested.
 | Upgrade effects | Behavior | Machine upgrades, in the screens of the 13 machines that take one | `Machines.showUpgradeEffects` | [Below](#upgrade-effects) |
 | Machine sides | Behavior | The 13 fuel-powered machines of MA and Mystical Automation | `Machines.sideConfiguration` | [Below](#machine-sides) |
 | Auto-input and auto-output | Behavior | The 13 fuel-powered machines of MA and Mystical Automation | `Machines.autoTransfer`, `autoTransferInterval`, `autoInputItems`, `autoOutputItems`, `autoTransferScalesWithUpgrades` | [Below](#auto-input-and-auto-output) |
-| Tinkering Table slot names | Behavior | MA's Tinkering Table | `TinkeringTable.enabled`, `labelSlots`, `lockedSlotsTakeNoEssence`, `rejectItemsWithoutSlots` | [Below](#tinkering-table) |
+| Tinkering Table layout | Behavior | MA's Tinkering Table | `TinkeringTable.enabled`, `rearrangeScreen`, `lockedSlotsTakeNoEssence`, `rejectItemsWithoutSlots` | [Below](#tinkering-table) |
 | Awakened Supremium color | Behavior | MA's Awakened Supremium items and blocks, and the Dense Awakened Supremium Growth Accelerator | `AwakenedSupremiumColor.enabled`, `color` | [Below](#awakened-supremium-color) |
 
 The `GrowthAccelerators` options sit under one master switch, `GrowthAccelerators.enabled`, and the `Machines` ones
@@ -357,13 +357,14 @@ Options: `Machines.rearrangeScreens`, `Machines.hideUnusableInsaniumSlot`.
 
 ### Tinkering Table
 
-![The Tinkering Table's screen. In Mystical Agriculture, an Awakened Supremium Sword in it has an arrow pointing at the middle slot from each side and no names by its slots. In MA: Expanded there are no arrows and every slot is named, with all six still showing: an Inferium Staff opens the four essence slots, named Air, Earth, Water and Fire, and the first augment slot, named I under the heading Augments, while the padlocked second augment slot, II, is grey; the Awakened Supremium Sword opens its two augment slots, I and II, while the padlocked essence slots and their names are grey](images/tinkering-table.png)
+![The Tinkering Table's screen. In Mystical Agriculture, an Awakened Supremium Sword sits in the middle, with the four padlocked elemental essence slots in a column on the left, the two augment slots on the right, and an arrow pointing at the sword from each side. In MA: Expanded the item is on the left in its box, its two augment slots side by side right of it at the top under the heading Augments, and the four essence slots in a row under them under the heading Essences (WIP); there are no arrows and the title is on the left. An Inferium Staff opens all four essence slots and the first augment slot, the second padlocked; the Awakened Supremium Sword opens both augment slots, the essence slots padlocked](images/tinkering-table.png)
 
-MA's Tinkering Table points an arrow at its middle slot from each side and leaves its side slots unnamed. Now each
-slot is named instead, and the arrows are gone: Air, Earth, Water and Fire beside the four elemental essence slots, and
-I and II beside the augment slots, with an Augments heading above them. Every slot still shows, padlocked as in MA when
-the item in the table can't use it, and a padlocked slot's name is grey. The names only change how the screen looks,
-so each player's config decides them.
+MA's Tinkering Table has its item in the middle, the four elemental essence slots in a column on the left and the two
+augment slots on the right, with an arrow pointing at the item from each side. Now the screen is laid out anew: the
+item is on the left in its box, its two augment slots are side by side right of it at the top under an Augments
+heading, and the four essence slots are in a row under them, headed "Essences (WIP)". The arrows are gone and the title
+is on the left, as "Inventory" is. Every slot still shows, padlocked as in MA when the item in the table can't use it.
+The layout only changes how the screen looks, so each player's config decides it.
 
 Shift-clicking elemental essence into the table used to put it in the padlocked essence slots, where it can't be seen,
 while the item in the table doesn't take essence or with no item in it. Now it only goes in while they're open.
@@ -372,7 +373,7 @@ Items that have no augment slots and don't take elemental essence can't be put i
 with them there. Every tool and armor piece of MA and Mystical Agradditions has at least one augment slot, so this is
 for other mods' items. What the slots take is up to the server's config.
 
-Options: `TinkeringTable.enabled`, `TinkeringTable.labelSlots`, `TinkeringTable.lockedSlotsTakeNoEssence`,
+Options: `TinkeringTable.enabled`, `TinkeringTable.rearrangeScreen`, `TinkeringTable.lockedSlotsTakeNoEssence`,
 `TinkeringTable.rejectItemsWithoutSlots`.
 
 ### Awakened Supremium color

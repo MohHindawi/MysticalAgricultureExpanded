@@ -163,10 +163,10 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
 
 ### [Tinkering Table](docs/performance-and-behavior-changes.md#tinkering-table)
 
-![The Tinkering Table's screen. In Mystical Agriculture, an Awakened Supremium Sword in it has an arrow pointing at the middle slot from each side and no names by its slots. In MA: Expanded there are no arrows and every slot is named, with all six still showing: an Inferium Staff opens the four essence slots, named Air, Earth, Water and Fire, and the first augment slot, named I under the heading Augments, while the padlocked second augment slot, II, is grey; the Awakened Supremium Sword opens its two augment slots, I and II, while the padlocked essence slots and their names are grey](docs/images/tinkering-table.png)
+![The Tinkering Table's screen. In Mystical Agriculture, an Awakened Supremium Sword sits in the middle, with the four padlocked elemental essence slots in a column on the left, the two augment slots on the right, and an arrow pointing at the sword from each side. In MA: Expanded the item is on the left in its box, its two augment slots side by side right of it at the top under the heading Augments, and the four essence slots in a row under them under the heading Essences (WIP); there are no arrows and the title is on the left. An Inferium Staff opens all four essence slots and the first augment slot, the second padlocked; the Awakened Supremium Sword opens both augment slots, the essence slots padlocked](docs/images/tinkering-table.png)
 
-- **Named slots**: Air, Earth, Water and Fire by the essence slots, I and II under Augments by the augment slots,
-  instead of arrows. Padlocked slots still show, their names grey.
+- **New layout**: the item on the left, its augment slots side by side at the top right under Augments, the essence
+  slots in a row under them, no arrows, the title on the left. Padlocked slots still show.
 - **No hidden essence**: shift-clicked essence no longer goes into padlocked slots, out of sight.
 - **No useless items**: items with no augment slots that take no essence can't be put in the table.
 
@@ -249,7 +249,7 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 	enabled = true                    # all changes on/off
 	lockedSlotsTakeNoEssence = true   # no shift-clicked essence in padlocked slots
 	rejectItemsWithoutSlots = true    # no items the table can do nothing with
-	labelSlots = true                 # names the slots, no arrows
+	rearrangeScreen = true            # item left, slots in rows, no arrows
 
 [AwakenedSupremiumColor]
 	enabled = true                    # orange values in Awakened Supremium tooltips

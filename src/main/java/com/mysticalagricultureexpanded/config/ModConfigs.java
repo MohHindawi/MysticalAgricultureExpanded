@@ -62,7 +62,7 @@ public final class ModConfigs {
     public static final ModConfigSpec.BooleanValue TINKERING_TABLE_CHANGES_ENABLED;
     public static final ModConfigSpec.BooleanValue TINKERING_TABLE_LOCKED_SLOTS_TAKE_NO_ESSENCE;
     public static final ModConfigSpec.BooleanValue TINKERING_TABLE_REJECT_ITEMS_WITHOUT_SLOTS;
-    public static final ModConfigSpec.BooleanValue TINKERING_TABLE_LABEL_SLOTS;
+    public static final ModConfigSpec.BooleanValue TINKERING_TABLE_REARRANGE_SCREEN;
 
     public static final ModConfigSpec.BooleanValue AWAKENED_SUPREMIUM_ORANGE_ENABLED;
     public static final ModConfigSpec.ConfigValue<String> AWAKENED_SUPREMIUM_ORANGE_COLOR;
@@ -244,11 +244,12 @@ public final class ModConfigs {
                         "nothing can be done with them there. Every tool and armor piece of MA and Mystical Agradditions",
                         "has at least one augment slot, so this is for other mods' items. Up to the server's config.")
                 .define("rejectItemsWithoutSlots", true);
-        TINKERING_TABLE_LABEL_SLOTS = common
-                .comment("Names the slots instead of pointing arrows at the middle one: Augments, I and II by the augment",
-                        "slots, Air, Earth, Water and Fire by the elemental essence slots. A padlocked slot's name is grey.",
-                        "Only changes how the screen looks, so each player's config decides.")
-                .define("labelSlots", true);
+        TINKERING_TABLE_REARRANGE_SCREEN = common
+                .comment("Lays out the screen anew: the item on the left, its augment slots side by side right of it at",
+                        "the top under an Augments heading, and the four elemental essence slots in a row under them. The",
+                        "arrows go and the title moves to the left. Only changes how the screen looks, so each player's",
+                        "config decides.")
+                .define("rearrangeScreen", true);
         common.pop();
 
         common.comment("Shows the values in the tooltips of Awakened Supremium items and blocks (ranges, machine upgrade",
@@ -437,8 +438,9 @@ public final class ModConfigs {
         return TINKERING_TABLE_CHANGES_ENABLED.get() && TINKERING_TABLE_REJECT_ITEMS_WITHOUT_SLOTS.get();
     }
 
-    public static boolean tinkeringTableLabelsSlots() {
-        return TINKERING_TABLE_CHANGES_ENABLED.get() && TINKERING_TABLE_LABEL_SLOTS.get();
+    /** Whether the Tinkering Table's screen is laid out anew (see {@code TinkeringTableLayout}). */
+    public static boolean tinkeringTableRearrangesScreen() {
+        return TINKERING_TABLE_CHANGES_ENABLED.get() && TINKERING_TABLE_REARRANGE_SCREEN.get();
     }
 
     /** The color of the values in Awakened Supremium tooltips, as RGB, or empty to leave them red. */
