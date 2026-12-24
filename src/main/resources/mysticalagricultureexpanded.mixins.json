@@ -18,7 +18,8 @@
     "MachineRedstoneControlMixin",
     "MachineRedstoneSignalMixin",
     "SlotAccessor",
-    "SouliumSpawnerTileEntityMixin"
+    "SouliumSpawnerTileEntityMixin",
+    "TinkeringTableSlotMixin"
   ],
   "client": [
     "client.AbstractContainerScreenAccessor",
@@ -29,7 +30,8 @@
     "client.ProgressArrowWidgetMixin",
     "client.ProgressScaleMixin",
     "client.SouliumSpawnerScreenMixin",
-    "client.StationScreenTitleMixin"
+    "client.StationScreenTitleMixin",
+    "client.TinkeringTableScreenMixin"
   ],
   "minVersion": "0.8",
   "mixinextras": {

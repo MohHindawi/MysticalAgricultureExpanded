@@ -39,6 +39,9 @@ and its players the same file. Every value is commented and range-checked in the
 | `Machines.autoInputItems` | `16` (1–1024) | Items a machine pulls in through each input side per move, without an upgrade. Fuel sides pull as many times more as the upgrade multiplies the machine's fuel usage |
 | `Machines.autoOutputItems` | `32` (1–1024) | Items a machine pushes out through each output side per move, without an upgrade |
 | `Machines.autoTransferScalesWithUpgrades` | `true` | Multiplies `autoInputItems` and `autoOutputItems` by how much faster the machine's upgrade makes it, so a fast machine is kept fed and emptied |
+| `TinkeringTable.enabled` | `true` | Master switch for the [changes to MA's Tinkering Table](performance-and-behavior-changes.md#tinkering-table). Off = it works exactly as in MA |
+| `TinkeringTable.hideUnusableSlots` | `true` | Hides the slots the item in the table can't use, which MA shows padlocked: the four elemental essence slots unless the item takes elemental essence (MA's Essence Staffs), and the augment slots past the number it has. An arrow goes too once no slot on its side is left. Hidden essence slots also stop taking shift-clicked essence, which MA puts in them out of sight. Hiding is up to each player's config, the shift-click change up to the server's |
+| `TinkeringTable.rejectItemsWithoutSlots` | `true` | Keeps items out of the table that have no augment slots and don't take elemental essence. Every tool and armor piece of MA and Mystical Agradditions has at least one, so this is for other mods' items. The server's config decides |
 | `AwakenedSupremiumColor.enabled` | `true` | Values in the tooltips of Awakened Supremium items and blocks (growth accelerator, watering can, sickle and scythe ranges, machine upgrade stats, Dense Growth Accelerator) are orange instead of Supremium's red. Tiers stay red, since Awakened Supremium is still tier 5. Only changes how tooltips look, so a server and its players can differ. [Awakened Supremium color](performance-and-behavior-changes.md#awakened-supremium-color) |
 | `AwakenedSupremiumColor.color` | `"#E28400"` (`#RRGGBB`) | The orange, by default the brightest orange of Awakened Supremium Essence |
 
@@ -53,7 +56,7 @@ Turning a feature or tier off:
 
 The "uncraft into 9" recipes always stay, so players can get their accelerators back.
 
-The `GrowthAccelerators`, `Machines` and `AwakenedSupremiumColor` options only change how existing blocks of MA and Mystical Automation behave,
+The `GrowthAccelerators`, `Machines`, `TinkeringTable` and `AwakenedSupremiumColor` options only change how existing blocks of MA and Mystical Automation behave,
 so they have no recipes or feature flags.
 What each one does is in [Performance and behavior changes](performance-and-behavior-changes.md).
 

@@ -34,6 +34,7 @@ Changes to existing blocks of Mystical Agriculture and Mystical Automation. Each
 | [Screen layout](#screen-layout) | Behavior | Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner, Harvester, Enchanter, Tinkering Table, and Mystical Automation's Farmer, Fertilizer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator, Enchanternator |
 | [No per-tick client updates](#performance) | Performance | Harvester, Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner |
 | [Cached redstone signal](#performance) | Performance | Machines whose work depends on redstone |
+| [Tinkering Table](#tinkering-table) | Behavior | Tinkering Table |
 | [Awakened Supremium color](#awakened-supremium-color) | Behavior | Awakened Supremium items and blocks |
 
 ### [Growth Accelerators](docs/growth-accelerator-changes.md)
@@ -160,6 +161,14 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
 
 ![Work one running machine does per second: client updates sent drop from 20 to 0 for the Harvester, Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser and Soulium Spawner; the Soulium Spawner's mob rebuilt on clients from 20 to 0; and blocks read for redstone from 120-840 to 0 for the 13 machines that pause on redstone](docs/images/machine-performance.png)
 
+### [Tinkering Table](docs/performance-and-behavior-changes.md#tinkering-table)
+
+![The Tinkering Table's screen. In Mystical Agriculture, an Inferium Sword in it leaves 6 padlocked slots showing: the four elemental essence slots and the second augment slot. In MA: Expanded the same sword shows only its 1 augment slot and the arrow from it, and an Awakened Supremium Sword its 2 augment slots](docs/images/tinkering-table.png)
+
+- **Only usable slots**: the elemental essence slots only show for items that take essence (Essence Staffs), and only
+  as many augment slots show as the item has. Shift-clicked essence no longer goes into hidden slots.
+- **No useless items**: items with no augment slots that take no essence can't be put in the table.
+
 ### [Awakened Supremium color](docs/performance-and-behavior-changes.md#awakened-supremium-color)
 
 ![The Awakened Supremium Sickle's tooltip before and after. Its tier, 5, is red in both, since Awakened Supremium is still tier 5. Its area, 17x17, is red like Supremium Essence in Mystical Agriculture and orange like Awakened Supremium Essence in MA: Expanded](docs/images/awakened-supremium-color.png)
@@ -234,6 +243,11 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 	autoInputItems = 16               # per input side per move, without an upgrade
 	autoOutputItems = 32              # per output side per move, without an upgrade
 	autoTransferScalesWithUpgrades = true
+
+[TinkeringTable]
+	enabled = true                    # all changes on/off
+	hideUnusableSlots = true          # only the slots the item in the table can use
+	rejectItemsWithoutSlots = true    # no items the table can do nothing with
 
 [AwakenedSupremiumColor]
 	enabled = true                    # orange values in Awakened Supremium tooltips

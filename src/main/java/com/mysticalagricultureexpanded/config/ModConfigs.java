@@ -59,6 +59,10 @@ public final class ModConfigs {
     public static final ModConfigSpec.IntValue MACHINE_AUTO_OUTPUT_ITEMS;
     public static final ModConfigSpec.BooleanValue MACHINE_AUTO_TRANSFER_SCALES_WITH_UPGRADES;
 
+    public static final ModConfigSpec.BooleanValue TINKERING_TABLE_CHANGES_ENABLED;
+    public static final ModConfigSpec.BooleanValue TINKERING_TABLE_HIDE_UNUSABLE_SLOTS;
+    public static final ModConfigSpec.BooleanValue TINKERING_TABLE_REJECT_ITEMS_WITHOUT_SLOTS;
+
     public static final ModConfigSpec.BooleanValue AWAKENED_SUPREMIUM_ORANGE_ENABLED;
     public static final ModConfigSpec.ConfigValue<String> AWAKENED_SUPREMIUM_ORANGE_COLOR;
 
@@ -222,6 +226,26 @@ public final class ModConfigs {
                 .comment("Multiplies autoInputItems and autoOutputItems by how much faster the machine's upgrade makes",
                         "it, so a fast machine is kept fed and emptied.")
                 .define("autoTransferScalesWithUpgrades", true);
+        common.pop();
+
+        common.comment("Changes to Mystical Agriculture's Tinkering Table.")
+                .push("TinkeringTable");
+        TINKERING_TABLE_CHANGES_ENABLED = common
+                .comment("Turns all of these changes on or off. When off, the Tinkering Table works exactly as in MA.")
+                .define("enabled", true);
+        TINKERING_TABLE_HIDE_UNUSABLE_SLOTS = common
+                .comment("Hides the slots the item in the table can't use, which MA shows padlocked: the four elemental",
+                        "essence slots unless the item takes elemental essence (MA's Essence Staffs), and the augment",
+                        "slots past the number it has. An arrow goes too once no slot on its side is left, so an empty",
+                        "table shows only its middle slot. Hidden essence slots also stop taking shift-clicked essence,",
+                        "which MA puts in them out of sight. Hiding is up to each player's config, the shift-click",
+                        "change up to the server's.")
+                .define("hideUnusableSlots", true);
+        TINKERING_TABLE_REJECT_ITEMS_WITHOUT_SLOTS = common
+                .comment("Keeps items out of the table that have no augment slots and don't take elemental essence, as",
+                        "nothing can be done with them there. Every tool and armor piece of MA and Mystical Agradditions",
+                        "has at least one augment slot, so this is for other mods' items. Up to the server's config.")
+                .define("rejectItemsWithoutSlots", true);
         common.pop();
 
         common.comment("Shows the values in the tooltips of Awakened Supremium items and blocks (ranges, machine upgrade",
@@ -398,6 +422,16 @@ public final class ModConfigs {
     /** Whether upgrades make machines move more items per move. */
     public static boolean autoTransferScalesWithUpgrades() {
         return MACHINE_AUTO_TRANSFER_SCALES_WITH_UPGRADES.get();
+    }
+
+    /** Whether the Tinkering Table hides the slots its item can't use (see {@code TinkeringTableCovers}). */
+    public static boolean tinkeringTableHidesUnusableSlots() {
+        return TINKERING_TABLE_CHANGES_ENABLED.get() && TINKERING_TABLE_HIDE_UNUSABLE_SLOTS.get();
+    }
+
+    /** Whether the Tinkering Table keeps out items with nothing to put in them (see {@code TinkeringTableRules}). */
+    public static boolean tinkeringTableRejectsItemsWithoutSlots() {
+        return TINKERING_TABLE_CHANGES_ENABLED.get() && TINKERING_TABLE_REJECT_ITEMS_WITHOUT_SLOTS.get();
     }
 
     /** The color of the values in Awakened Supremium tooltips, as RGB, or empty to leave them red. */
