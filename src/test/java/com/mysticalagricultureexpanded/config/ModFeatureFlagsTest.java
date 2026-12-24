@@ -52,4 +52,17 @@ class ModFeatureFlagsTest {
         with(ModConfigs.TINKERING_TABLE_HIDE_TABLE, false, () -> assertTrue(flag.isEnabled()));
         with(ModConfigs.TINKERING_TABLE_CHANGES_ENABLED, false, () -> assertTrue(flag.isEnabled()));
     }
+
+    @Test
+    void augmentingTableFlagFollowsTheConfig() {
+        var flag = ModFeatureFlags.AUGMENTING_TABLE;
+        assertEquals("mysticalagricultureexpanded:augmenting_table", flag.getId().toString());
+        assertTrue(flag.isEnabled());
+        with(ModConfigs.AUGMENTING_TABLE_ENABLED, false, () -> assertFalse(flag.isEnabled()));
+    }
+
+    @Test
+    void augmentingTableItemNeedsItsFlag() {
+        assertArrayEquals(new Object[] { ModFeatureFlags.AUGMENTING_TABLE }, ModFeatureFlags.forItem(ModBlocks.AUGMENTING_TABLE.get().asItem()));
+    }
 }

@@ -44,6 +44,7 @@ and its players the same file. Every value is commented and range-checked in the
 | `TinkeringTable.rejectItemsWithoutSlots` | `true` | Keeps items out of the table that have no augment slots and don't take elemental essence. Every tool and armor piece of MA and Mystical Agradditions has at least one, so this is for other mods' items. The server's config decides |
 | `TinkeringTable.rearrangeScreen` | `true` | Lays out the screen anew: the item on the left, its augment slots side by side right of it at the top under an Augments heading, and the four elemental essence slots in a row under them. The arrows go. Only changes how the screen looks, so each player's config decides |
 | `TinkeringTable.hideTable` | `true` | Takes the Tinkering Table out of the game: its recipe goes, and it leaves the creative tab and JEI. This mod is replacing it with two tables of its own. Tables already placed still work, so nothing in them is lost. Set to `false` to keep it. The server's config decides the recipe, each player's the creative tab and JEI |
+| `AugmentingTable.enabled` | `true` | The [Augmenting Table](augmenting-table.md), which puts augments on tools and armor and takes them off. Off = it has no recipe and is gone from the creative tab and JEI, and placed tables don't open. Whatever is in one stays in it |
 | `AwakenedSupremiumColor.enabled` | `true` | Values in the tooltips of Awakened Supremium items and blocks (growth accelerator, watering can, sickle and scythe ranges, machine upgrade stats, Dense Growth Accelerator) are orange instead of Supremium's red. Tiers stay red, since Awakened Supremium is still tier 5. Only changes how tooltips look, so a server and its players can differ. [Awakened Supremium color](performance-and-behavior-changes.md#awakened-supremium-color) |
 | `AwakenedSupremiumColor.color` | `"#E28400"` (`#RRGGBB`) | The orange, by default the brightest orange of Awakened Supremium Essence |
 
@@ -77,6 +78,9 @@ tier are enabled. Datapacks can use it as a recipe condition:
 `mysticalagricultureexpanded:tinkering_table` is on while MA's Tinkering Table is kept, that is while
 `TinkeringTable.enabled` or `TinkeringTable.hideTable` is off. This mod overrides MA's recipe for the table
 (`data/mysticalagriculture/recipe/tinkering_table.json`) with a copy gated on it.
+
+`mysticalagricultureexpanded:augmenting_table` is on while `AugmentingTable.enabled` is, and gates the Augmenting
+Table's recipe.
 
 ## Recipes and loot
 

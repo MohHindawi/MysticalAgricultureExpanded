@@ -31,6 +31,9 @@ public final class ModFeatureFlags {
     /** On while MA's Tinkering Table is kept in the game; gates its recipe, which this mod overrides. */
     public static final FeatureFlag TINKERING_TABLE = FeatureFlag.create(MysticalAgricultureExpanded.resource("tinkering_table"), () -> !ModConfigs.tinkeringTableHidden());
 
+    /** On while the Augmenting Table is enabled; gates its recipe, creative tab entry and JEI entry. */
+    public static final FeatureFlag AUGMENTING_TABLE = FeatureFlag.create(MysticalAgricultureExpanded.resource("augmenting_table"), ModConfigs::augmentingTableEnabled);
+
     private static final FeatureFlag[] NONE = new FeatureFlag[0];
 
     private ModFeatureFlags() { }

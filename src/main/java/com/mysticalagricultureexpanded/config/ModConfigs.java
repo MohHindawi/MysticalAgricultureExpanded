@@ -65,6 +65,8 @@ public final class ModConfigs {
     public static final ModConfigSpec.BooleanValue TINKERING_TABLE_REARRANGE_SCREEN;
     public static final ModConfigSpec.BooleanValue TINKERING_TABLE_HIDE_TABLE;
 
+    public static final ModConfigSpec.BooleanValue AUGMENTING_TABLE_ENABLED;
+
     public static final ModConfigSpec.BooleanValue AWAKENED_SUPREMIUM_ORANGE_ENABLED;
     public static final ModConfigSpec.ConfigValue<String> AWAKENED_SUPREMIUM_ORANGE_COLOR;
 
@@ -256,6 +258,14 @@ public final class ModConfigs {
                         "so nothing in them is lost. Turn this off to keep the table. Up to the server's config for the",
                         "recipe, and each player's for the creative tab and JEI.")
                 .define("hideTable", true);
+        common.pop();
+
+        common.comment("The Augmenting Table: puts augments on tools and armor, and takes them off.")
+                .push("AugmentingTable");
+        AUGMENTING_TABLE_ENABLED = common
+                .comment("Turns the table on or off. When off, it has no recipe and is gone from the creative tab and JEI,",
+                        "and placed tables don't open. Whatever is in one stays in it.")
+                .define("enabled", true);
         common.pop();
 
         common.comment("Shows the values in the tooltips of Awakened Supremium items and blocks (ranges, machine upgrade",
@@ -452,6 +462,11 @@ public final class ModConfigs {
     /** Whether MA's Tinkering Table is taken out of the game (see {@code HiddenTinkeringTable}). */
     public static boolean tinkeringTableHidden() {
         return TINKERING_TABLE_CHANGES_ENABLED.get() && TINKERING_TABLE_HIDE_TABLE.get();
+    }
+
+    /** Whether the Augmenting Table is in the game and placed ones open. */
+    public static boolean augmentingTableEnabled() {
+        return AUGMENTING_TABLE_ENABLED.get();
     }
 
     /** The color of the values in Awakened Supremium tooltips, as RGB, or empty to leave them red. */

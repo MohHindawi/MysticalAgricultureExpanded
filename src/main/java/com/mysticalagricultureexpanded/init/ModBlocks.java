@@ -2,6 +2,7 @@ package com.mysticalagricultureexpanded.init;
 
 import com.blakebr0.cucumber.item.BaseBlockItem;
 import com.mysticalagricultureexpanded.MysticalAgricultureExpanded;
+import com.mysticalagricultureexpanded.block.AugmentingTableBlock;
 import com.mysticalagricultureexpanded.block.DenseGrowthAcceleratorBlock;
 import com.mysticalagricultureexpanded.lib.DenseAcceleratorTier;
 import net.minecraft.core.registries.Registries;
@@ -33,6 +34,8 @@ public final class ModBlocks {
 
     /** One Dense Growth Accelerator per tier, e.g. {@code mysticalagricultureexpanded:dense_inferium_growth_accelerator}. */
     public static final Map<DenseAcceleratorTier, DeferredHolder<Block, Block>> DENSE_GROWTH_ACCELERATORS = registerDenseGrowthAccelerators();
+
+    public static final DeferredHolder<Block, Block> AUGMENTING_TABLE = register("augmenting_table", AugmentingTableBlock::new);
 
     private static DeferredHolder<Block, Block> register(String name, Function<Identifier, Block> block) {
         return register(name, block, b -> id -> new BaseBlockItem(id, b.get()));

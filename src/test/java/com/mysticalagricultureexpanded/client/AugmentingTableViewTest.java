@@ -1,0 +1,363 @@
+package com.mysticalagricultureexpanded.client;
+
+import com.blakebr0.mysticalagriculture.api.tinkering.Augment;
+import com.blakebr0.mysticalagriculture.api.util.AugmentUtils;
+import com.blakebr0.mysticalagriculture.init.ModItems;
+import com.blakebr0.mysticalagriculture.lib.ModAugments;
+import com.mysticalagricultureexpanded.block.entity.AugmentingTableBlockEntity;
+import com.mysticalagricultureexpanded.menu.AugmentingTableMenu;
+import com.mysticalagricultureexpanded.testing.TestClient;
+import com.mysticalagricultureexpanded.testing.TestGui;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.renderer.state.gui.BlitRenderState;
+import net.minecraft.client.renderer.state.gui.ColoredRectangleRenderState;
+import net.minecraft.client.renderer.state.gui.GuiItemRenderState;
+import net.minecraft.client.renderer.state.gui.GuiTextRenderState;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * The Augmenting Table's screen: its slots, frames, labels and big equipment, empty, with equipment of one and two
+ * augment slots, with augments on, and emptied again. Each picture is saved to {@code build/test-screens}: the
+ * texture and fills as drawn, items as their sprites, and text as a bar of its colour.
+ */
+class AugmentingTableViewTest {
+    private static final int LEFT = 0;
+    private static final int TOP = 0;
+    private static final int EQUIPMENT = AugmentingTableBlockEntity.EQUIPMENT;
+    private static final int FIRST_AUGMENT = AugmentingTableBlockEntity.FIRST_AUGMENT;
+
+    private static BufferedImage texture;
+
+    @BeforeAll
+    static void setUp() throws IOException {
+        TestGui.install();
+        texture = image("assets/mysticalagricultureexpanded/textures/gui/augmenting_table.png");
+        assertNotNull(texture, "no texture");
+    }
+
+    @Test
+    void theSlotsAreInAColumnRightOfTheShowcaseAndTheInventoryIsUnderThem() {
+        var menu = menu(null);
+
+        assertEquals(List.of(77, 23), position(menu, EQUIPMENT));
+        assertEquals(List.of(List.of(77, 59), List.of(77, 89)), List.of(position(menu, FIRST_AUGMENT), position(menu, FIRST_AUGMENT + 1)));
+        assertEquals(List.of(8, 125), position(menu, AugmentingTableBlockEntity.SIZE));
+        assertEquals(List.of(8, 183), position(menu, AugmentingTableBlockEntity.SIZE + 27));
+        assertEquals(AugmentingTableBlockEntity.SIZE + 36, menu.slots.size());
+    }
+
+    @Test
+    void anEmptyTableShowsAGhostPickaxeAndPadlocksItsAugmentSlots() {
+        var menu = menu(null);
+        var background = background(menu, 0);
+        var labels = labels(menu);
+        picture(menu, "augmenting_table_empty");
+
+        assertFrames(background, menu, true, false, false);
+        assertEquals(List.of(ModItems.INFERIUM_PICKAXE.get(), ModItems.INFERIUM_PICKAXE.get()), items(background));
+        assertCovered(background, menu.getSlot(EQUIPMENT).x, menu.getSlot(EQUIPMENT).y, 16, AugmentingTableView.GHOST_COVER);
+        assertCovered(background, AugmentingTableView.SHOWCASE_X, AugmentingTableView.SHOWCASE_Y, AugmentingTableView.SHOWCASE_SIZE, AugmentingTableView.BIG_GHOST_COVER);
+        assertEquals(List.of(), shadow(background));
+        assertLabels(labels, List.of(
+                List.of("Augmenting Table", AugmentingTableView.LABEL_COLOR), List.of("Inventory", AugmentingTableView.LABEL_COLOR),
+                List.of("Equipment", AugmentingTableView.LABEL_COLOR), List.of("Put one here", AugmentingTableView.SUB_COLOR),
+                List.of("Augment I", AugmentingTableView.LOCKED_COLOR), List.of("Locked", AugmentingTableView.LOCKED_COLOR),
+                List.of("Augment II", AugmentingTableView.LOCKED_COLOR), List.of("Locked", AugmentingTableView.LOCKED_COLOR)));
+    }
+
+    @Test
+    void aSwordOpensItsAugmentSlotAndFloatsOverAShadowInItsTiersColour() {
+        var menu = menu(new ItemStack(ModItems.INFERIUM_SWORD.get()));
+        var background = background(menu, 0);
+        var labels = labels(menu);
+        picture(menu, "augmenting_table_one_augment");
+
+        assertFrames(background, menu, true, true, false);
+        assertEquals(List.of(ModItems.INFERIUM_SWORD.get()), items(background));
+        var big = big(background).bounds();
+        assertEquals(new ScreenRectangle(AugmentingTableView.SHOWCASE_X, AugmentingTableView.SHOWCASE_Y, 48, 48), big);
+        var shadow = shadow(background);
+        assertEquals(AugmentingTableView.SHADOW_ROWS.length, shadow.size());
+        assertTrue(shadow.stream().allMatch(row -> row.col1() == ARGB.color(AugmentingTableView.SHADOW_ALPHA, AugmentingTableView.tierColor(1))));
+        assertEquals(AugmentingTableView.SHOWCASE_X + 24, (shadow.get(3).bounds().left() + shadow.get(3).bounds().right()) / 2, "centred under the item");
+        assertLabels(labels.subList(2, labels.size()), List.of(
+                List.of("Equipment", AugmentingTableView.LABEL_COLOR), List.of("Tier 1", AugmentingTableView.tierColor(1)),
+                List.of("Augment I", AugmentingTableView.LABEL_COLOR), List.of("Empty", AugmentingTableView.SUB_COLOR),
+                List.of("Augment II", AugmentingTableView.LOCKED_COLOR), List.of("Locked", AugmentingTableView.LOCKED_COLOR)));
+    }
+
+    @Test
+    void anAwakenedSupremiumSwordOpensBothAugmentSlots() {
+        var menu = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get()));
+        var background = background(menu, 0);
+        picture(menu, "augmenting_table_two_augments");
+
+        assertFrames(background, menu, true, true, true);
+        assertEquals("Tier 5", TestGui.Drawn.string(labels(menu).get(3)));
+    }
+
+    @Test
+    void anAugmentOnTheEquipmentIsInItsSlotAndNamedInItsTiersColour() {
+        var sword = new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get());
+        AugmentUtils.addAugment(sword, ModAugments.ATTACK_AOE_I, 1);
+        var menu = menu(sword);
+        var labels = labels(menu);
+        picture(menu, "augmenting_table_augment");
+
+        assertTrue(menu.getSlot(FIRST_AUGMENT).getItem().isEmpty());
+        assertEquals(ModAugments.ATTACK_AOE_I.getItem(), menu.getSlot(FIRST_AUGMENT + 1).getItem().getItem());
+        assertLabels(labels.subList(4, labels.size()), List.of(
+                List.of("Augment I", AugmentingTableView.LABEL_COLOR), List.of("Empty", AugmentingTableView.SUB_COLOR),
+                List.of("Augment II", AugmentingTableView.LABEL_COLOR), List.of(name(ModAugments.ATTACK_AOE_I), AugmentingTableView.tierColor(3))));
+    }
+
+    @Test
+    void eachTierHasItsOwnColourDarkerThanMas() {
+        var colors = new ArrayList<Integer>();
+        for (int tier = 1; tier <= 5; tier++)
+            colors.add(AugmentingTableView.tierColor(tier));
+        assertEquals(5, colors.stream().distinct().count());
+        assertEquals(0xFF993333, AugmentingTableView.tierColor(5), "MA's red at 60%");
+        assertEquals(0xFF666666, AugmentingTableView.tierColor(0), "MA's grey at 60%");
+    }
+
+    @Test
+    void aLongNameIsCutShortToFitTheScreen() {
+        var font = font();
+        int x = AugmentingTableView.labelX(menu(null).getSlot(FIRST_AUGMENT));
+        var cut = AugmentingTableView.fit(font, name(ModAugments.MINING_FATIGUE_RESISTANCE), x);
+
+        assertTrue(cut.endsWith("..."), cut);
+        assertTrue(x + font.width(cut) <= AugmentingTableView.LABEL_RIGHT, cut);
+        assertEquals("Empty", AugmentingTableView.fit(font, "Empty", x));
+    }
+
+    @Test
+    void takingTheEquipmentOutPadlocksItsSlotsAndBringsTheGhostBack() {
+        var sword = new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get());
+        AugmentUtils.addAugment(sword, ModAugments.ATTACK_AOE_I, 0);
+        var menu = menu(sword);
+        menu.getSlot(EQUIPMENT).set(ItemStack.EMPTY);
+        var background = background(menu, 0);
+        picture(menu, "augmenting_table_emptied");
+
+        assertTrue(menu.getSlot(FIRST_AUGMENT).getItem().isEmpty(), "the augment went with the sword");
+        assertFrames(background, menu, true, false, false);
+        assertEquals(List.of(ModItems.INFERIUM_PICKAXE.get(), ModItems.INFERIUM_PICKAXE.get()), items(background));
+    }
+
+    @Test
+    void theEquipmentBobsGentlyAndOnlyWhenThere() {
+        assertEquals(0, AugmentingTableView.bob(0), 1e-4);
+        assertEquals(AugmentingTableView.BOB, AugmentingTableView.bob(AugmentingTableView.BOB_PERIOD / 4), 1e-4);
+        assertEquals(-AugmentingTableView.BOB, AugmentingTableView.bob(AugmentingTableView.BOB_PERIOD * 3 / 4), 1e-4);
+        assertEquals(0, AugmentingTableView.bob(AugmentingTableView.BOB_PERIOD), 1e-4);
+
+        long up = AugmentingTableView.BOB_PERIOD * 3 / 4;
+        var sword = menu(new ItemStack(ModItems.INFERIUM_SWORD.get()));
+        assertEquals(AugmentingTableView.SHOWCASE_Y - 2, big(background(sword, up)).bounds().top());
+        var empty = menu(null);
+        assertEquals(AugmentingTableView.SHOWCASE_Y, big(background(empty, up)).bounds().top(), "the ghost stays still");
+    }
+
+    @Test
+    void labelsFramesAndTheShowcaseStayClearOfEachOtherAndInsideThePanel() {
+        var sword = new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get());
+        AugmentUtils.addAugment(sword, ModAugments.MINING_FATIGUE_RESISTANCE, 0);
+        var menu = menu(sword);
+        var boxes = new ArrayList<ScreenRectangle>();
+        for (var text : labels(menu))
+            boxes.add(text.bounds());
+        for (int i = 0; i < AugmentingTableBlockEntity.SIZE; i++)
+            boxes.add(new ScreenRectangle(menu.getSlot(i).x - 1, menu.getSlot(i).y - 1, 18, 18));
+        boxes.add(new ScreenRectangle(AugmentingTableView.SHOWCASE_X, AugmentingTableView.SHOWCASE_Y - 2, 48, 52));
+        boxes.add(new ScreenRectangle(AugmentingTableView.SHOWCASE_X + 4, AugmentingTableView.SHADOW_Y, 40, AugmentingTableView.SHADOW_ROWS.length));
+        var inventoryTop = new ScreenRectangle(7, AugmentingTableMenu.INVENTORY_Y - 1, 162, 1);
+
+        var panel = new ScreenRectangle(4, 4, 168, AugmentingTableMenu.INVENTORY_Y - 5);
+        for (var box : boxes)
+            assertTrue(box.left() >= panel.left() && box.top() >= panel.top() && box.right() <= panel.right() && box.bottom() <= panel.bottom(), box + " outside the panel");
+        boxes.add(inventoryTop);
+        for (int i = 0; i < boxes.size(); i++)
+            for (int j = i + 1; j < boxes.size(); j++)
+                assertNull(boxes.get(i).intersection(boxes.get(j)), boxes.get(i) + " overlaps " + boxes.get(j));
+    }
+
+    @Test
+    void theTableTakesEquipmentWithAugmentSlotsAndAugmentsOnly() {
+        assertTrue(AugmentingTableBlockEntity.takesEquipment(ModItems.INFERIUM_PICKAXE.get()));
+        assertTrue(AugmentingTableBlockEntity.takesEquipment(ModItems.INFERIUM_CHESTPLATE.get()));
+        assertTrue(AugmentingTableBlockEntity.takesAugment(ModAugments.ATTACK_AOE_I.getItem()));
+        assertTrue(!AugmentingTableBlockEntity.takesEquipment(net.minecraft.world.item.Items.DIAMOND_PICKAXE));
+        assertTrue(!AugmentingTableBlockEntity.takesEquipment(ModAugments.ATTACK_AOE_I.getItem()));
+        assertTrue(!AugmentingTableBlockEntity.takesAugment(com.blakebr0.mysticalagriculture.lib.ModCrops.FIRE.getEssenceItem()));
+        assertTrue(!AugmentingTableBlockEntity.takesAugment(ModItems.INFERIUM_SWORD.get()));
+    }
+
+    // --- helpers ---------------------------------------------------------------------------------------------------
+
+    private static AugmentingTableMenu menu(@Nullable ItemStack equipment) {
+        var menu = TestClient.menu(AugmentingTableMenu.class);
+        if (equipment != null)
+            menu.getSlot(EQUIPMENT).set(equipment);
+        return menu;
+    }
+
+    private static TestGui.Drawn background(AugmentingTableMenu menu, long millis) {
+        return TestGui.draw(gfx -> AugmentingTableView.extractBackground(gfx, LEFT, TOP, menu, millis));
+    }
+
+    private static List<GuiTextRenderState> labels(AugmentingTableMenu menu) {
+        return TestGui.draw(gfx -> AugmentingTableView.extractLabels(gfx, font(), Component.literal("Augmenting Table"),
+                Component.literal("Inventory"), menu)).texts();
+    }
+
+    private static List<Integer> position(AugmentingTableMenu menu, int index) {
+        return List.of(menu.getSlot(index).x, menu.getSlot(index).y);
+    }
+
+    /** Each table slot has the open or padlocked frame, in that order. */
+    private static void assertFrames(TestGui.Drawn drawn, AugmentingTableMenu menu, boolean... open) {
+        var blits = drawn.blits();
+        for (int i = 0; i < open.length; i++) {
+            var slot = menu.getSlot(i);
+            int u = open[i] ? AugmentingTableView.OPEN_FRAME_U : AugmentingTableView.LOCKED_FRAME_U;
+            int v = open[i] ? AugmentingTableView.OPEN_FRAME_V : AugmentingTableView.LOCKED_FRAME_V;
+            int index = i;
+            assertTrue(blits.stream().anyMatch(blit -> blit.x0() == slot.x - 1 && blit.y0() == slot.y - 1
+                    && Math.round(blit.u0() * 256) == u && Math.round(blit.v0() * 256) == v), "slot " + index + (open[i] ? " open" : " padlocked"));
+        }
+    }
+
+    private static void assertCovered(TestGui.Drawn drawn, int x, int y, int size, int color) {
+        assertTrue(drawn.fills().stream().anyMatch(fill -> fill.bounds().equals(new ScreenRectangle(LEFT + x, TOP + y, size, size)) && fill.col1() == color), "a cover at " + x + ", " + y);
+    }
+
+    private static void assertLabels(List<GuiTextRenderState> texts, List<List<Object>> expected) {
+        assertEquals(expected.stream().map(List::getFirst).toList(), texts.stream().map(TestGui.Drawn::string).toList());
+        for (int i = 0; i < expected.size(); i++)
+            assertEquals(expected.get(i).get(1), texts.get(i).color, "the colour of " + expected.get(i).getFirst());
+    }
+
+    private static GuiItemRenderState big(TestGui.Drawn drawn) {
+        return drawn.items().stream().filter(item -> item.bounds().width() == AugmentingTableView.SHOWCASE_SIZE).findFirst().orElseThrow();
+    }
+
+    private static List<Item> items(TestGui.Drawn drawn) {
+        return drawn.items().stream().map(TestGui.Drawn::item).toList();
+    }
+
+    private static List<ColoredRectangleRenderState> shadow(TestGui.Drawn drawn) {
+        return drawn.fills().stream().filter(fill -> fill.bounds().top() >= TOP + AugmentingTableView.SHADOW_Y && fill.bounds().height() == 1
+                && fill.bounds().width() < 48).toList();
+    }
+
+    private static String name(Augment augment) {
+        return augment.getDisplayName().getString();
+    }
+
+    private static Font font() {
+        return Minecraft.getInstance().font;
+    }
+
+    // --- pictures --------------------------------------------------------------------------------------------------
+
+    private static void picture(AugmentingTableMenu menu, String name) {
+        var picture = new BufferedImage(AugmentingTableView.WIDTH, AugmentingTableView.HEIGHT, BufferedImage.TYPE_INT_ARGB);
+        var drawn = background(menu, 0);
+        var labels = labels(menu);
+        for (var element : drawn.elements()) {
+            if (element instanceof BlitRenderState blit && TestGui.Drawn.texture(blit).equals(AugmentingTableView.TEXTURE)) {
+                int width = blit.x1() - blit.x0(), height = blit.y1() - blit.y0();
+                copy(texture, Math.round(blit.u0() * 256), Math.round(blit.v0() * 256), width, height, picture, blit.x0(), blit.y0(), 1);
+            } else if (element instanceof ColoredRectangleRenderState fill) {
+                var box = fill.bounds();
+                for (int x = box.left(); x < box.right(); x++)
+                    for (int y = box.top(); y < box.bottom(); y++)
+                        picture.setRGB(x, y, blend(picture.getRGB(x, y), fill.col1()));
+            }
+        }
+        // the items are drawn before what covers them, so put each under the covers it's in again
+        for (var item : drawn.items())
+            sprite(picture, item, drawn.fills());
+        for (var text : labels) {
+            var box = text.bounds();
+            for (int x = box.left(); x < box.right(); x++)
+                for (int y = box.top() + 2; y < box.bottom() - 2; y++)
+                    picture.setRGB(x, y, text.color);
+        }
+        try {
+            var folder = new File("build/test-screens");
+            folder.mkdirs();
+            ImageIO.write(picture, "png", new File(folder, name + ".png"));
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static void sprite(BufferedImage picture, GuiItemRenderState item, List<ColoredRectangleRenderState> fills) {
+        var id = BuiltInRegistries.ITEM.getKey(TestGui.Drawn.item(item));
+        BufferedImage sprite = null;
+        for (var folder : List.of("item/", "item/gear/", "item/augment/"))
+            if (sprite == null)
+                sprite = image("assets/" + id.getNamespace() + "/textures/" + folder + id.getPath() + ".png");
+        if (sprite == null)
+            return;
+        var box = item.bounds();
+        int scale = box.width() / 16;
+        for (int x = 0; x < box.width(); x++) {
+            for (int y = 0; y < box.height(); y++) {
+                int color = sprite.getRGB(x / scale, y / scale);
+                if (ARGB.alpha(color) == 0)
+                    continue;
+                int px = box.left() + x, py = box.top() + y;
+                for (var fill : fills)
+                    if (fill.bounds().containsPoint(px, py) && fill.bounds().width() >= 16)
+                        color = blend(color, fill.col1());
+                picture.setRGB(px, py, color);
+            }
+        }
+    }
+
+    private static int blend(int under, int over) {
+        float a = ARGB.alpha(over) / 255F;
+        return ARGB.color(255, Math.round(ARGB.red(over) * a + ARGB.red(under) * (1 - a)), Math.round(ARGB.green(over) * a + ARGB.green(under) * (1 - a)),
+                Math.round(ARGB.blue(over) * a + ARGB.blue(under) * (1 - a)));
+    }
+
+    private static void copy(BufferedImage from, int u, int v, int width, int height, BufferedImage to, int x, int y, int unused) {
+        for (int i = 0; i < width; i++)
+            for (int j = 0; j < height; j++)
+                to.setRGB(x + i, y + j, from.getRGB(u + i, v + j));
+    }
+
+    private static @Nullable BufferedImage image(String path) {
+        try (var stream = AugmentingTableViewTest.class.getClassLoader().getResourceAsStream(path)) {
+            return stream == null ? null : ImageIO.read(stream);
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+}

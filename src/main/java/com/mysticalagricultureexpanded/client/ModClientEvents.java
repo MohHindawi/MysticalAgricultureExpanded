@@ -1,5 +1,6 @@
 package com.mysticalagricultureexpanded.client;
 
+import com.mysticalagricultureexpanded.init.ModMenuTypes;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
@@ -10,6 +11,6 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 public final class ModClientEvents {
     @SubscribeEvent
     public void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
-        // event.register(ModMenuTypes.EXAMPLE.get(), ExampleScreen::new);
+        event.register(ModMenuTypes.AUGMENTING_TABLE.get(), AugmentingTableScreen::new);
     }
 }

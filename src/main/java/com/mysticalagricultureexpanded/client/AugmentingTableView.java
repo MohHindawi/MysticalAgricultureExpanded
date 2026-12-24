@@ -1,0 +1,198 @@
+package com.mysticalagricultureexpanded.client;
+
+import com.blakebr0.mysticalagriculture.api.tinkering.Augment;
+import com.blakebr0.mysticalagriculture.api.tinkering.ITinkerable;
+import com.blakebr0.mysticalagriculture.api.util.AugmentUtils;
+import com.blakebr0.mysticalagriculture.api.util.TinkerableUtils;
+import com.blakebr0.mysticalagriculture.init.ModItems;
+import com.mysticalagricultureexpanded.MysticalAgricultureExpanded;
+import com.mysticalagricultureexpanded.block.entity.AugmentingTableBlockEntity;
+import com.mysticalagricultureexpanded.menu.AugmentingTableMenu;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.Mth;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Draws the Augmenting Table's screen. On the left the equipment floats, three times its size, over a shadow in its
+ * tier's colour, bobbing gently. On the right each slot is labelled with what goes in it and what's there: the
+ * equipment's tier, or each augment's name in the colour of its tier. Augment slots the equipment doesn't have show
+ * MA's padlock; with no equipment, a greyed-out pickaxe shows what goes in.
+ */
+public final class AugmentingTableView {
+    public static final Identifier TEXTURE = MysticalAgricultureExpanded.resource("textures/gui/augmenting_table.png");
+    public static final int WIDTH = 176;
+    public static final int HEIGHT = 207;
+
+    static final int LABEL_COLOR = 0xFF404040;
+    static final int SUB_COLOR = 0xFF707070;
+    static final int LOCKED_COLOR = 0xFF8B8B8B;
+    static final int SEPARATOR_COLOR = 0xFFA0A0A0;
+    /** MA's slot inside, see-through, over a ghost item to grey it out, as Cucumber does. */
+    static final int GHOST_COVER = ARGB.color(0xAB, 0x8B8B8B);
+    /** The screen's background, see-through, over the big ghost item. */
+    static final int BIG_GHOST_COVER = ARGB.color(0xC0, 0xC6C6C6);
+    /** How dark tier colours are drawn, so they read on the screen's light grey. */
+    static final float TIER_SHADE = 0.6F;
+
+    /** The padlocked and the open slot frame in the texture, 18 by 18. */
+    static final int LOCKED_FRAME_U = 176;
+    static final int LOCKED_FRAME_V = 0;
+    static final int OPEN_FRAME_U = 176;
+    static final int OPEN_FRAME_V = 18;
+    static final int FRAME = 18;
+
+    static final int TITLE_Y = 6;
+    static final int INVENTORY_LABEL_X = 8;
+    static final int INVENTORY_LABEL_Y = HEIGHT - 94;
+    /** From a slot's item to its label, and from the label's title to the line under it. */
+    static final int LABEL_GAP = 5;
+    static final int SUB_DOWN = 10;
+    static final int LABEL_RIGHT = 168;
+    /** The line between the equipment and its augments. */
+    static final int SEPARATOR_Y = 49;
+
+    /** The big equipment: its top left, size, and how far it bobs up and down, and how long a bob takes. */
+    static final int SHOWCASE_X = 16;
+    static final int SHOWCASE_Y = 34;
+    static final int SHOWCASE_SCALE = 3;
+    static final int SHOWCASE_SIZE = 16 * SHOWCASE_SCALE;
+    static final float BOB = 2.0F;
+    static final long BOB_PERIOD = 3000L;
+    /** The shadow under it: one width per row, centred under the item. */
+    static final int SHADOW_Y = SHOWCASE_Y + SHOWCASE_SIZE + 6;
+    static final int[] SHADOW_ROWS = { 20, 32, 38, 40, 38, 32, 20 };
+    static final int SHADOW_ALPHA = 0x50;
+
+    private static final String KEY = "gui.mysticalagricultureexpanded.augmenting_table.";
+
+    private AugmentingTableView() { }
+
+    /** The pickaxe shown greyed-out while there's no equipment. */
+    public static ItemStack ghost() {
+        return new ItemStack(ModItems.INFERIUM_PICKAXE.get());
+    }
+
+    /** The texture, each slot's frame, the big equipment and its shadow, and the ghosts while it's empty. */
+    public static void extractBackground(GuiGraphicsExtractor gfx, int left, int top, AugmentingTableMenu menu, long millis) {
+        gfx.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, left, top, 0, 0, WIDTH, HEIGHT, 256, 256);
+
+        for (int i = 0; i < AugmentingTableBlockEntity.SIZE; i++) {
+            var slot = menu.getSlot(i);
+            boolean open = i == AugmentingTableBlockEntity.EQUIPMENT || slot.isActive();
+            gfx.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, left + slot.x - 1, top + slot.y - 1,
+                    open ? OPEN_FRAME_U : LOCKED_FRAME_U, open ? OPEN_FRAME_V : LOCKED_FRAME_V, FRAME, FRAME, 256, 256);
+        }
+
+        int separatorX = left + AugmentingTableMenu.EQUIPMENT_X - 1;
+        gfx.fill(separatorX, top + SEPARATOR_Y, left + LABEL_RIGHT, top + SEPARATOR_Y + 1, SEPARATOR_COLOR);
+
+        var equipment = equipment(menu);
+        float bob = bob(millis);
+        if (equipment.isEmpty()) {
+            var slot = menu.getSlot(AugmentingTableBlockEntity.EQUIPMENT);
+            gfx.fakeItem(ghost(), left + slot.x, top + slot.y);
+            gfx.fill(left + slot.x, top + slot.y, left + slot.x + 16, top + slot.y + 16, GHOST_COVER);
+            extractShowcase(gfx, left, top, ghost(), 0);
+            gfx.fill(left + SHOWCASE_X, top + SHOWCASE_Y, left + SHOWCASE_X + SHOWCASE_SIZE, top + SHOWCASE_Y + SHOWCASE_SIZE, BIG_GHOST_COVER);
+        } else {
+            extractShadow(gfx, left, top, tierColor(tier(equipment)));
+            extractShowcase(gfx, left, top, equipment, bob);
+        }
+    }
+
+    /** The title, "Inventory", and each slot's label. */
+    public static void extractLabels(GuiGraphicsExtractor gfx, Font font, Component title, Component inventory, AugmentingTableMenu menu) {
+        gfx.text(font, title, (WIDTH - font.width(title)) / 2, TITLE_Y, LABEL_COLOR, false);
+        gfx.text(font, inventory, INVENTORY_LABEL_X, INVENTORY_LABEL_Y, LABEL_COLOR, false);
+
+        var equipment = equipment(menu);
+        var equipmentSlot = menu.getSlot(AugmentingTableBlockEntity.EQUIPMENT);
+        if (equipment.isEmpty())
+            extractLabel(gfx, font, equipmentSlot, text("equipment"), LABEL_COLOR, text("put_one_here"), SUB_COLOR);
+        else
+            extractLabel(gfx, font, equipmentSlot, text("equipment"), LABEL_COLOR, text("tier", tier(equipment)), tierColor(tier(equipment)));
+
+        for (int i = 0; i < AugmentingTableBlockEntity.AUGMENT_SLOTS; i++) {
+            var slot = menu.getSlot(AugmentingTableBlockEntity.FIRST_AUGMENT + i);
+            var heading = text("augment_" + (i + 1));
+            var augment = equipment.isEmpty() ? null : AugmentUtils.getAugment(equipment, i);
+            if (!slot.isActive())
+                extractLabel(gfx, font, slot, heading, LOCKED_COLOR, text("locked"), LOCKED_COLOR);
+            else if (augment == null)
+                extractLabel(gfx, font, slot, heading, LABEL_COLOR, text("empty"), SUB_COLOR);
+            else
+                extractLabel(gfx, font, slot, heading, LABEL_COLOR, augment.getDisplayName().getString(), augmentColor(augment));
+        }
+    }
+
+    /** How far up (negative) or down the big equipment is at this time. */
+    static float bob(long millis) {
+        return BOB * Mth.sin((float) (millis % BOB_PERIOD) / BOB_PERIOD * Mth.TWO_PI);
+    }
+
+    /** A tier's colour (as MA gives it), darkened to read on the screen. */
+    static int tierColor(int tier) {
+        var color = TinkerableUtils.getColorForTier(tier).getColor();
+        return ARGB.opaque(ARGB.scaleRGB(color == null ? ChatFormatting.GRAY.getColor() : color, TIER_SHADE));
+    }
+
+    static int augmentColor(Augment augment) {
+        return tierColor(augment.getTier());
+    }
+
+    /** The text, cut short with "..." to fit between {@code x} and the screen's right edge. */
+    static String fit(Font font, String text, int x) {
+        int width = LABEL_RIGHT - x;
+        if (font.width(text) <= width)
+            return text;
+        return font.plainSubstrByWidth(text, width - font.width("...")).stripTrailing() + "...";
+    }
+
+    private static void extractLabel(GuiGraphicsExtractor gfx, Font font, Slot slot, String title, int titleColor, String sub, int subColor) {
+        int x = labelX(slot);
+        gfx.text(font, fit(font, title, x), x, slot.y, titleColor, false);
+        gfx.text(font, fit(font, sub, x), x, slot.y + SUB_DOWN, subColor, false);
+    }
+
+    static int labelX(Slot slot) {
+        return slot.x + 16 + LABEL_GAP;
+    }
+
+    private static void extractShowcase(GuiGraphicsExtractor gfx, int left, int top, ItemStack stack, float bob) {
+        gfx.pose().pushMatrix();
+        gfx.pose().translate(left + SHOWCASE_X, top + SHOWCASE_Y + bob);
+        gfx.pose().scale(SHOWCASE_SCALE, SHOWCASE_SCALE);
+        gfx.fakeItem(stack, 0, 0);
+        gfx.pose().popMatrix();
+    }
+
+    private static void extractShadow(GuiGraphicsExtractor gfx, int left, int top, int color) {
+        int center = left + SHOWCASE_X + SHOWCASE_SIZE / 2;
+        int shadow = ARGB.color(SHADOW_ALPHA, color);
+        for (int row = 0; row < SHADOW_ROWS.length; row++) {
+            int half = SHADOW_ROWS[row] / 2;
+            int y = top + SHADOW_Y + row;
+            gfx.fill(center - half, y, center + half, y + 1, shadow);
+        }
+    }
+
+    private static ItemStack equipment(AugmentingTableMenu menu) {
+        return menu.getSlot(AugmentingTableBlockEntity.EQUIPMENT).getItem();
+    }
+
+    private static int tier(ItemStack equipment) {
+        return equipment.getItem() instanceof ITinkerable tinkerable ? tinkerable.getTinkerableTier() : 0;
+    }
+
+    private static String text(String key, Object... args) {
+        return Component.translatable(KEY + key, args).getString();
+    }
+}

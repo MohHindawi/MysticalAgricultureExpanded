@@ -7,6 +7,16 @@
   "block.mysticalagricultureexpanded.dense_imperium_growth_accelerator": "Dense Imperium Growth Accelerator",
   "block.mysticalagricultureexpanded.dense_supremium_growth_accelerator": "Dense Supremium Growth Accelerator",
   "block.mysticalagricultureexpanded.dense_awakened_supremium_growth_accelerator": "Dense Awakened Supremium Growth Accelerator",
+  "block.mysticalagricultureexpanded.augmenting_table": "Augmenting Table",
+
+  "container.mysticalagricultureexpanded.augmenting_table": "Augmenting Table",
+  "gui.mysticalagricultureexpanded.augmenting_table.equipment": "Equipment",
+  "gui.mysticalagricultureexpanded.augmenting_table.put_one_here": "Put one here",
+  "gui.mysticalagricultureexpanded.augmenting_table.tier": "Tier %s",
+  "gui.mysticalagricultureexpanded.augmenting_table.augment_1": "Augment I",
+  "gui.mysticalagricultureexpanded.augmenting_table.augment_2": "Augment II",
+  "gui.mysticalagricultureexpanded.augmenting_table.empty": "Empty",
+  "gui.mysticalagricultureexpanded.augmenting_table.locked": "Locked",
 
   "tooltip.mysticalagricultureexpanded.dense_growth_accelerator": "Grows the plant above it %s as fast as a Growth Accelerator.",
   "tooltip.mysticalagricultureexpanded.dense_growth_accelerator_range": "Range: %s Blocks",

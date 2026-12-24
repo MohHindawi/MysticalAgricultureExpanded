@@ -17,6 +17,13 @@ blocks. They light up while a plant is in range.
 
 ![The six Dense Growth Accelerators, Inferium to Awakened Supremium, lit, with ranges 1 to 6](docs/images/dense-showcase.png)
 
+### [Augmenting Table](docs/augmenting-table.md)
+
+Puts augments on tools and armor and takes them off, like MA's Tinkering Table without the elemental essence. It
+takes only equipment with augment slots, and augments. Crafted from three Prudentium Ingots over two Soulium Dust and
+four Stone. The screen shows the equipment large, the name of each augment on it in its tier's colour, and a padlock
+on the slots it doesn't have.
+
 ## [Performance and behavior changes](docs/performance-and-behavior-changes.md)
 
 Changes to existing blocks of Mystical Agriculture and Mystical Automation. Each one has its own config option.
@@ -256,6 +263,9 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 	hideTable = true                  # no recipe, not in the creative tab or JEI
 	rearrangeScreen = true            # item left, slots in rows, no arrows
 
+[AugmentingTable]
+	enabled = true                    # the table on/off
+
 [AwakenedSupremiumColor]
 	enabled = true                    # orange values in Awakened Supremium tooltips
 	color = "#E28400"
@@ -269,6 +279,7 @@ working.
 **Features**
 
 - [Dense Growth Accelerators](docs/dense-growth-accelerators.md)
+- [Augmenting Table](docs/augmenting-table.md)
 
 **Performance and behavior changes**
 
