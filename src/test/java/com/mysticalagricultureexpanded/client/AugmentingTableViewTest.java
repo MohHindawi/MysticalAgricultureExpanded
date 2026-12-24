@@ -33,6 +33,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -155,7 +156,9 @@ class AugmentingTableViewTest {
             assertEquals(name(augment), String.join(" ", wrapped.lines()));
             for (var line : wrapped.lines())
                 assertTrue(x + font.width(line) <= AugmentingTableView.LABEL_RIGHT, line);
+            assertFalse(wrapped.lines().size() > 1 && wrapped.lines().getLast().matches("[IVX]+"), "a numeral alone on a line: " + wrapped.lines());
         }
+        assertEquals(List.of("Health", "Boost I"), AugmentingTableView.wrap(font, name(ModAugments.HEALTH_BOOST_I), x).lines());
         assertEquals(List.of("Mining Fatigue", "Resistance"), AugmentingTableView.wrap(font, name(ModAugments.MINING_FATIGUE_RESISTANCE), x).lines());
         assertEquals(List.of("Empty"), AugmentingTableView.wrap(font, "Empty", x).lines());
     }

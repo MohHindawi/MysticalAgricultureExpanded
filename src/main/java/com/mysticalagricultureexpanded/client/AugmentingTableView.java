@@ -22,6 +22,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -164,10 +165,28 @@ public final class AugmentingTableView {
     static Wrapped wrap(Font font, String text, int x) {
         int width = LABEL_RIGHT - x;
         for (float scale = 1.0F; ; scale -= SHRINK_STEP) {
-            var lines = font.getSplitter().splitLines(text, (int) (width / scale), Style.EMPTY).stream().map(line -> line.getString().strip()).toList();
+            int room = (int) (width / scale);
+            var lines = font.getSplitter().splitLines(text, room, Style.EMPTY).stream().map(line -> line.getString().strip()).toList();
             if (lines.size() <= SUB_LINES || scale <= SHRINK_STEP)
-                return new Wrapped(lines, scale);
+                return new Wrapped(keepLastWordCompany(font, lines, room), scale);
         }
+    }
+
+    /** Moves a word down onto the last line if it's alone there, so "Health Boost I" wraps as "Health", "Boost I". */
+    private static List<String> keepLastWordCompany(Font font, List<String> lines, int room) {
+        if (lines.size() < 2 || lines.getLast().contains(" "))
+            return lines;
+        var before = lines.get(lines.size() - 2);
+        int space = before.lastIndexOf(' ');
+        if (space < 0)
+            return lines;
+        var last = before.substring(space + 1) + " " + lines.getLast();
+        if (font.width(last) > room)
+            return lines;
+        var moved = new ArrayList<>(lines.subList(0, lines.size() - 2));
+        moved.add(before.substring(0, space));
+        moved.add(last);
+        return moved;
     }
 
     private static void extractLabel(GuiGraphicsExtractor gfx, Font font, Slot slot, String title, int titleColor, String sub, int subColor) {
