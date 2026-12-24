@@ -26,8 +26,6 @@ public final class ModConfigs {
 
     public static final ModConfigSpec COMMON;
 
-    public static final ModConfigSpec.BooleanValue DEBUG_LOGGING;
-
     public static final ModConfigSpec.BooleanValue GROWTH_ACCELERATOR_CHANGES_ENABLED;
     public static final ModConfigSpec.BooleanValue GROWTH_ACCELERATOR_GROUP_RUNS;
     public static final ModConfigSpec.BooleanValue GROWTH_ACCELERATOR_SKIP_GROWN_PLANTS;
@@ -69,12 +67,6 @@ public final class ModConfigs {
 
     static {
         final var common = new ModConfigSpec.Builder();
-
-        common.comment("General configuration options.").push("General");
-        DEBUG_LOGGING = common
-                .comment("Log extra information about what Mystical Agriculture: Expanded registers and integrates with.")
-                .define("debugLogging", false);
-        common.pop();
 
         common.comment("Performance and quality-of-life changes to Mystical Agriculture's own Growth Accelerators. Growth",
                         "speed is unchanged.")

@@ -8,7 +8,6 @@ and its players the same file. Every value is commented and range-checked in the
 
 | Key | Default | What it does |
 |---|---|---|
-| `General.debugLogging` | `false` | Extra logging |
 | `GrowthAccelerators.enabled` | `true` | Master switch for the [changes to MA's Growth Accelerators](growth-accelerator-changes.md). Off = they tick exactly as in MA, apart from `overrideNormalAccelerators` |
 | `GrowthAccelerators.groupRuns` | `true` | An unbroken run is ticked as one unit by its top block |
 | `GrowthAccelerators.skipGrownPlants` | `true` | No random ticks for fully grown plants |

@@ -13,8 +13,8 @@ import java.util.function.IntSupplier;
 
 /**
  * The fuel left from the item burning, shown while the mouse is over the empty fuel slot, for {@link MachineScreenLayout}
- * in place of Cucumber's flame widget, which shows the same over the flame. Draws nothing, and lets clicks through to
- * the slot under it.
+ * in place of Cucumber's flame widget, which shows the same over the flame. Shows nothing with no fuel left, like MA's
+ * own screens. Draws nothing, and lets clicks through to the slot under it.
  */
 public final class FuelTooltipWidget extends AbstractWidget {
     private final @Nullable Slot fuel;
@@ -29,8 +29,12 @@ public final class FuelTooltipWidget extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTicks) {
-        if (this.isHovered() && (this.fuel == null || !this.fuel.hasItem()))
-            gfx.setTooltipForNextFrame(Minecraft.getInstance().font, Formatting.energy(this.fuelLeft.getAsInt()), mouseX, mouseY);
+        if (!this.isHovered() || (this.fuel != null && this.fuel.hasItem()))
+            return;
+
+        var left = this.fuelLeft.getAsInt();
+        if (left > 0)
+            gfx.setTooltipForNextFrame(Minecraft.getInstance().font, Formatting.energy(left), mouseX, mouseY);
     }
 
     @Override

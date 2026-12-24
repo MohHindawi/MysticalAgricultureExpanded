@@ -43,6 +43,13 @@ class FuelTooltipWidgetTest {
     }
 
     @Test
+    void showsNothingWithNoFuelLeft() {
+        var empty = new FuelTooltipWidget(X, Y, 18, new Slot(new SimpleContainer(1), 0, 0, 0), () -> 0);
+        assertEquals(List.of(), TestGui.draw(empty, X + 4, Y + 4).tooltip());
+        assertEquals(List.of(), TestGui.draw(new FuelTooltipWidget(X, Y, 18, null, () -> 0), X + 4, Y + 4).tooltip());
+    }
+
+    @Test
     void showsNothingUnlessHovered() {
         assertEquals(List.of(), TestGui.draw(widget(null), X + 18, Y + 4).tooltip());
     }

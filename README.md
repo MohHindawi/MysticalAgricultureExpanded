@@ -144,7 +144,7 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
 
   ![The Infuser's essence row before and after, without Mystical Agradditions and with Imperium selected. Mystical Automation: six essence slots, Inferium to Supremium and an empty Insanium slot it can't use, with the selected essence's button in black. MA: Expanded: the row ends at Supremium, with the selected essence's button in green](docs/images/infuser-screen.png)
 
-- **Empty fuel slot**: shows a coal outline, and the fuel left on hover.
+- **Empty fuel slot**: shows a coal outline, and the fuel left on hover while something is burning.
 - **Matching titles**: the Enchanter and Tinkering Table titles line up with the machines'.
 
 #### [Performance](docs/performance-and-behavior-changes.md#machines)

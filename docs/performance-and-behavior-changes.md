@@ -330,8 +330,8 @@ The screens of MA's Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infus
 are rearranged: the energy bar is shorter and sits above the fuel slot in a column on the left, the title lines up
 with the top of the bar, and the machine's own slots, progress arrow and output are centred in the space left and
 moved up under the title. The screens get 16 rows shorter (the Harvester's 19), and the player's inventory moves up
-with them. The burn flame is left out; an empty fuel slot shows a coal outline instead, and hovering it shows the fuel left, as the
-flame did. JEI's recipe click areas move with the arrows. The upgrade slot stays where it was.
+with them. The burn flame is left out; an empty fuel slot shows a coal outline instead, and hovering it shows the fuel left while
+something is burning, as the flame did. JEI's recipe click areas move with the arrows. The upgrade slot stays where it was.
 
 With Mystical Automation installed, its Farmer, Fertilizer, Infuser, Crafter, Infusion Altarnator, Awakening
 Altarnator and Enchanternator get the same layout. Their progress bars, the Infuser's essence selection and the
