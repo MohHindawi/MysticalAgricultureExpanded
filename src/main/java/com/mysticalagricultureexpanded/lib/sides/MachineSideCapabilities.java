@@ -27,14 +27,11 @@ import java.util.stream.Collectors;
  * Puts each configured side of a machine between it and the pipes and cables next to it. Once every mod has
  * registered its item providers, each machine's providers are replaced by one {@link SidedProvider} that asks them
  * itself: for sides left on {@link SideMode#DEFAULT} it gives what they give, so those work exactly as before.
- * <p>
- * With {@code Machines.spreadInputs}, the handlers of machines whose recipes can need the same item in several slots
- * are wrapped in a {@link SpreadInputHandler}, configured sides or not.
  */
 public final class MachineSideCapabilities {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onRegisterCapabilities(RegisterCapabilitiesEvent event) {
-        if (!ModConfigs.machinesSideConfiguration() && !ModConfigs.machinesSpreadInputs())
+        if (!ModConfigs.machinesSideConfiguration())
             return;
 
         Set<Class<? extends Block>> machines = RedstoneMachines.all().stream()
@@ -56,25 +53,20 @@ public final class MachineSideCapabilities {
         @Override
         public @Nullable ResourceHandler<ItemResource> getCapability(Level level, BlockPos pos, BlockState state,
                                                                      @Nullable BlockEntity tile, @Nullable Direction side) {
-            var slots = tile == null ? null : SidedMachines.slotsOf(tile);
-            if (slots == null || !(tile instanceof BaseInventoryTileEntity machine))
+            if (side == null || !(tile instanceof BaseInventoryTileEntity machine))
                 return this.original(level, pos, state, tile, side);
 
-            if (side == null || !ModConfigs.machinesSideConfiguration())
-                return spread(this.original(level, pos, state, tile, side), slots);
+            var slots = SidedMachines.slotsOf(tile);
+            if (slots == null)
+                return this.original(level, pos, state, tile, side);
 
             var mode = MachineSides.config(tile).mode(RelativeSide.of(side, MachineSides.facing(state)));
             return switch (mode) {
-                case DEFAULT -> spread(this.original(level, pos, state, tile, side), slots);
+                case DEFAULT -> this.original(level, pos, state, tile, side);
                 case NONE -> null;
                 default -> MachineSides.state(tile).handler(mode, () -> new SideItemHandler(tile, machine.getInventory(), slots, mode,
-                        spread(this.original(level, pos, state, tile, Direction.UP), slots),
-                        spread(this.original(level, pos, state, tile, Direction.NORTH), slots)));
+                        this.original(level, pos, state, tile, Direction.UP), this.original(level, pos, state, tile, Direction.NORTH)));
             };
-        }
-
-        private static @Nullable ResourceHandler<ItemResource> spread(@Nullable ResourceHandler<ItemResource> handler, MachineSlots slots) {
-            return handler != null && slots.spreadsInputs() && ModConfigs.machinesSpreadInputs() ? new SpreadInputHandler(handler, slots) : handler;
         }
 
         private @Nullable ResourceHandler<ItemResource> original(Level level, BlockPos pos, BlockState state,
