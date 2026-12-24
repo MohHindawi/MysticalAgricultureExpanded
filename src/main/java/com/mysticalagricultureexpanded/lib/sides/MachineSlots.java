@@ -17,13 +17,15 @@ public final class MachineSlots {
 
     private final int[] roles;
     private final @Nullable Predicate<ItemStack> inputFilter;
+    private final boolean spreadsInputs;
     private final boolean hasInputs;
     private final boolean hasFuel;
     private final boolean hasOutputs;
 
-    private MachineSlots(int[] roles, @Nullable Predicate<ItemStack> inputFilter) {
+    private MachineSlots(int[] roles, @Nullable Predicate<ItemStack> inputFilter, boolean spreadsInputs) {
         this.roles = roles;
         this.inputFilter = inputFilter;
+        this.spreadsInputs = spreadsInputs;
         this.hasInputs = this.any(INPUT);
         this.hasFuel = this.any(FUEL);
         this.hasOutputs = this.any(OUTPUT);
@@ -69,6 +71,14 @@ public final class MachineSlots {
         return this.inputFilter == null || this.inputFilter.test(stack);
     }
 
+    /**
+     * Whether items going in should be spread over the input slots ({@link SpreadInputHandler}): machines whose recipes
+     * can need the same item in several slots, one per slot.
+     */
+    public boolean spreadsInputs() {
+        return this.spreadsInputs;
+    }
+
     /** Whether the machine has anything for a side in this mode to do. */
     public boolean supports(SideMode mode) {
         return switch (mode) {
@@ -91,6 +101,7 @@ public final class MachineSlots {
     public static final class Builder {
         private final int[] roles;
         private @Nullable Predicate<ItemStack> inputFilter;
+        private boolean spreadsInputs;
 
         private Builder(int size) {
             this.roles = new int[size];
@@ -121,8 +132,13 @@ public final class MachineSlots {
             return this;
         }
 
+        public Builder spreadInputs() {
+            this.spreadsInputs = true;
+            return this;
+        }
+
         public MachineSlots build() {
-            return new MachineSlots(this.roles.clone(), this.inputFilter);
+            return new MachineSlots(this.roles.clone(), this.inputFilter, this.spreadsInputs);
         }
 
         private Builder add(int role, int... slots) {

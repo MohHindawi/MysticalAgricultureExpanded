@@ -31,6 +31,7 @@ Changes to existing blocks of Mystical Agriculture and Mystical Automation. Each
 | [Upgrade effects](#upgrade-effects) | Behavior | Machine upgrades, in the 13 machines that take one |
 | [Machine sides](#machine-sides) | Behavior | 13 machines of MA and Mystical Automation |
 | [Auto-input and auto-output](#auto-input-and-auto-output) | Behavior | 13 machines of MA and Mystical Automation |
+| [Spread inputs](#spread-inputs) | Behavior | Mystical Automation's Crafter, Infusion Altarnator, Awakening Altarnator, Enchanternator |
 | [Screen layout](#screen-layout) | Behavior | Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner, Harvester, Enchanter, Tinkering Table, and Mystical Automation's Farmer, Fertilizer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator, Enchanternator |
 | [No per-tick client updates](#performance) | Performance | Harvester, Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Soulium Spawner |
 | [Cached redstone signal](#performance) | Performance | Machines whose work depends on redstone |
@@ -132,6 +133,12 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
 - **Cheap**: machines move items on different ticks, skip sides with nothing to do, wait longer while idle, and
   between two machines only the one pushing moves the items.
 
+#### [Spread inputs](docs/performance-and-behavior-changes.md#spread-inputs)
+
+- **No waiting for whole stacks**: hoppers, pipes and auto-input spread what they put into the Crafter, Infusion
+  Altarnator, Awakening Altarnator and Enchanternator over every slot that takes it, the emptiest first, instead of
+  filling the first one. An Altarnator recipe with the same essence on four pedestals starts after 4 items, not 193.
+
 #### [Screen layout](docs/performance-and-behavior-changes.md#screen-layout)
 
 ![The Essence Furnace screen before and after. Mystical Agriculture: 176 by 194, a tall energy bar on the left, the fuel slot under a flame, the slots low in the middle. MA: Expanded: 16 rows shorter, a shorter energy bar above an empty fuel slot with a coal outline, the slots, arrow and output centred and moved up under the title, the inventory moved up with them](docs/images/screen-layout.png)
@@ -228,6 +235,7 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 	cacheRedstoneSignal = true
 	showWorkingArea = true            # tab that shows a machine's area in the world
 	showUpgradeEffects = true         # upgrade tooltips show what they do on the open machine
+	spreadInputs = true               # Crafter and Altarnators: items spread over the slots that take them
 	sideConfiguration = true          # Sides tab: what each side lets in and out
 	autoTransfer = true               # Auto-Input and Auto-Output switches
 	autoTransferInterval = 20         # ticks between item moves

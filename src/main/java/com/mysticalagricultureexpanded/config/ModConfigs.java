@@ -52,6 +52,7 @@ public final class ModConfigs {
     public static final ModConfigSpec.BooleanValue MACHINE_CACHE_REDSTONE_SIGNAL;
     public static final ModConfigSpec.BooleanValue MACHINE_SHOW_WORKING_AREA;
     public static final ModConfigSpec.BooleanValue MACHINE_SHOW_UPGRADE_EFFECTS;
+    public static final ModConfigSpec.BooleanValue MACHINE_SPREAD_INPUTS;
     public static final ModConfigSpec.BooleanValue MACHINE_SIDE_CONFIGURATION;
     public static final ModConfigSpec.BooleanValue MACHINE_AUTO_TRANSFER;
     public static final ModConfigSpec.IntValue MACHINE_AUTO_TRANSFER_INTERVAL;
@@ -195,6 +196,13 @@ public final class ModConfigs {
                         "have none. The empty upgrade slot shows the machine's stats without an upgrade. Only changes",
                         "how tooltips look, so it can differ between a server and its players.")
                 .define("showUpgradeEffects", true);
+        MACHINE_SPREAD_INPUTS = common
+                .comment("Items that hoppers, pipes and auto-input put into Mystical Automation's Crafter, Infusion",
+                        "Altarnator, Awakening Altarnator and Enchanternator are spread over the input slots that take them,",
+                        "the emptiest first, instead of filling the first of those slots. Their recipes often need the same",
+                        "item in several slots, one each per craft, so filling the first one made them wait for whole",
+                        "stacks before crafting.")
+                .define("spreadInputs", true);
         MACHINE_SIDE_CONFIGURATION = common
                 .comment("Adds a Sides tab to the screens of MA's and Mystical Automation's fuel-powered machines, showing",
                         "the machine in 3D. Clicking a side sets what it lets in and out: inputs, fuel, outputs, inputs",
@@ -368,6 +376,11 @@ public final class ModConfigs {
     /** Whether machine upgrade tooltips show what they do on the open machine (see {@code UpgradeTooltips}). */
     public static boolean machinesShowUpgradeEffects() {
         return MACHINE_CHANGES_ENABLED.get() && MACHINE_SHOW_UPGRADE_EFFECTS.get();
+    }
+
+    /** Whether items going into a machine through its item handlers are spread over its input slots (see {@code SpreadInputHandler}). */
+    public static boolean machinesSpreadInputs() {
+        return MACHINE_CHANGES_ENABLED.get() && MACHINE_SPREAD_INPUTS.get();
     }
 
     /** Whether machine sides can be configured (see {@code MachineSides}). */

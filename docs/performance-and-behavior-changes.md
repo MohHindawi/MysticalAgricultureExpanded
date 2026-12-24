@@ -22,6 +22,7 @@ grow or are harvested.
 | Upgrade effects | Behavior | Machine upgrades, in the screens of the 13 machines that take one | `Machines.showUpgradeEffects` | [Below](#upgrade-effects) |
 | Machine sides | Behavior | The 13 fuel-powered machines of MA and Mystical Automation | `Machines.sideConfiguration` | [Below](#machine-sides) |
 | Auto-input and auto-output | Behavior | The 13 fuel-powered machines of MA and Mystical Automation | `Machines.autoTransfer`, `autoTransferInterval`, `autoInputItems`, `autoOutputItems`, `autoTransferScalesWithUpgrades` | [Below](#auto-input-and-auto-output) |
+| Spread inputs | Behavior | Mystical Automation's Crafter, Infusion Altarnator, Awakening Altarnator and Enchanternator | `Machines.spreadInputs` | [Below](#spread-inputs) |
 | Awakened Supremium color | Behavior | MA's Awakened Supremium items and blocks, and the Dense Awakened Supremium Growth Accelerator | `AwakenedSupremiumColor.enabled`, `color` | [Below](#awakened-supremium-color) |
 
 The `GrowthAccelerators` options sit under one master switch, `GrowthAccelerators.enabled`, and the `Machines` ones
@@ -321,6 +322,21 @@ The switches only show when the server has this option on.
 
 Options: `Machines.autoTransfer`, `autoTransferInterval`, `autoInputItems`, `autoOutputItems`,
 `autoTransferScalesWithUpgrades`.
+
+### Spread inputs
+
+Mystical Automation's Crafter, Infusion Altarnator, Awakening Altarnator and Enchanternator have a recipe grid: an
+item set in each slot of it says what the input slot under it takes. Their recipes often need the same item in
+several slots, one in each per craft, like an Infusion Altarnator recipe with the same essence on four pedestals.
+Hoppers, pipes and auto-input fill the first slot that takes an item before trying the next, so that machine waited for
+three full stacks and one more item before its first craft, with 193 items stuck in it.
+
+With this mod, items going in are spread over every input slot that takes them, one at a time into the one with the
+fewest: 8 iron for four iron slots puts 2 in each, and the machine starts once each slot has one. Slots that are full or
+set to another item are skipped, and fuel goes in as before. This works through every side, configured or on Default,
+and without `sideConfiguration`. Putting items in by hand is unchanged.
+
+Option: `Machines.spreadInputs`.
 
 ### Screen layout
 
