@@ -19,7 +19,7 @@ import java.util.List;
 /**
  * With {@code TinkeringTable.rearrangeScreen}, lays out MA's Tinkering Table screen anew: the item on the left in its
  * big box, its augment slots side by side right of it at the top under an Augments heading, and the four elemental
- * essence slots in a row under them, headed "Essences (WIP)". The arrows go, and the title moves to the left. The
+ * essence slots in a row under them, headed "Essences (WIP)". The arrows go. The
  * screen's middle is redrawn from parts of MA's own texture, padlocked frames and all, and MA then draws its plain slot
  * over each open one where the slot now is.
  */
@@ -27,8 +27,6 @@ public final class TinkeringTableLayout {
     public static final Identifier TEXTURE = MysticalAgriculture.resource("textures/gui/tinkering_table.png");
 
     static final int COLOR = 0xFF404040;
-    /** Left edge of the labels, as of MA's "Inventory". */
-    public static final int LABEL_X = 8;
 
     /** The 26 by 26 box round the item slot in MA's texture, and the item's place in it. */
     static final int BOX_U = 75;

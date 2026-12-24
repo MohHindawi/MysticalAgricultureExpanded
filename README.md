@@ -163,10 +163,10 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
 
 ### [Tinkering Table](docs/performance-and-behavior-changes.md#tinkering-table)
 
-![The Tinkering Table's screen. In Mystical Agriculture, an Awakened Supremium Sword sits in the middle, with the four padlocked elemental essence slots in a column on the left, the two augment slots on the right, and an arrow pointing at the sword from each side. In MA: Expanded the item is on the left in its box, its two augment slots side by side right of it at the top under the heading Augments, and the four essence slots in a row under them under the heading Essences (WIP); there are no arrows and the title is on the left. An Inferium Staff opens all four essence slots and the first augment slot, the second padlocked; the Awakened Supremium Sword opens both augment slots, the essence slots padlocked](docs/images/tinkering-table.png)
+![The Tinkering Table's screen. In Mystical Agriculture, an Awakened Supremium Sword sits in the middle, with the four padlocked elemental essence slots in a column on the left, the two augment slots on the right, and an arrow pointing at the sword from each side. In MA: Expanded the item is on the left in its box, its two augment slots side by side right of it at the top under the heading Augments, and the four essence slots in a row under them under the heading Essences (WIP); there are no arrows. An Inferium Staff opens all four essence slots and the first augment slot, the second padlocked; the Awakened Supremium Sword opens both augment slots, the essence slots padlocked](docs/images/tinkering-table.png)
 
 - **New layout**: the item on the left, its augment slots side by side at the top right under Augments, the essence
-  slots in a row under them, no arrows, the title on the left. Padlocked slots still show.
+  slots in a row under them, no arrows. Padlocked slots still show.
 - **No hidden essence**: shift-clicked essence no longer goes into padlocked slots, out of sight.
 - **No useless items**: items with no augment slots that take no essence can't be put in the table.
 

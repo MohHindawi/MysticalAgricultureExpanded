@@ -247,8 +247,7 @@ public final class ModConfigs {
         TINKERING_TABLE_REARRANGE_SCREEN = common
                 .comment("Lays out the screen anew: the item on the left, its augment slots side by side right of it at",
                         "the top under an Augments heading, and the four elemental essence slots in a row under them. The",
-                        "arrows go and the title moves to the left. Only changes how the screen looks, so each player's",
-                        "config decides.")
+                        "arrows go. Only changes how the screen looks, so each player's config decides.")
                 .define("rearrangeScreen", true);
         common.pop();
 

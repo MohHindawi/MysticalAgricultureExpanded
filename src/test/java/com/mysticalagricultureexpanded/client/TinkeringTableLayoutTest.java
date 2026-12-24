@@ -178,7 +178,7 @@ class TinkeringTableLayoutTest {
     void headingsAndSlotsStayClearOfEachOtherTheTitleAndTheInventory() {
         var menu = arranged(null);
         var boxes = new ArrayList<ScreenRectangle>();
-        boxes.add(new ScreenRectangle(TinkeringTableLayout.LABEL_X, TITLE_Y, width("Tinkering Table"), font().lineHeight - 1));
+        boxes.add(new ScreenRectangle((WIDTH - width("Tinkering Table")) / 2, TITLE_Y, width("Tinkering Table"), font().lineHeight - 1));
         boxes.add(new ScreenRectangle(8, INVENTORY_LABEL_Y, width("Inventory"), font().lineHeight - 1));
         for (var text : headings())
             boxes.add(new ScreenRectangle(text.x, text.y, width(TestGui.Drawn.string(text)), font().lineHeight - 1));
