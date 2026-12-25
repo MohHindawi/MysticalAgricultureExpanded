@@ -1,0 +1,20 @@
+package com.mysticalagricultureexpanded.client;
+
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * An armor piece worn by an armor stand on a screen, in {@code slot}, the stand turned {@code angle} degrees about its
+ * upright axis and drawn {@code scale} pixels to the block, centred in the box from ({@code x0}, {@code y0}) to
+ * ({@code x1}, {@code y1}). Drawn by {@link WornArmorRenderer}.
+ */
+public record WornArmorRenderState(ItemStack stack, EquipmentSlot slot, float angle, float scale, int x0, int y0, int x1, int y1,
+        @Nullable ScreenRectangle scissorArea, @Nullable ScreenRectangle bounds) implements PictureInPictureRenderState {
+    public WornArmorRenderState(ItemStack stack, EquipmentSlot slot, float angle, float scale, ScreenRectangle box, @Nullable ScreenRectangle scissorArea) {
+        this(stack, slot, angle, scale, box.left(), box.top(), box.right(), box.bottom(), scissorArea,
+                PictureInPictureRenderState.getBounds(box.left(), box.top(), box.right(), box.bottom(), scissorArea));
+    }
+}

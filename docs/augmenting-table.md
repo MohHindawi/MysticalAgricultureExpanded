@@ -23,8 +23,8 @@ when it is taken out of the table. Breaking the table drops the equipment with i
 
 ## The screen
 
-- The equipment shows large on the left, in 3D as it looks in the world, turning slowly over a shadow in its tier's
-  colour. While the table is empty, a still grey pickaxe shows there instead, and in the equipment slot, in no tier's
+- The equipment shows large on the left, turning slowly over a shadow in its tier's colour. Armor is worn by an
+  armor stand, as it would be on a player. Anything else, tools and weapons, shows in 3D as it looks in the world. While the table is empty, a still grey pickaxe shows there instead, and in the equipment slot, in no tier's
   colour.
 - Right of it are the equipment slot, under the heading Equipment, and the two augment slots, under Augment I and
   Augment II, with the same padlock and augment placeholders as Mystical Agriculture's table.

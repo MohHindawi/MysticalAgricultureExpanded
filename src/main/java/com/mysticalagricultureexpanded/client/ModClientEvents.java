@@ -25,5 +25,6 @@ public final class ModClientEvents {
     @SubscribeEvent
     public void onRegisterPictureInPictureRenderers(RegisterPictureInPictureRenderersEvent event) {
         event.register(SpinningItemRenderState.class, SpinningItemRenderer::new);
+        event.register(WornArmorRenderState.class, WornArmorRenderer::new);
     }
 }

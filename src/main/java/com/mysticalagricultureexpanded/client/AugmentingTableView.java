@@ -11,14 +11,17 @@ import com.mysticalagricultureexpanded.config.ModConfigs;
 import com.mysticalagricultureexpanded.lib.UnfillableAugmentSlots;
 import com.mysticalagricultureexpanded.menu.AugmentingTableMenu;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -28,8 +31,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Draws the Augmenting Table's screen. On the left the equipment spins in 3D, three times its size, over a shadow in
- * its tier's colour. On the right each slot is labelled with what goes in it and what's there: the
+ * Draws the Augmenting Table's screen. On the left the equipment turns slowly over a shadow in its tier's colour:
+ * armor worn by an armor stand, anything else in 3D, three times its size. On the right each slot is labelled with what goes in it and what's there: the
  * equipment's tier, or each augment's name in the colour of its tier. Augment slots the equipment doesn't have show
  * MA's padlock; with no equipment, a greyed-out pickaxe shows what goes in.
  */
@@ -89,6 +92,10 @@ public final class AugmentingTableView {
     static final int SHADOW_Y = SHOWCASE_Y + SHOWCASE_SIZE + 6;
     static final int[] SHADOW_ROWS = { 20, 32, 38, 40, 38, 32, 20 };
     static final int SHADOW_ALPHA = 0x50;
+    /** Armor on an armor stand instead: the box the stand turns in, its size to the block, and its shadow, under its feet. */
+    static final ScreenRectangle WORN_BOX = new ScreenRectangle(SHOWCASE_X, 16, SHOWCASE_SIZE, 76);
+    static final float WORN_SCALE = 35.0F;
+    static final int WORN_SHADOW_Y = 87;
 
     private static final String KEY = "gui.mysticalagricultureexpanded.augmenting_table.";
 
@@ -123,8 +130,13 @@ public final class AugmentingTableView {
             extractGhost(gfx, left + SHOWCASE_X, top + SHOWCASE_Y, SHOWCASE_SCALE);
             gfx.fill(left + SHOWCASE_X, top + SHOWCASE_Y, left + SHOWCASE_X + SHOWCASE_SIZE, top + SHOWCASE_Y + SHOWCASE_SIZE, BIG_GHOST_COVER);
         } else {
-            extractShadow(gfx, left, top, tierColor(tier(equipment)));
-            extractShowcase(gfx, left, top, equipment, spin(millis));
+            var worn = wornSlot(equipment);
+            extractShadow(gfx, left, top + (worn == null ? SHADOW_Y : WORN_SHADOW_Y), tierColor(tier(equipment)));
+            if (worn == null)
+                extractShowcase(gfx, left, top, equipment, spin(millis));
+            else
+                gfx.submitPictureInPictureRenderState(new WornArmorRenderState(equipment.copy(), worn, spin(millis), WORN_SCALE,
+                        new ScreenRectangle(left + WORN_BOX.left(), top + WORN_BOX.top(), WORN_BOX.width(), WORN_BOX.height()), gfx.peekScissorStack()));
         }
     }
 
@@ -206,6 +218,14 @@ public final class AugmentingTableView {
 
     private static Component augmentLine(Augment augment) {
         return Component.literal("  ").append(augment.getDisplayName().withColor(augmentColor(augment)));
+    }
+
+    /** The slot an armor piece is worn in, if it's one an armor stand can wear and show; nothing for anything else. */
+    static @Nullable EquipmentSlot wornSlot(ItemStack stack) {
+        var equippable = stack.get(DataComponents.EQUIPPABLE);
+        if (equippable == null || equippable.slot().getType() != EquipmentSlot.Type.HUMANOID_ARMOR || equippable.assetId().isEmpty())
+            return null;
+        return equippable.slot();
     }
 
     /** How far the big equipment has turned at this time, in degrees. */
@@ -321,12 +341,13 @@ public final class AugmentingTableView {
         gfx.pose().popMatrix();
     }
 
+    /** The equipment's shadow, from {@code top} down. */
     private static void extractShadow(GuiGraphicsExtractor gfx, int left, int top, int color) {
         int center = left + SHOWCASE_X + SHOWCASE_SIZE / 2;
         int shadow = ARGB.color(SHADOW_ALPHA, color);
         for (int row = 0; row < SHADOW_ROWS.length; row++) {
             int half = SHADOW_ROWS[row] / 2;
-            int y = top + SHADOW_Y + row;
+            int y = top + row;
             gfx.fill(center - half, y, center + half, y + 1, shadow);
         }
     }

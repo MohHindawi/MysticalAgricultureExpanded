@@ -97,7 +97,7 @@ class AugmentingTableViewTest {
     }
 
     @Test
-    void aHelmetOpensItsAugmentSlotAndSpinsOverAShadowInItsTiersColour() {
+    void aHelmetOpensItsAugmentSlotAndIsWornOverAShadowInItsTiersColour() {
         var menu = menu(new ItemStack(ModItems.INFERIUM_HELMET.get()));
         var background = background(menu, 0);
         var labels = labels(menu);
@@ -105,10 +105,7 @@ class AugmentingTableViewTest {
 
         assertFrames(background, menu, true, true, false);
         assertEquals(List.of(), items(background), "not as a flat item");
-        var spinning = spinning(background);
-        assertEquals(ModItems.INFERIUM_HELMET.get(), spinning.stack().getItem());
-        assertEquals(new ScreenRectangle(AugmentingTableView.SHOWCASE_X, AugmentingTableView.SHOWCASE_Y, 48, 48), spinning.bounds());
-        assertEquals(48, spinning.scale(), "a block is as wide as the square");
+        assertEquals(ModItems.INFERIUM_HELMET.get(), worn(background).stack().getItem());
         var shadow = shadow(background);
         assertEquals(AugmentingTableView.SHADOW_ROWS.length, shadow.size());
         assertTrue(shadow.stream().allMatch(row -> row.col1() == ARGB.color(AugmentingTableView.SHADOW_ALPHA, AugmentingTableView.tierColor(1))));
@@ -123,6 +120,11 @@ class AugmentingTableViewTest {
     void anAwakenedSupremiumSwordOpensBothAugmentSlots() {
         var menu = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get()));
         var background = background(menu, 0);
+        var spinning = spinning(background);
+        assertEquals(ModItems.AWAKENED_SUPREMIUM_SWORD.get(), spinning.stack().getItem(), "a tool spins as an item");
+        assertEquals(new ScreenRectangle(AugmentingTableView.SHOWCASE_X, AugmentingTableView.SHOWCASE_Y, 48, 48), spinning.bounds());
+        assertEquals(48, spinning.scale(), "a block is as wide as the square");
+        assertEquals(AugmentingTableView.SHADOW_Y, shadow(background).getFirst().bounds().top());
         picture(menu, "augmenting_table_two_augments");
 
         assertFrames(background, menu, true, true, true);
@@ -241,6 +243,55 @@ class AugmentingTableViewTest {
         assertEquals(List.of(), items(background));
         assertEquals(List.of(), background.pictures());
         assertEquals(2, ghosts(background).size());
+    }
+
+    @Test
+    void armorIsWornByAnArmorStandThatTurnsOverItsShadowAndAnythingElseSpinsAsAnItem() {
+        var pieces = java.util.Map.of(ModItems.AWAKENED_SUPREMIUM_HELMET.get(), net.minecraft.world.entity.EquipmentSlot.HEAD,
+                ModItems.AWAKENED_SUPREMIUM_CHESTPLATE.get(), net.minecraft.world.entity.EquipmentSlot.CHEST,
+                ModItems.AWAKENED_SUPREMIUM_LEGGINGS.get(), net.minecraft.world.entity.EquipmentSlot.LEGS,
+                ModItems.INFERIUM_BOOTS.get(), net.minecraft.world.entity.EquipmentSlot.FEET);
+        long quarter = AugmentingTableView.SPIN_PERIOD / 4;
+        pieces.forEach((item, slot) -> {
+            var background = background(menu(new ItemStack(item)), quarter);
+            var worn = worn(background);
+            assertEquals(item, worn.stack().getItem());
+            assertEquals(slot, worn.slot(), item.toString());
+            assertEquals(90, worn.angle(), 1e-4, "it turns as the items do");
+            assertEquals(AugmentingTableView.WORN_BOX, worn.bounds());
+            assertEquals(AugmentingTableView.WORN_SCALE, worn.scale());
+            assertEquals(List.of(), items(background));
+            var shadow = shadow(background);
+            assertEquals(AugmentingTableView.SHADOW_ROWS.length, shadow.size());
+            assertEquals(AugmentingTableView.WORN_SHADOW_Y, shadow.getFirst().bounds().top(), "under its feet");
+        });
+        for (var item : List.of(ModItems.AWAKENED_SUPREMIUM_SWORD.get(), ModItems.AWAKENED_SUPREMIUM_PICKAXE.get(), ModItems.AWAKENED_SUPREMIUM_BOW.get()))
+            assertNull(AugmentingTableView.wornSlot(new ItemStack(item)), item.toString());
+        assertNull(AugmentingTableView.wornSlot(new ItemStack(net.minecraft.world.item.Items.CARVED_PUMPKIN)), "worn, but with nothing to draw on a body");
+        assertEquals(net.minecraft.world.entity.EquipmentSlot.HEAD, AugmentingTableView.wornSlot(new ItemStack(net.minecraft.world.item.Items.DIAMOND_HELMET)), "another mod's armor too");
+        assertNull(AugmentingTableView.wornSlot(ItemStack.EMPTY));
+
+        var stand = AugmentingTableView.WORN_BOX;
+        float feet = stand.top() + stand.height() / 2.0F + 1.975F * AugmentingTableView.WORN_SCALE / 2;
+        assertTrue(feet > AugmentingTableView.WORN_SHADOW_Y && feet < AugmentingTableView.WORN_SHADOW_Y + AugmentingTableView.SHADOW_ROWS.length, "feet in the shadow: " + feet);
+        assertTrue(stand.height() >= 2.05F * AugmentingTableView.WORN_SCALE, "room for the head and a helmet");
+    }
+
+    @Test
+    void theArmorStandAndItsShadowStayClearOfTheLabelsAndSlotsAndInsideThePanel() {
+        var menu = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_CHESTPLATE.get()));
+        var boxes = new ArrayList<ScreenRectangle>();
+        for (var text : labels(menu))
+            boxes.add(text.bounds());
+        for (int i = 0; i < AugmentingTableBlockEntity.SIZE; i++)
+            boxes.add(new ScreenRectangle(menu.getSlot(i).x - 1, menu.getSlot(i).y - 1, 18, 18));
+        var worn = List.of(AugmentingTableView.WORN_BOX, new ScreenRectangle(AugmentingTableView.SHOWCASE_X + 4, AugmentingTableView.WORN_SHADOW_Y, 40, AugmentingTableView.SHADOW_ROWS.length));
+        var panel = new ScreenRectangle(4, 4, 168, AugmentingTableMenu.INVENTORY_Y - 5);
+        for (var box : worn) {
+            assertTrue(box.left() >= panel.left() && box.top() >= panel.top() && box.right() <= panel.right() && box.bottom() <= panel.bottom(), box + " outside the panel");
+            for (var other : boxes)
+                assertNull(box.intersection(other), box + " overlaps " + other);
+        }
     }
 
     @Test
@@ -430,6 +481,12 @@ class AugmentingTableViewTest {
             assertEquals(expected.get(i).get(1), texts.get(i).color, "the colour of " + expected.get(i).getFirst());
     }
 
+    private static WornArmorRenderState worn(TestGui.Drawn drawn) {
+        var pictures = drawn.pictures();
+        assertEquals(1, pictures.size(), "one stand turns");
+        return (WornArmorRenderState) pictures.getFirst();
+    }
+
     private static SpinningItemRenderState spinning(TestGui.Drawn drawn) {
         var pictures = drawn.pictures();
         assertEquals(1, pictures.size(), "one item spins");
@@ -480,8 +537,13 @@ class AugmentingTableViewTest {
         // the items are drawn before what covers them, so put each under the covers it's in again
         for (var item : drawn.items())
             sprite(picture, TestGui.Drawn.item(item), item.bounds(), drawn.fills());
-        for (var spinning : drawn.pictures())
-            sprite(picture, ((SpinningItemRenderState) spinning).stack().getItem(), spinning.bounds(), drawn.fills());
+        for (var turning : drawn.pictures()) {
+            if (turning instanceof SpinningItemRenderState spinning)
+                sprite(picture, spinning.stack().getItem(), spinning.bounds(), drawn.fills());
+            else if (turning instanceof WornArmorRenderState worn) // the piece where the stand wears it
+                sprite(picture, worn.stack().getItem(), new ScreenRectangle(worn.x0(), worn.y0() + switch (worn.slot()) {
+                    case HEAD -> 0; case CHEST -> 14; case LEGS -> 28; default -> 28; }, 48, 48), drawn.fills());
+        }
         for (var text : labels) {
             var box = text.bounds();
             for (int x = box.left(); x < box.right(); x++)
