@@ -5,7 +5,6 @@ import com.blakebr0.mysticalagriculture.api.tinkering.Augment;
 import com.blakebr0.mysticalagriculture.api.tinkering.ITinkerable;
 import com.blakebr0.mysticalagriculture.api.util.AugmentUtils;
 import com.blakebr0.mysticalagriculture.api.util.TinkerableUtils;
-import com.blakebr0.mysticalagriculture.init.ModItems;
 import com.mysticalagricultureexpanded.MysticalAgricultureExpanded;
 import com.mysticalagricultureexpanded.block.entity.AugmentingTableBlockEntity;
 import com.mysticalagricultureexpanded.config.ModConfigs;
@@ -39,7 +38,7 @@ import java.util.Map;
 public final class AugmentingTableView {
     public static final Identifier TEXTURE = MysticalAgricultureExpanded.resource("textures/gui/augmenting_table.png");
     public static final int WIDTH = 176;
-    public static final int HEIGHT = 207;
+    public static final int HEIGHT = 193;
 
     static final int LABEL_COLOR = 0xFF404040;
     static final int SUB_COLOR = 0xFF707070;
@@ -62,6 +61,9 @@ public final class AugmentingTableView {
     static final int UNFILLABLE_FRAME_U = 176;
     static final int UNFILLABLE_FRAME_V = 36;
     static final int FRAME = 18;
+    /** The ghost: MA's Inferium Pickaxe in grey, so it shows no tier. */
+    static final int GHOST_U = 176;
+    static final int GHOST_V = 54;
 
     static final int TITLE_Y = 6;
     static final int INVENTORY_LABEL_X = 8;
@@ -76,11 +78,11 @@ public final class AugmentingTableView {
     static final int SUB_LINES = 2;
     static final float SHRINK_STEP = 0.05F;
     /** The line between the equipment and its augments. */
-    static final int SEPARATOR_Y = 49;
+    static final int SEPARATOR_Y = 41;
 
     /** The big equipment: its top left, size, and how far it bobs up and down, and how long a bob takes. */
     static final int SHOWCASE_X = 16;
-    static final int SHOWCASE_Y = 34;
+    static final int SHOWCASE_Y = 26;
     static final int SHOWCASE_SCALE = 3;
     static final int SHOWCASE_SIZE = 16 * SHOWCASE_SCALE;
     static final float BOB = 2.0F;
@@ -90,14 +92,12 @@ public final class AugmentingTableView {
     static final int[] SHADOW_ROWS = { 20, 32, 38, 40, 38, 32, 20 };
     static final int SHADOW_ALPHA = 0x50;
 
+    /** How all the screen's text is drawn. */
+    static final Style TEXT_STYLE = Style.EMPTY.withBold(true);
+
     private static final String KEY = "gui.mysticalagricultureexpanded.augmenting_table.";
 
     private AugmentingTableView() { }
-
-    /** The pickaxe shown greyed-out while there's no equipment. */
-    public static ItemStack ghost() {
-        return new ItemStack(ModItems.INFERIUM_PICKAXE.get());
-    }
 
     /** The texture, each slot's frame, the big equipment and its shadow, and the ghosts while it's empty. */
     public static void extractBackground(GuiGraphicsExtractor gfx, int left, int top, AugmentingTableMenu menu, long millis) {
@@ -124,9 +124,9 @@ public final class AugmentingTableView {
         float bob = bob(millis);
         if (equipment.isEmpty()) {
             var slot = menu.getSlot(AugmentingTableBlockEntity.EQUIPMENT);
-            gfx.fakeItem(ghost(), left + slot.x, top + slot.y);
+            extractGhost(gfx, left + slot.x, top + slot.y, 1);
             gfx.fill(left + slot.x, top + slot.y, left + slot.x + 16, top + slot.y + 16, GHOST_COVER);
-            extractShowcase(gfx, left, top, ghost(), 0);
+            extractGhost(gfx, left + SHOWCASE_X, top + SHOWCASE_Y, SHOWCASE_SCALE);
             gfx.fill(left + SHOWCASE_X, top + SHOWCASE_Y, left + SHOWCASE_X + SHOWCASE_SIZE, top + SHOWCASE_Y + SHOWCASE_SIZE, BIG_GHOST_COVER);
         } else {
             extractShadow(gfx, left, top, tierColor(tier(equipment)));
@@ -136,8 +136,9 @@ public final class AugmentingTableView {
 
     /** The title, "Inventory", and each slot's label. */
     public static void extractLabels(GuiGraphicsExtractor gfx, Font font, Component title, Component inventory, AugmentingTableMenu menu) {
-        gfx.text(font, title, (WIDTH - font.width(title)) / 2, TITLE_Y, LABEL_COLOR, false);
-        gfx.text(font, inventory, INVENTORY_LABEL_X, INVENTORY_LABEL_Y, LABEL_COLOR, false);
+        var styledTitle = styled(title);
+        gfx.text(font, styledTitle, (WIDTH - font.width(styledTitle)) / 2, TITLE_Y, LABEL_COLOR, false);
+        gfx.text(font, styled(inventory), INVENTORY_LABEL_X, INVENTORY_LABEL_Y, LABEL_COLOR, false);
 
         var equipment = equipment(menu);
         var equipmentSlot = menu.getSlot(AugmentingTableBlockEntity.EQUIPMENT);
@@ -240,7 +241,7 @@ public final class AugmentingTableView {
         int width = LABEL_RIGHT - x;
         for (float scale = LABEL_SCALE; ; scale -= SHRINK_STEP) {
             int room = (int) (width / scale);
-            var lines = font.getSplitter().splitLines(text, room, Style.EMPTY).stream().map(line -> line.getString().strip()).toList();
+            var lines = font.getSplitter().splitLines(text, room, TEXT_STYLE).stream().map(line -> line.getString().strip()).toList();
             if (lines.size() <= SUB_LINES || scale <= SHRINK_STEP)
                 return new Wrapped(keepLastWordCompany(font, lines, room), scale);
         }
@@ -255,7 +256,7 @@ public final class AugmentingTableView {
         if (space < 0)
             return lines;
         var last = before.substring(space + 1) + " " + lines.getLast();
-        if (font.width(last) > room)
+        if (width(font, last) > room)
             return lines;
         var moved = new ArrayList<>(lines.subList(0, lines.size() - 2));
         moved.add(before.substring(0, space));
@@ -265,18 +266,38 @@ public final class AugmentingTableView {
 
     private static void extractLabel(GuiGraphicsExtractor gfx, Font font, Slot slot, String title, int titleColor, String sub, int subColor) {
         int x = labelX(slot);
-        gfx.pose().pushMatrix();
-        gfx.pose().translate(x, slot.y);
-        gfx.pose().scale(LABEL_SCALE, LABEL_SCALE);
-        gfx.text(font, title, 0, 0, titleColor, false);
-        gfx.pose().popMatrix();
         var wrapped = wrap(font, sub, x);
+        int y = labelY(font, slot, wrapped);
         gfx.pose().pushMatrix();
-        gfx.pose().translate(x, slot.y + SUB_DOWN);
+        gfx.pose().translate(x, y);
+        gfx.pose().scale(LABEL_SCALE, LABEL_SCALE);
+        gfx.text(font, styled(title), 0, 0, titleColor, false);
+        gfx.pose().popMatrix();
+        gfx.pose().pushMatrix();
+        gfx.pose().translate(x, y + SUB_DOWN);
         gfx.pose().scale(wrapped.scale(), wrapped.scale());
         for (int line = 0; line < wrapped.lines().size(); line++)
-            gfx.text(font, wrapped.lines().get(line), 0, line * font.lineHeight, subColor, false);
+            gfx.text(font, styled(wrapped.lines().get(line)), 0, line * font.lineHeight, subColor, false);
         gfx.pose().popMatrix();
+    }
+
+    static Component styled(Component text) {
+        return text.copy().withStyle(TEXT_STYLE);
+    }
+
+    static Component styled(String text) {
+        return Component.literal(text).withStyle(TEXT_STYLE);
+    }
+
+    /** How wide the text is drawn, in the screen's style. */
+    static int width(Font font, String text) {
+        return font.width(styled(text));
+    }
+
+    /** The top of a slot's label, its heading and the lines under it centred on the slot. */
+    static int labelY(Font font, Slot slot, Wrapped wrapped) {
+        float height = SUB_DOWN + wrapped.lines().size() * font.lineHeight * wrapped.scale();
+        return slot.y + Math.round((16 - height) / 2);
     }
 
     static int labelX(Slot slot) {
@@ -288,6 +309,14 @@ public final class AugmentingTableView {
         gfx.pose().translate(left + SHOWCASE_X, top + SHOWCASE_Y + bob);
         gfx.pose().scale(SHOWCASE_SCALE, SHOWCASE_SCALE);
         gfx.fakeItem(stack, 0, 0);
+        gfx.pose().popMatrix();
+    }
+
+    private static void extractGhost(GuiGraphicsExtractor gfx, int x, int y, int scale) {
+        gfx.pose().pushMatrix();
+        gfx.pose().translate(x, y);
+        gfx.pose().scale(scale, scale);
+        gfx.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, 0, 0, GHOST_U, GHOST_V, 16, 16, 256, 256);
         gfx.pose().popMatrix();
     }
 

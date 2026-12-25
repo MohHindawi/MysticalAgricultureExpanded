@@ -65,22 +65,24 @@ class AugmentingTableViewTest {
     void theSlotsAreInAColumnRightOfTheShowcaseAndTheInventoryIsUnderThem() {
         var menu = menu(null);
 
-        assertEquals(List.of(77, 23), position(menu, EQUIPMENT));
-        assertEquals(List.of(List.of(77, 59), List.of(77, 89)), List.of(position(menu, FIRST_AUGMENT), position(menu, FIRST_AUGMENT + 1)));
-        assertEquals(List.of(8, 125), position(menu, AugmentingTableBlockEntity.SIZE));
-        assertEquals(List.of(8, 183), position(menu, AugmentingTableBlockEntity.SIZE + 27));
+        assertEquals(List.of(77, 20), position(menu, EQUIPMENT));
+        assertEquals(List.of(List.of(77, 47), List.of(77, 73)), List.of(position(menu, FIRST_AUGMENT), position(menu, FIRST_AUGMENT + 1)));
+        assertEquals(List.of(8, 111), position(menu, AugmentingTableBlockEntity.SIZE));
+        assertEquals(List.of(8, 169), position(menu, AugmentingTableBlockEntity.SIZE + 27));
         assertEquals(AugmentingTableBlockEntity.SIZE + 36, menu.slots.size());
     }
 
     @Test
-    void anEmptyTableShowsAGhostPickaxeAndPadlocksItsAugmentSlots() {
+    void anEmptyTableShowsAGreyGhostPickaxeAndPadlocksItsAugmentSlots() {
         var menu = menu(null);
         var background = background(menu, 0);
         var labels = labels(menu);
         picture(menu, "augmenting_table_empty");
 
         assertFrames(background, menu, true, false, false);
-        assertEquals(List.of(ModItems.INFERIUM_PICKAXE.get(), ModItems.INFERIUM_PICKAXE.get()), items(background));
+        assertEquals(List.of(), items(background), "no item, so no tier colour");
+        assertEquals(java.util.Set.of(new ScreenRectangle(menu.getSlot(EQUIPMENT).x, menu.getSlot(EQUIPMENT).y, 16, 16),
+                new ScreenRectangle(AugmentingTableView.SHOWCASE_X, AugmentingTableView.SHOWCASE_Y, AugmentingTableView.SHOWCASE_SIZE, AugmentingTableView.SHOWCASE_SIZE)), java.util.Set.copyOf(ghosts(background)));
         assertCovered(background, menu.getSlot(EQUIPMENT).x, menu.getSlot(EQUIPMENT).y, 16, AugmentingTableView.GHOST_COVER);
         assertCovered(background, AugmentingTableView.SHOWCASE_X, AugmentingTableView.SHOWCASE_Y, AugmentingTableView.SHOWCASE_SIZE, AugmentingTableView.BIG_GHOST_COVER);
         assertEquals(List.of(), shadow(background));
@@ -157,7 +159,7 @@ class AugmentingTableViewTest {
             assertTrue(wrapped.lines().size() <= AugmentingTableView.SUB_LINES, name(augment));
             assertEquals(name(augment), String.join(" ", wrapped.lines()));
             for (var line : wrapped.lines())
-                assertTrue(x + font.width(line) * wrapped.scale() <= AugmentingTableView.LABEL_RIGHT, line);
+                assertTrue(x + AugmentingTableView.width(font, line) * wrapped.scale() <= AugmentingTableView.LABEL_RIGHT, line);
             assertFalse(wrapped.lines().size() > 1 && wrapped.lines().getLast().matches("[IVX]+"), "a numeral alone on a line: " + wrapped.lines());
         }
         assertEquals(List.of("Health Boost I"), AugmentingTableView.wrap(font, name(ModAugments.HEALTH_BOOST_I), x).lines());
@@ -176,7 +178,7 @@ class AugmentingTableViewTest {
         assertEquals(AugmentingTableView.SUB_LINES, wrapped.lines().size());
         assertEquals(name, String.join(" ", wrapped.lines()));
         for (var line : wrapped.lines())
-            assertTrue(x + font.width(line) * wrapped.scale() <= AugmentingTableView.LABEL_RIGHT, line);
+            assertTrue(x + AugmentingTableView.width(font, line) * wrapped.scale() <= AugmentingTableView.LABEL_RIGHT, line);
     }
 
     @Test
@@ -191,11 +193,15 @@ class AugmentingTableViewTest {
         assertLabels(labels.subList(4, 7), List.of(List.of("Augment I", AugmentingTableView.LABEL_COLOR),
                 List.of("Mining Fatigue", color), List.of("Resistance", color)));
         var slot = menu.getSlot(FIRST_AUGMENT);
-        assertEquals(slot.y + AugmentingTableView.SUB_DOWN, labels.get(5).bounds().top());
-        assertEquals((int) (slot.y + AugmentingTableView.SUB_DOWN + font().lineHeight * AugmentingTableView.LABEL_SCALE), labels.get(6).bounds().top());
+        int top = slot.y - 3; // heading and two lines, 8 + 2 * 6.75 tall, centred on the 16 px slot
+        assertEquals(top, labels.get(4).bounds().top());
+        assertEquals(top + AugmentingTableView.SUB_DOWN, labels.get(5).bounds().top());
+        assertEquals((int) (top + AugmentingTableView.SUB_DOWN + font().lineHeight * AugmentingTableView.LABEL_SCALE), labels.get(6).bounds().top());
+        var oneLine = labels(menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get())));
+        assertEquals(slot.y + 1, oneLine.get(4).bounds().top(), "a heading and one line, 14.75 tall, centred too");
         assertEquals(AugmentingTableView.labelX(slot), labels.get(6).bounds().left());
         for (var label : labels.subList(4, 7))
-            assertEquals(font().width(TestGui.Drawn.string(label)) * AugmentingTableView.LABEL_SCALE, label.bounds().width(), 1, "drawn a step smaller: " + TestGui.Drawn.string(label));
+            assertEquals(AugmentingTableView.width(font(), TestGui.Drawn.string(label)) * AugmentingTableView.LABEL_SCALE, label.bounds().width(), 2, "drawn a step smaller: " + TestGui.Drawn.string(label));
     }
 
     @Test
@@ -209,7 +215,8 @@ class AugmentingTableViewTest {
 
         assertTrue(menu.getSlot(FIRST_AUGMENT).getItem().isEmpty(), "the augment went with the sword");
         assertFrames(background, menu, true, false, false);
-        assertEquals(List.of(ModItems.INFERIUM_PICKAXE.get(), ModItems.INFERIUM_PICKAXE.get()), items(background));
+        assertEquals(List.of(), items(background));
+        assertEquals(2, ghosts(background).size());
     }
 
     @Test
@@ -223,7 +230,7 @@ class AugmentingTableViewTest {
         var sword = menu(new ItemStack(ModItems.INFERIUM_SWORD.get()));
         assertEquals(AugmentingTableView.SHOWCASE_Y - 2, big(background(sword, up)).bounds().top());
         var empty = menu(null);
-        assertEquals(AugmentingTableView.SHOWCASE_Y, big(background(empty, up)).bounds().top(), "the ghost stays still");
+        assertTrue(ghosts(background(empty, up)).stream().anyMatch(ghost -> ghost.top() == AugmentingTableView.SHOWCASE_Y && ghost.width() == AugmentingTableView.SHOWCASE_SIZE), "the ghost stays still");
     }
 
     @Test
@@ -400,6 +407,12 @@ class AugmentingTableViewTest {
         return drawn.items().stream().filter(item -> item.bounds().width() == AugmentingTableView.SHOWCASE_SIZE).findFirst().orElseThrow();
     }
 
+    /** Where the grey ghost pickaxe is drawn, from the texture. */
+    private static List<ScreenRectangle> ghosts(TestGui.Drawn drawn) {
+        return drawn.blits().stream().filter(blit -> Math.round(blit.u0() * 256) == AugmentingTableView.GHOST_U && Math.round(blit.v0() * 256) == AugmentingTableView.GHOST_V)
+                .map(BlitRenderState::bounds).toList();
+    }
+
     private static List<Item> items(TestGui.Drawn drawn) {
         return drawn.items().stream().map(TestGui.Drawn::item).toList();
     }
@@ -425,8 +438,9 @@ class AugmentingTableViewTest {
         var labels = labels(menu);
         for (var element : drawn.elements()) {
             if (element instanceof BlitRenderState blit && TestGui.Drawn.texture(blit).equals(AugmentingTableView.TEXTURE)) {
-                int width = blit.x1() - blit.x0(), height = blit.y1() - blit.y0();
-                copy(texture, Math.round(blit.u0() * 256), Math.round(blit.v0() * 256), width, height, picture, blit.x0(), blit.y0(), 1);
+                var box = blit.bounds();
+                int scale = box.width() / Math.round((blit.u1() - blit.u0()) * 256);
+                copy(texture, Math.round(blit.u0() * 256), Math.round(blit.v0() * 256), box.width(), box.height(), picture, box.left(), box.top(), scale);
             } else if (element instanceof ColoredRectangleRenderState fill) {
                 var box = fill.bounds();
                 for (int x = box.left(); x < box.right(); x++)
@@ -482,10 +496,13 @@ class AugmentingTableViewTest {
                 Math.round(ARGB.blue(over) * a + ARGB.blue(under) * (1 - a)));
     }
 
-    private static void copy(BufferedImage from, int u, int v, int width, int height, BufferedImage to, int x, int y, int unused) {
+    private static void copy(BufferedImage from, int u, int v, int width, int height, BufferedImage to, int x, int y, int scale) {
         for (int i = 0; i < width; i++)
-            for (int j = 0; j < height; j++)
-                to.setRGB(x + i, y + j, from.getRGB(u + i, v + j));
+            for (int j = 0; j < height; j++) {
+                int color = from.getRGB(u + i / scale, v + j / scale);
+                if (ARGB.alpha(color) > 0)
+                    to.setRGB(x + i, y + j, blend(to.getRGB(x + i, y + j), color));
+            }
     }
 
     private static @Nullable BufferedImage image(String path) {

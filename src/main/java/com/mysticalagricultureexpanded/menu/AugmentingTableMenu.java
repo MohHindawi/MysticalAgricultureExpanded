@@ -30,13 +30,13 @@ import static com.mysticalagricultureexpanded.block.entity.AugmentingTableBlockE
 public class AugmentingTableMenu extends BaseContainerMenu {
     /** Where the slots are, as the item's top left on the screen. */
     public static final int EQUIPMENT_X = 77;
-    public static final int EQUIPMENT_Y = 23;
+    public static final int EQUIPMENT_Y = 20;
     public static final int AUGMENT_X = 77;
-    public static final int FIRST_AUGMENT_Y = 59;
-    public static final int AUGMENT_SPACING = 30;
+    public static final int FIRST_AUGMENT_Y = 47;
+    public static final int AUGMENT_SPACING = 26;
     public static final int INVENTORY_X = 8;
-    public static final int INVENTORY_Y = 125;
-    public static final int HOTBAR_Y = 183;
+    public static final int INVENTORY_Y = 111;
+    public static final int HOTBAR_Y = 169;
 
     private static final int FIRST_PLAYER_SLOT = SIZE;
     private static final int PLAYER_SLOTS = 36;

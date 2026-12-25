@@ -24,10 +24,11 @@ when it is taken out of the table. Breaking the table drops the equipment with i
 ## The screen
 
 - The equipment shows large on the left and floats over a shadow in its tier's colour. While the table is empty, a
-  greyed-out Inferium Pickaxe shows there instead, and in the equipment slot.
+  grey pickaxe shows there instead, and in the equipment slot, in no tier's colour.
 - Right of it are the equipment slot, under the heading Equipment, and the two augment slots, under Augment I and
   Augment II, with the same padlock and augment placeholders as Mystical Agriculture's table.
-- The headings and the text under them are drawn a step smaller than the title.
+- All text is bold. The headings and the text under them are drawn a step smaller than the title, each label
+  centred on its slot.
 - Under each heading:
   - Equipment: "Put one here", or the equipment's tier, in its tier's colour.
   - Augment I and II: "Locked", "Empty", or the name of the augment in the slot, in the augment's tier
