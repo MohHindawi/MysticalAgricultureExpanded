@@ -42,6 +42,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
+import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.client.renderer.state.gui.GuiTextRenderState;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.resources.model.sprite.AtlasManager;
@@ -215,6 +216,12 @@ public final class TestGui {
             var texts = new ArrayList<GuiTextRenderState>();
             this.state.forEachText(texts::add);
             return texts;
+        }
+
+        public List<PictureInPictureRenderState> pictures() {
+            var pictures = new ArrayList<PictureInPictureRenderState>();
+            this.state.forEachPictureInPicture(pictures::add);
+            return pictures;
         }
 
         public List<GuiItemRenderState> items() {

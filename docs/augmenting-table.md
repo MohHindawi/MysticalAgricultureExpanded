@@ -23,14 +23,16 @@ when it is taken out of the table. Breaking the table drops the equipment with i
 
 ## The screen
 
-- The equipment shows large on the left and floats over a shadow in its tier's colour. While the table is empty, a
-  grey pickaxe shows there instead, and in the equipment slot, in no tier's colour.
+- The equipment shows large on the left, in 3D as it looks in the world, turning slowly over a shadow in its tier's
+  colour. While the table is empty, a still grey pickaxe shows there instead, and in the equipment slot, in no tier's
+  colour.
 - Right of it are the equipment slot, under the heading Equipment, and the two augment slots, under Augment I and
   Augment II, with the same padlock and augment placeholders as Mystical Agriculture's table.
-- All text is bold. The headings and the text under them are drawn a step smaller than the title, each label
-  centred on its slot.
+- The headings and the text under them are drawn a step smaller than the title, each label centred on its slot. The
+  text is dark enough to read well on the light grey (a contrast of at least 4.5 to 1): tier colours are darkened only
+  as far as that takes, so each keeps its hue. Locked slots are left faint on purpose.
 - Under each heading:
-  - Equipment: "Put one here", or the equipment's tier, in its tier's colour.
+  - Equipment: "Add tool or armor", or the equipment's tier, in its tier's colour.
   - Augment I and II: "Locked", "Empty", or the name of the augment in the slot, in the augment's tier
     colour. A long name wraps onto a second line; one too long for two lines is drawn smaller still. Names are never cut
     short.

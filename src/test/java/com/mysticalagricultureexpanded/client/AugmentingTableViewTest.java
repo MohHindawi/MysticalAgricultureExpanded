@@ -16,7 +16,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.ColoredRectangleRenderState;
-import net.minecraft.client.renderer.state.gui.GuiItemRenderState;
 import net.minecraft.client.renderer.state.gui.GuiTextRenderState;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -81,6 +80,10 @@ class AugmentingTableViewTest {
 
         assertFrames(background, menu, true, false, false);
         assertEquals(List.of(), items(background), "no item, so no tier colour");
+        assertEquals(List.of(), background.pictures(), "nothing spins");
+        var addOne = AugmentingTableView.wrap(font(), "Add tool or armor", AugmentingTableView.labelX(menu.getSlot(EQUIPMENT)));
+        assertEquals(List.of("Add tool or armor"), addOne.lines(), "on one line");
+        assertEquals(AugmentingTableView.LABEL_SCALE, addOne.scale());
         assertEquals(java.util.Set.of(new ScreenRectangle(menu.getSlot(EQUIPMENT).x, menu.getSlot(EQUIPMENT).y, 16, 16),
                 new ScreenRectangle(AugmentingTableView.SHOWCASE_X, AugmentingTableView.SHOWCASE_Y, AugmentingTableView.SHOWCASE_SIZE, AugmentingTableView.SHOWCASE_SIZE)), java.util.Set.copyOf(ghosts(background)));
         assertCovered(background, menu.getSlot(EQUIPMENT).x, menu.getSlot(EQUIPMENT).y, 16, AugmentingTableView.GHOST_COVER);
@@ -88,22 +91,24 @@ class AugmentingTableViewTest {
         assertEquals(List.of(), shadow(background));
         assertLabels(labels, List.of(
                 List.of("Augmenting Table", AugmentingTableView.LABEL_COLOR), List.of("Inventory", AugmentingTableView.LABEL_COLOR),
-                List.of("Equipment", AugmentingTableView.LABEL_COLOR), List.of("Put one here", AugmentingTableView.SUB_COLOR),
+                List.of("Equipment", AugmentingTableView.LABEL_COLOR), List.of("Add tool or armor", AugmentingTableView.SUB_COLOR),
                 List.of("Augment I", AugmentingTableView.LOCKED_COLOR), List.of("Locked", AugmentingTableView.LOCKED_COLOR),
                 List.of("Augment II", AugmentingTableView.LOCKED_COLOR), List.of("Locked", AugmentingTableView.LOCKED_COLOR)));
     }
 
     @Test
-    void aHelmetOpensItsAugmentSlotAndFloatsOverAShadowInItsTiersColour() {
+    void aHelmetOpensItsAugmentSlotAndSpinsOverAShadowInItsTiersColour() {
         var menu = menu(new ItemStack(ModItems.INFERIUM_HELMET.get()));
         var background = background(menu, 0);
         var labels = labels(menu);
         picture(menu, "augmenting_table_one_augment");
 
         assertFrames(background, menu, true, true, false);
-        assertEquals(List.of(ModItems.INFERIUM_HELMET.get()), items(background));
-        var big = big(background).bounds();
-        assertEquals(new ScreenRectangle(AugmentingTableView.SHOWCASE_X, AugmentingTableView.SHOWCASE_Y, 48, 48), big);
+        assertEquals(List.of(), items(background), "not as a flat item");
+        var spinning = spinning(background);
+        assertEquals(ModItems.INFERIUM_HELMET.get(), spinning.stack().getItem());
+        assertEquals(new ScreenRectangle(AugmentingTableView.SHOWCASE_X, AugmentingTableView.SHOWCASE_Y, 48, 48), spinning.bounds());
+        assertEquals(48, spinning.scale(), "a block is as wide as the square");
         var shadow = shadow(background);
         assertEquals(AugmentingTableView.SHADOW_ROWS.length, shadow.size());
         assertTrue(shadow.stream().allMatch(row -> row.col1() == ARGB.color(AugmentingTableView.SHADOW_ALPHA, AugmentingTableView.tierColor(1))));
@@ -140,13 +145,31 @@ class AugmentingTableViewTest {
     }
 
     @Test
-    void eachTierHasItsOwnColourDarkerThanMas() {
+    void eachTierHasItsOwnColourDarkenedOnlyAsFarAsItTakesToReadWell() {
         var colors = new ArrayList<Integer>();
-        for (int tier = 1; tier <= 5; tier++)
-            colors.add(AugmentingTableView.tierColor(tier));
-        assertEquals(5, colors.stream().distinct().count());
-        assertEquals(0xFF993333, AugmentingTableView.tierColor(5), "MA's red at 60%");
-        assertEquals(0xFF666666, AugmentingTableView.tierColor(0), "MA's grey at 60%");
+        for (int tier = 0; tier <= 5; tier++) {
+            int color = AugmentingTableView.tierColor(tier);
+            colors.add(color);
+            assertTrue(AugmentingTableView.contrast(color, AugmentingTableView.BACKGROUND) >= AugmentingTableView.MIN_CONTRAST, "tier " + tier);
+            int lighter = ARGB.opaque(ARGB.scaleRGB(color, 1.03F));
+            assertTrue(AugmentingTableView.contrast(lighter, AugmentingTableView.BACKGROUND) < AugmentingTableView.MIN_CONTRAST, "no darker than it needs: tier " + tier);
+        }
+        assertEquals(6, colors.stream().distinct().count());
+        int red = AugmentingTableView.tierColor(5);
+        assertTrue(ARGB.red(red) > 2 * ARGB.green(red) && ARGB.green(red) == ARGB.blue(red), "MA's red keeps its hue: " + Integer.toHexString(red));
+        int aqua = AugmentingTableView.tierColor(4);
+        assertTrue(ARGB.green(aqua) == ARGB.blue(aqua) && ARGB.green(aqua) > 2 * ARGB.red(aqua), "MA's aqua keeps its hue: " + Integer.toHexString(aqua));
+    }
+
+    @Test
+    void theScreensTextReadsWellExceptWhatsLocked() {
+        for (int color : new int[] { AugmentingTableView.LABEL_COLOR, AugmentingTableView.SUB_COLOR, AugmentingTableView.UNFILLABLE_COLOR })
+            assertTrue(AugmentingTableView.contrast(color, AugmentingTableView.BACKGROUND) >= AugmentingTableView.MIN_CONTRAST, Integer.toHexString(color));
+        assertTrue(AugmentingTableView.contrast(AugmentingTableView.LOCKED_COLOR, AugmentingTableView.BACKGROUND) < 3, "locked is faint on purpose");
+        assertEquals(21, AugmentingTableView.contrast(0xFF000000, 0xFFFFFFFF), 1e-6);
+        assertEquals(1, AugmentingTableView.contrast(0xFF808080, 0xFF808080), 1e-6);
+        assertEquals(AugmentingTableView.contrast(0xFF000000, 0xFFC6C6C6), AugmentingTableView.contrast(0xFFC6C6C6, 0xFF000000), 1e-6);
+        assertFalse(labels(menu(null)).stream().anyMatch(text -> TestGui.Drawn.string(text).isEmpty()));
     }
 
     @Test
@@ -159,7 +182,7 @@ class AugmentingTableViewTest {
             assertTrue(wrapped.lines().size() <= AugmentingTableView.SUB_LINES, name(augment));
             assertEquals(name(augment), String.join(" ", wrapped.lines()));
             for (var line : wrapped.lines())
-                assertTrue(x + AugmentingTableView.width(font, line) * wrapped.scale() <= AugmentingTableView.LABEL_RIGHT, line);
+                assertTrue(x + font.width(line) * wrapped.scale() <= AugmentingTableView.LABEL_RIGHT, line);
             assertFalse(wrapped.lines().size() > 1 && wrapped.lines().getLast().matches("[IVX]+"), "a numeral alone on a line: " + wrapped.lines());
         }
         assertEquals(List.of("Health Boost I"), AugmentingTableView.wrap(font, name(ModAugments.HEALTH_BOOST_I), x).lines());
@@ -178,7 +201,7 @@ class AugmentingTableViewTest {
         assertEquals(AugmentingTableView.SUB_LINES, wrapped.lines().size());
         assertEquals(name, String.join(" ", wrapped.lines()));
         for (var line : wrapped.lines())
-            assertTrue(x + AugmentingTableView.width(font, line) * wrapped.scale() <= AugmentingTableView.LABEL_RIGHT, line);
+            assertTrue(x + font.width(line) * wrapped.scale() <= AugmentingTableView.LABEL_RIGHT, line);
     }
 
     @Test
@@ -201,7 +224,7 @@ class AugmentingTableViewTest {
         assertEquals(slot.y + 1, oneLine.get(4).bounds().top(), "a heading and one line, 14.75 tall, centred too");
         assertEquals(AugmentingTableView.labelX(slot), labels.get(6).bounds().left());
         for (var label : labels.subList(4, 7))
-            assertEquals(AugmentingTableView.width(font(), TestGui.Drawn.string(label)) * AugmentingTableView.LABEL_SCALE, label.bounds().width(), 2, "drawn a step smaller: " + TestGui.Drawn.string(label));
+            assertEquals(font().width(TestGui.Drawn.string(label)) * AugmentingTableView.LABEL_SCALE, label.bounds().width(), 1, "drawn a step smaller: " + TestGui.Drawn.string(label));
     }
 
     @Test
@@ -216,21 +239,25 @@ class AugmentingTableViewTest {
         assertTrue(menu.getSlot(FIRST_AUGMENT).getItem().isEmpty(), "the augment went with the sword");
         assertFrames(background, menu, true, false, false);
         assertEquals(List.of(), items(background));
+        assertEquals(List.of(), background.pictures());
         assertEquals(2, ghosts(background).size());
     }
 
     @Test
-    void theEquipmentBobsGentlyAndOnlyWhenThere() {
-        assertEquals(0, AugmentingTableView.bob(0), 1e-4);
-        assertEquals(AugmentingTableView.BOB, AugmentingTableView.bob(AugmentingTableView.BOB_PERIOD / 4), 1e-4);
-        assertEquals(-AugmentingTableView.BOB, AugmentingTableView.bob(AugmentingTableView.BOB_PERIOD * 3 / 4), 1e-4);
-        assertEquals(0, AugmentingTableView.bob(AugmentingTableView.BOB_PERIOD), 1e-4);
+    void theEquipmentTurnsOnceEverySpinPeriodAndOnlyWhenThere() {
+        assertEquals(0, AugmentingTableView.spin(0), 1e-4);
+        assertEquals(90, AugmentingTableView.spin(AugmentingTableView.SPIN_PERIOD / 4), 1e-4);
+        assertEquals(270, AugmentingTableView.spin(AugmentingTableView.SPIN_PERIOD * 3 / 4), 1e-4);
+        assertEquals(0, AugmentingTableView.spin(AugmentingTableView.SPIN_PERIOD), 1e-4);
 
-        long up = AugmentingTableView.BOB_PERIOD * 3 / 4;
+        long quarter = AugmentingTableView.SPIN_PERIOD / 4;
         var sword = menu(new ItemStack(ModItems.INFERIUM_SWORD.get()));
-        assertEquals(AugmentingTableView.SHOWCASE_Y - 2, big(background(sword, up)).bounds().top());
+        var spinning = spinning(background(sword, quarter));
+        assertEquals(90, spinning.angle(), 1e-4);
+        assertEquals(new ScreenRectangle(AugmentingTableView.SHOWCASE_X, AugmentingTableView.SHOWCASE_Y, 48, 48), spinning.bounds(), "it turns in place");
         var empty = menu(null);
-        assertTrue(ghosts(background(empty, up)).stream().anyMatch(ghost -> ghost.top() == AugmentingTableView.SHOWCASE_Y && ghost.width() == AugmentingTableView.SHOWCASE_SIZE), "the ghost stays still");
+        assertEquals(List.of(), background(empty, quarter).pictures());
+        assertTrue(ghosts(background(empty, quarter)).stream().anyMatch(ghost -> ghost.top() == AugmentingTableView.SHOWCASE_Y && ghost.width() == AugmentingTableView.SHOWCASE_SIZE), "the ghost stays still");
     }
 
     @Test
@@ -244,7 +271,7 @@ class AugmentingTableViewTest {
             boxes.add(text.bounds());
         for (int i = 0; i < AugmentingTableBlockEntity.SIZE; i++)
             boxes.add(new ScreenRectangle(menu.getSlot(i).x - 1, menu.getSlot(i).y - 1, 18, 18));
-        boxes.add(new ScreenRectangle(AugmentingTableView.SHOWCASE_X, AugmentingTableView.SHOWCASE_Y - 2, 48, 52));
+        boxes.add(new ScreenRectangle(AugmentingTableView.SHOWCASE_X, AugmentingTableView.SHOWCASE_Y, 48, 48));
         boxes.add(new ScreenRectangle(AugmentingTableView.SHOWCASE_X + 4, AugmentingTableView.SHADOW_Y, 40, AugmentingTableView.SHADOW_ROWS.length));
         var inventoryTop = new ScreenRectangle(7, AugmentingTableMenu.INVENTORY_Y - 1, 162, 1);
 
@@ -403,8 +430,10 @@ class AugmentingTableViewTest {
             assertEquals(expected.get(i).get(1), texts.get(i).color, "the colour of " + expected.get(i).getFirst());
     }
 
-    private static GuiItemRenderState big(TestGui.Drawn drawn) {
-        return drawn.items().stream().filter(item -> item.bounds().width() == AugmentingTableView.SHOWCASE_SIZE).findFirst().orElseThrow();
+    private static SpinningItemRenderState spinning(TestGui.Drawn drawn) {
+        var pictures = drawn.pictures();
+        assertEquals(1, pictures.size(), "one item spins");
+        return (SpinningItemRenderState) pictures.getFirst();
     }
 
     /** Where the grey ghost pickaxe is drawn, from the texture. */
@@ -450,7 +479,9 @@ class AugmentingTableViewTest {
         }
         // the items are drawn before what covers them, so put each under the covers it's in again
         for (var item : drawn.items())
-            sprite(picture, item, drawn.fills());
+            sprite(picture, TestGui.Drawn.item(item), item.bounds(), drawn.fills());
+        for (var spinning : drawn.pictures())
+            sprite(picture, ((SpinningItemRenderState) spinning).stack().getItem(), spinning.bounds(), drawn.fills());
         for (var text : labels) {
             var box = text.bounds();
             for (int x = box.left(); x < box.right(); x++)
@@ -466,15 +497,14 @@ class AugmentingTableViewTest {
         }
     }
 
-    private static void sprite(BufferedImage picture, GuiItemRenderState item, List<ColoredRectangleRenderState> fills) {
-        var id = BuiltInRegistries.ITEM.getKey(TestGui.Drawn.item(item));
+    private static void sprite(BufferedImage picture, Item item, ScreenRectangle box, List<ColoredRectangleRenderState> fills) {
+        var id = BuiltInRegistries.ITEM.getKey(item);
         BufferedImage sprite = null;
         for (var folder : List.of("item/", "item/gear/", "item/augment/"))
             if (sprite == null)
                 sprite = image("assets/" + id.getNamespace() + "/textures/" + folder + id.getPath() + ".png");
         if (sprite == null)
             return;
-        var box = item.bounds();
         int scale = box.width() / 16;
         for (int x = 0; x < box.width(); x++) {
             for (int y = 0; y < box.height(); y++) {

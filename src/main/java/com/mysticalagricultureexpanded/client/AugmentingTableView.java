@@ -16,11 +16,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -30,8 +28,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Draws the Augmenting Table's screen. On the left the equipment floats, three times its size, over a shadow in its
- * tier's colour, bobbing gently. On the right each slot is labelled with what goes in it and what's there: the
+ * Draws the Augmenting Table's screen. On the left the equipment spins in 3D, three times its size, over a shadow in
+ * its tier's colour. On the right each slot is labelled with what goes in it and what's there: the
  * equipment's tier, or each augment's name in the colour of its tier. Augment slots the equipment doesn't have show
  * MA's padlock; with no equipment, a greyed-out pickaxe shows what goes in.
  */
@@ -41,16 +39,17 @@ public final class AugmentingTableView {
     public static final int HEIGHT = 193;
 
     static final int LABEL_COLOR = 0xFF404040;
-    static final int SUB_COLOR = 0xFF707070;
+    static final int SUB_COLOR = 0xFF505050;
     static final int LOCKED_COLOR = 0xFF8B8B8B;
-    static final int UNFILLABLE_COLOR = 0xFFA03030;
+    static final int UNFILLABLE_COLOR = 0xFF902020;
     static final int SEPARATOR_COLOR = 0xFFA0A0A0;
     /** MA's slot inside, see-through, over a ghost item to grey it out, as Cucumber does. */
     static final int GHOST_COVER = ARGB.color(0xAB, 0x8B8B8B);
     /** The screen's background, see-through, over the big ghost item. */
     static final int BIG_GHOST_COVER = ARGB.color(0xC0, 0xC6C6C6);
-    /** How dark tier colours are drawn, so they read on the screen's light grey. */
-    static final float TIER_SHADE = 0.6F;
+    /** The screen's light grey, and how much darker than it text must be to read well on it (WCAG's 4.5 to 1). */
+    static final int BACKGROUND = 0xFFC6C6C6;
+    static final double MIN_CONTRAST = 4.5;
 
     /** The padlocked and the open slot frame in the texture, 18 by 18. */
     static final int LOCKED_FRAME_U = 176;
@@ -80,20 +79,16 @@ public final class AugmentingTableView {
     /** The line between the equipment and its augments. */
     static final int SEPARATOR_Y = 41;
 
-    /** The big equipment: its top left, size, and how far it bobs up and down, and how long a bob takes. */
+    /** The big equipment: its top left, size, and how long it takes to turn once. */
     static final int SHOWCASE_X = 16;
     static final int SHOWCASE_Y = 26;
     static final int SHOWCASE_SCALE = 3;
     static final int SHOWCASE_SIZE = 16 * SHOWCASE_SCALE;
-    static final float BOB = 2.0F;
-    static final long BOB_PERIOD = 3000L;
+    static final long SPIN_PERIOD = 6000L;
     /** The shadow under it: one width per row, centred under the item. */
     static final int SHADOW_Y = SHOWCASE_Y + SHOWCASE_SIZE + 6;
     static final int[] SHADOW_ROWS = { 20, 32, 38, 40, 38, 32, 20 };
     static final int SHADOW_ALPHA = 0x50;
-
-    /** How all the screen's text is drawn. */
-    static final Style TEXT_STYLE = Style.EMPTY.withBold(true);
 
     private static final String KEY = "gui.mysticalagricultureexpanded.augmenting_table.";
 
@@ -121,7 +116,6 @@ public final class AugmentingTableView {
         gfx.fill(separatorX, top + SEPARATOR_Y, left + LABEL_RIGHT, top + SEPARATOR_Y + 1, SEPARATOR_COLOR);
 
         var equipment = equipment(menu);
-        float bob = bob(millis);
         if (equipment.isEmpty()) {
             var slot = menu.getSlot(AugmentingTableBlockEntity.EQUIPMENT);
             extractGhost(gfx, left + slot.x, top + slot.y, 1);
@@ -130,20 +124,19 @@ public final class AugmentingTableView {
             gfx.fill(left + SHOWCASE_X, top + SHOWCASE_Y, left + SHOWCASE_X + SHOWCASE_SIZE, top + SHOWCASE_Y + SHOWCASE_SIZE, BIG_GHOST_COVER);
         } else {
             extractShadow(gfx, left, top, tierColor(tier(equipment)));
-            extractShowcase(gfx, left, top, equipment, bob);
+            extractShowcase(gfx, left, top, equipment, spin(millis));
         }
     }
 
     /** The title, "Inventory", and each slot's label. */
     public static void extractLabels(GuiGraphicsExtractor gfx, Font font, Component title, Component inventory, AugmentingTableMenu menu) {
-        var styledTitle = styled(title);
-        gfx.text(font, styledTitle, (WIDTH - font.width(styledTitle)) / 2, TITLE_Y, LABEL_COLOR, false);
-        gfx.text(font, styled(inventory), INVENTORY_LABEL_X, INVENTORY_LABEL_Y, LABEL_COLOR, false);
+        gfx.text(font, title, (WIDTH - font.width(title)) / 2, TITLE_Y, LABEL_COLOR, false);
+        gfx.text(font, inventory, INVENTORY_LABEL_X, INVENTORY_LABEL_Y, LABEL_COLOR, false);
 
         var equipment = equipment(menu);
         var equipmentSlot = menu.getSlot(AugmentingTableBlockEntity.EQUIPMENT);
         if (equipment.isEmpty())
-            extractLabel(gfx, font, equipmentSlot, text("equipment"), LABEL_COLOR, text("put_one_here"), SUB_COLOR);
+            extractLabel(gfx, font, equipmentSlot, text("equipment"), LABEL_COLOR, text("add_equipment"), SUB_COLOR);
         else
             extractLabel(gfx, font, equipmentSlot, text("equipment"), LABEL_COLOR, text("tier", tier(equipment)), tierColor(tier(equipment)));
 
@@ -215,15 +208,40 @@ public final class AugmentingTableView {
         return Component.literal("  ").append(augment.getDisplayName().withColor(augmentColor(augment)));
     }
 
-    /** How far up (negative) or down the big equipment is at this time. */
-    static float bob(long millis) {
-        return BOB * Mth.sin((float) (millis % BOB_PERIOD) / BOB_PERIOD * Mth.TWO_PI);
+    /** How far the big equipment has turned at this time, in degrees. */
+    static float spin(long millis) {
+        return (float) (millis % SPIN_PERIOD) / SPIN_PERIOD * 360.0F;
     }
 
-    /** A tier's colour (as MA gives it), darkened to read on the screen. */
+    /** A tier's colour (as MA gives it), darkened only as far as it takes to read well on the screen. */
     static int tierColor(int tier) {
         var color = TinkerableUtils.getColorForTier(tier).getColor();
-        return ARGB.opaque(ARGB.scaleRGB(color == null ? ChatFormatting.GRAY.getColor() : color, TIER_SHADE));
+        return readable(color == null ? ChatFormatting.GRAY.getColor() : color);
+    }
+
+    /** The colour, darkened in steps of 1% until it has {@link #MIN_CONTRAST} against the background. */
+    static int readable(int color) {
+        for (int percent = 100; percent > 0; percent--) {
+            int shade = ARGB.opaque(ARGB.scaleRGB(color, percent / 100.0F));
+            if (contrast(shade, BACKGROUND) >= MIN_CONTRAST)
+                return shade;
+        }
+        return ARGB.opaque(0);
+    }
+
+    /** WCAG's contrast ratio between two colours, from 1 (the same) to 21 (black on white). */
+    static double contrast(int a, int b) {
+        double lighter = Math.max(luminance(a), luminance(b)), darker = Math.min(luminance(a), luminance(b));
+        return (lighter + 0.05) / (darker + 0.05);
+    }
+
+    private static double luminance(int color) {
+        return 0.2126 * linear(ARGB.red(color)) + 0.7152 * linear(ARGB.green(color)) + 0.0722 * linear(ARGB.blue(color));
+    }
+
+    private static double linear(int channel) {
+        double c = channel / 255.0;
+        return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
     }
 
     static int augmentColor(Augment augment) {
@@ -241,7 +259,7 @@ public final class AugmentingTableView {
         int width = LABEL_RIGHT - x;
         for (float scale = LABEL_SCALE; ; scale -= SHRINK_STEP) {
             int room = (int) (width / scale);
-            var lines = font.getSplitter().splitLines(text, room, TEXT_STYLE).stream().map(line -> line.getString().strip()).toList();
+            var lines = font.getSplitter().splitLines(text, room, Style.EMPTY).stream().map(line -> line.getString().strip()).toList();
             if (lines.size() <= SUB_LINES || scale <= SHRINK_STEP)
                 return new Wrapped(keepLastWordCompany(font, lines, room), scale);
         }
@@ -256,7 +274,7 @@ public final class AugmentingTableView {
         if (space < 0)
             return lines;
         var last = before.substring(space + 1) + " " + lines.getLast();
-        if (width(font, last) > room)
+        if (font.width(last) > room)
             return lines;
         var moved = new ArrayList<>(lines.subList(0, lines.size() - 2));
         moved.add(before.substring(0, space));
@@ -271,27 +289,14 @@ public final class AugmentingTableView {
         gfx.pose().pushMatrix();
         gfx.pose().translate(x, y);
         gfx.pose().scale(LABEL_SCALE, LABEL_SCALE);
-        gfx.text(font, styled(title), 0, 0, titleColor, false);
+        gfx.text(font, title, 0, 0, titleColor, false);
         gfx.pose().popMatrix();
         gfx.pose().pushMatrix();
         gfx.pose().translate(x, y + SUB_DOWN);
         gfx.pose().scale(wrapped.scale(), wrapped.scale());
         for (int line = 0; line < wrapped.lines().size(); line++)
-            gfx.text(font, styled(wrapped.lines().get(line)), 0, line * font.lineHeight, subColor, false);
+            gfx.text(font, wrapped.lines().get(line), 0, line * font.lineHeight, subColor, false);
         gfx.pose().popMatrix();
-    }
-
-    static Component styled(Component text) {
-        return text.copy().withStyle(TEXT_STYLE);
-    }
-
-    static Component styled(String text) {
-        return Component.literal(text).withStyle(TEXT_STYLE);
-    }
-
-    /** How wide the text is drawn, in the screen's style. */
-    static int width(Font font, String text) {
-        return font.width(styled(text));
     }
 
     /** The top of a slot's label, its heading and the lines under it centred on the slot. */
@@ -304,12 +309,8 @@ public final class AugmentingTableView {
         return slot.x + 16 + LABEL_GAP;
     }
 
-    private static void extractShowcase(GuiGraphicsExtractor gfx, int left, int top, ItemStack stack, float bob) {
-        gfx.pose().pushMatrix();
-        gfx.pose().translate(left + SHOWCASE_X, top + SHOWCASE_Y + bob);
-        gfx.pose().scale(SHOWCASE_SCALE, SHOWCASE_SCALE);
-        gfx.fakeItem(stack, 0, 0);
-        gfx.pose().popMatrix();
+    private static void extractShowcase(GuiGraphicsExtractor gfx, int left, int top, ItemStack stack, float angle) {
+        gfx.submitPictureInPictureRenderState(new SpinningItemRenderState(stack.copy(), angle, left + SHOWCASE_X, top + SHOWCASE_Y, SHOWCASE_SIZE, gfx.peekScissorStack()));
     }
 
     private static void extractGhost(GuiGraphicsExtractor gfx, int x, int y, int scale) {
