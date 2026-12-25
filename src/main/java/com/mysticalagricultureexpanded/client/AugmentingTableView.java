@@ -68,7 +68,9 @@ public final class AugmentingTableView {
     static final int INVENTORY_LABEL_Y = HEIGHT - 94;
     /** From a slot's item to its label, and from the label's title to the line under it. */
     static final int LABEL_GAP = 5;
-    static final int SUB_DOWN = 10;
+    static final int SUB_DOWN = 8;
+    /** The size the headings and the text under them are drawn at, a step smaller than the title. */
+    static final float LABEL_SCALE = 0.75F;
     static final int LABEL_RIGHT = 168;
     /** How many lines the text under a heading may wrap onto, and how much smaller it gets each try while it still doesn't fit. */
     static final int SUB_LINES = 2;
@@ -152,7 +154,7 @@ public final class AugmentingTableView {
             if (!slot.isActive())
                 extractLabel(gfx, font, slot, heading, LOCKED_COLOR, text("locked"), LOCKED_COLOR);
             else if (unfillable.containsKey(i))
-                extractLabel(gfx, font, slot, heading, LABEL_COLOR, text("nothing_fits"), UNFILLABLE_COLOR);
+                extractLabel(gfx, font, slot, heading, LABEL_COLOR, text("none_exist"), UNFILLABLE_COLOR);
             else if (augment == null)
                 extractLabel(gfx, font, slot, heading, LABEL_COLOR, text("empty"), SUB_COLOR);
             else
@@ -229,13 +231,14 @@ public final class AugmentingTableView {
 
     /**
      * The text as the lines it's drawn in between {@code x} and the screen's right edge, and the scale they're drawn
-     * at: wrapped onto up to {@link #SUB_LINES} lines, and only made smaller if it doesn't fit in them. Never cut short.
+     * at: {@link #LABEL_SCALE}, wrapped onto up to {@link #SUB_LINES} lines, and only made smaller still if it doesn't
+     * fit in them. Never cut short.
      */
     record Wrapped(List<String> lines, float scale) { }
 
     static Wrapped wrap(Font font, String text, int x) {
         int width = LABEL_RIGHT - x;
-        for (float scale = 1.0F; ; scale -= SHRINK_STEP) {
+        for (float scale = LABEL_SCALE; ; scale -= SHRINK_STEP) {
             int room = (int) (width / scale);
             var lines = font.getSplitter().splitLines(text, room, Style.EMPTY).stream().map(line -> line.getString().strip()).toList();
             if (lines.size() <= SUB_LINES || scale <= SHRINK_STEP)
@@ -262,7 +265,11 @@ public final class AugmentingTableView {
 
     private static void extractLabel(GuiGraphicsExtractor gfx, Font font, Slot slot, String title, int titleColor, String sub, int subColor) {
         int x = labelX(slot);
-        gfx.text(font, title, x, slot.y, titleColor, false);
+        gfx.pose().pushMatrix();
+        gfx.pose().translate(x, slot.y);
+        gfx.pose().scale(LABEL_SCALE, LABEL_SCALE);
+        gfx.text(font, title, 0, 0, titleColor, false);
+        gfx.pose().popMatrix();
         var wrapped = wrap(font, sub, x);
         gfx.pose().pushMatrix();
         gfx.pose().translate(x, slot.y + SUB_DOWN);

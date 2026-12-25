@@ -27,16 +27,18 @@ when it is taken out of the table. Breaking the table drops the equipment with i
   greyed-out Inferium Pickaxe shows there instead, and in the equipment slot.
 - Right of it are the equipment slot, under the heading Equipment, and the two augment slots, under Augment I and
   Augment II, with the same padlock and augment placeholders as Mystical Agriculture's table.
+- The headings and the text under them are drawn a step smaller than the title.
 - Under each heading:
   - Equipment: "Put one here", or the equipment's tier, in its tier's colour.
   - Augment I and II: "Locked", "Empty", or the name of the augment in the slot, in the augment's tier
-    colour. A long name wraps onto a second line; one too long for two lines is drawn smaller. Names are never cut
+    colour. A long name wraps onto a second line; one too long for two lines is drawn smaller still. Names are never cut
     short.
 
-## Slots nothing fits
+## Slots no augment exists for
 
-An empty augment slot that no augment can usefully fill is red, with "Nothing fits" under its heading. Hovering over
-it says why:
+An empty augment slot that no augment can usefully fill is red, with "None exist" under its heading. This is about
+every augment in the game (or the modpack), not just the ones you carry, so there's no point crafting more to try.
+Hovering over it says "No augment exists for this slot", and why:
 
 - **No augment goes on this item.** No augment that is turned on is for this kind of equipment. In Mystical
   Agriculture that's bows, crossbows, spears, shears, fishing rods, sickles, scythes and staffs.

@@ -148,19 +148,19 @@ class AugmentingTableViewTest {
     }
 
     @Test
-    void everyAugmentNameFitsOnTwoLinesAtFullSizeAndIsNeverCut() {
+    void everyAugmentNameFitsOnTwoLinesAtLabelSizeAndIsNeverCut() {
         var font = font();
         int x = AugmentingTableView.labelX(menu(null).getSlot(FIRST_AUGMENT));
         for (var augment : MysticalAgricultureAPI.getAugmentRegistry().getAugments()) {
             var wrapped = AugmentingTableView.wrap(font, name(augment), x);
-            assertEquals(1.0F, wrapped.scale(), name(augment));
+            assertEquals(AugmentingTableView.LABEL_SCALE, wrapped.scale(), name(augment));
             assertTrue(wrapped.lines().size() <= AugmentingTableView.SUB_LINES, name(augment));
             assertEquals(name(augment), String.join(" ", wrapped.lines()));
             for (var line : wrapped.lines())
-                assertTrue(x + font.width(line) <= AugmentingTableView.LABEL_RIGHT, line);
+                assertTrue(x + font.width(line) * wrapped.scale() <= AugmentingTableView.LABEL_RIGHT, line);
             assertFalse(wrapped.lines().size() > 1 && wrapped.lines().getLast().matches("[IVX]+"), "a numeral alone on a line: " + wrapped.lines());
         }
-        assertEquals(List.of("Health", "Boost I"), AugmentingTableView.wrap(font, name(ModAugments.HEALTH_BOOST_I), x).lines());
+        assertEquals(List.of("Health Boost I"), AugmentingTableView.wrap(font, name(ModAugments.HEALTH_BOOST_I), x).lines());
         assertEquals(List.of("Mining Fatigue", "Resistance"), AugmentingTableView.wrap(font, name(ModAugments.MINING_FATIGUE_RESISTANCE), x).lines());
         assertEquals(List.of("Empty"), AugmentingTableView.wrap(font, "Empty", x).lines());
     }
@@ -172,7 +172,7 @@ class AugmentingTableViewTest {
         var name = "Extraordinarily Long Augment Name From Another Mod";
         var wrapped = AugmentingTableView.wrap(font, name, x);
 
-        assertTrue(wrapped.scale() < 1.0F);
+        assertTrue(wrapped.scale() < AugmentingTableView.LABEL_SCALE);
         assertEquals(AugmentingTableView.SUB_LINES, wrapped.lines().size());
         assertEquals(name, String.join(" ", wrapped.lines()));
         for (var line : wrapped.lines())
@@ -192,8 +192,10 @@ class AugmentingTableViewTest {
                 List.of("Mining Fatigue", color), List.of("Resistance", color)));
         var slot = menu.getSlot(FIRST_AUGMENT);
         assertEquals(slot.y + AugmentingTableView.SUB_DOWN, labels.get(5).bounds().top());
-        assertEquals(slot.y + AugmentingTableView.SUB_DOWN + font().lineHeight, labels.get(6).bounds().top());
+        assertEquals((int) (slot.y + AugmentingTableView.SUB_DOWN + font().lineHeight * AugmentingTableView.LABEL_SCALE), labels.get(6).bounds().top());
         assertEquals(AugmentingTableView.labelX(slot), labels.get(6).bounds().left());
+        for (var label : labels.subList(4, 7))
+            assertEquals(font().width(TestGui.Drawn.string(label)) * AugmentingTableView.LABEL_SCALE, label.bounds().width(), 1, "drawn a step smaller: " + TestGui.Drawn.string(label));
     }
 
     @Test
@@ -269,8 +271,8 @@ class AugmentingTableViewTest {
         assertFrames(background, menu, Frame.OPEN, Frame.OPEN, Frame.UNFILLABLE);
         assertLabels(labels.subList(4, labels.size()), List.of(
                 List.of("Augment I", AugmentingTableView.LABEL_COLOR), List.of("Empty", AugmentingTableView.SUB_COLOR),
-                List.of("Augment II", AugmentingTableView.LABEL_COLOR), List.of("Nothing fits", AugmentingTableView.UNFILLABLE_COLOR)));
-        assertEquals(List.of("Nothing fits here", "Its augments don't stack with each other,", "so only one does anything. It takes:",
+                List.of("Augment II", AugmentingTableView.LABEL_COLOR), List.of("None exist", AugmentingTableView.UNFILLABLE_COLOR)));
+        assertEquals(List.of("No augment exists for this slot", "Its augments don't stack with each other,", "so only one does anything. It takes:",
                 "  " + name(ModAugments.MINING_AOE_I), "  " + name(ModAugments.MINING_AOE_II), "  " + name(ModAugments.MINING_AOE_III),
                 "  " + name(ModAugments.MINING_AOE_IV)), tooltip(menu, FIRST_AUGMENT + 1));
         assertEquals(List.of(), tooltip(menu, FIRST_AUGMENT), "a slot that can be filled");
@@ -286,7 +288,7 @@ class AugmentingTableViewTest {
         picture(menu, "augmenting_table_unfillable_clash");
 
         assertFrames(background, menu, Frame.OPEN, Frame.UNFILLABLE, Frame.OPEN);
-        assertEquals(List.of("Nothing fits here", "Its other augments don't stack with:", "  " + name(ModAugments.MINING_AOE_III)),
+        assertEquals(List.of("No augment exists for this slot", "Its other augments don't stack with:", "  " + name(ModAugments.MINING_AOE_III)),
                 tooltip(menu, FIRST_AUGMENT));
         assertEquals(List.of(), tooltip(menu, FIRST_AUGMENT + 1), "a filled slot");
 
@@ -300,11 +302,11 @@ class AugmentingTableViewTest {
     void equipmentNoAugmentGoesOnOrAtTooLowATierIsRedInEverySlot() {
         var bow = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_BOW.get()));
         assertFrames(background(bow, 0), bow, Frame.OPEN, Frame.UNFILLABLE, Frame.UNFILLABLE);
-        assertEquals(List.of("Nothing fits here", "No augment goes on this item."), tooltip(bow, FIRST_AUGMENT + 1));
+        assertEquals(List.of("No augment exists for this slot", "No augment goes on this item."), tooltip(bow, FIRST_AUGMENT + 1));
 
         var sword = menu(new ItemStack(ModItems.INFERIUM_SWORD.get()));
         assertFrames(background(sword, 0), sword, Frame.OPEN, Frame.UNFILLABLE, Frame.LOCKED);
-        assertEquals(List.of("Nothing fits here", "Its augments start at tier 3."), tooltip(sword, FIRST_AUGMENT));
+        assertEquals(List.of("No augment exists for this slot", "Its augments start at tier 3."), tooltip(sword, FIRST_AUGMENT));
     }
 
     @Test
