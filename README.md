@@ -268,6 +268,7 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 [AugmentingTable]
 	enabled = true                    # the table on/off
 	warnUnfillableSlots = true        # red slots no augment can usefully fill
+	warnNonStackingAugments = true    # amber slots whose augment does nothing
 
 [AwakenedSupremiumColor]
 	enabled = true                    # orange values in Awakened Supremium tooltips

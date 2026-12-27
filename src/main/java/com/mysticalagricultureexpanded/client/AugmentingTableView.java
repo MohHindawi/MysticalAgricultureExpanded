@@ -8,6 +8,7 @@ import com.blakebr0.mysticalagriculture.api.util.TinkerableUtils;
 import com.mysticalagricultureexpanded.MysticalAgricultureExpanded;
 import com.mysticalagricultureexpanded.block.entity.AugmentingTableBlockEntity;
 import com.mysticalagricultureexpanded.config.ModConfigs;
+import com.mysticalagricultureexpanded.lib.NonStackingAugments;
 import com.mysticalagricultureexpanded.lib.UnfillableAugmentSlots;
 import com.mysticalagricultureexpanded.menu.AugmentingTableMenu;
 import net.minecraft.ChatFormatting;
@@ -32,9 +33,9 @@ import java.util.Map;
 
 /**
  * Draws the Augmenting Table's screen. On the left the equipment turns slowly over a shadow in its tier's colour:
- * armor worn by an armor stand, anything else in 3D, three times its size. On the right each slot is labelled with what goes in it and what's there: the
- * equipment's tier, or each augment's name in the colour of its tier. Augment slots the equipment doesn't have show
- * MA's padlock; with no equipment, a greyed-out pickaxe shows what goes in.
+ * armor as it looks worn, anything else in 3D, three times its size. On the right each slot is labelled with what goes
+ * in it and what's there: the equipment's tier, or each augment's name in the colour of its tier. Augment slots the
+ * equipment doesn't have show MA's padlock; with no equipment, a greyed-out pickaxe shows what goes in.
  */
 public final class AugmentingTableView {
     public static final Identifier TEXTURE = MysticalAgricultureExpanded.resource("textures/gui/augmenting_table.png");
@@ -53,6 +54,8 @@ public final class AugmentingTableView {
     /** The screen's light grey, and how much darker than it text must be to read well on it (WCAG's 4.5 to 1). */
     static final int BACKGROUND = 0xFFC6C6C6;
     static final double MIN_CONTRAST = 4.5;
+    /** The heading of a slot whose augment does nothing, in the amber of its frame. */
+    static final int NON_STACKING_COLOR = readable(0xFFC8963C);
 
     /** The padlocked and the open slot frame in the texture, 18 by 18. */
     static final int LOCKED_FRAME_U = 176;
@@ -62,6 +65,9 @@ public final class AugmentingTableView {
     /** The padlocked frame in red, for a slot no augment can usefully fill. */
     static final int UNFILLABLE_FRAME_U = 176;
     static final int UNFILLABLE_FRAME_V = 36;
+    /** The open frame in amber, for a slot whose augment does nothing, since it doesn't stack with another on. */
+    static final int NON_STACKING_FRAME_U = 176;
+    static final int NON_STACKING_FRAME_V = 70;
     static final int FRAME = 18;
     /** The ghost: MA's Inferium Pickaxe in grey, so it shows no tier. */
     static final int GHOST_U = 176;
@@ -92,10 +98,11 @@ public final class AugmentingTableView {
     static final int SHADOW_Y = SHOWCASE_Y + SHOWCASE_SIZE + 6;
     static final int[] SHADOW_ROWS = { 20, 32, 38, 40, 38, 32, 20 };
     static final int SHADOW_ALPHA = 0x50;
-    /** Armor on an armor stand instead: the box the stand turns in, its size to the block, and its shadow, under its feet. */
-    static final ScreenRectangle WORN_BOX = new ScreenRectangle(SHOWCASE_X, 16, SHOWCASE_SIZE, 76);
-    static final float WORN_SCALE = 35.0F;
-    static final int WORN_SHADOW_Y = 87;
+    /**
+     * How an armor piece is framed in the showcase, as it looks worn: the point of the body centred in it, in blocks
+     * above the feet, and the size, in pixels to the block, that keeps the piece inside it as it turns.
+     */
+    record WornFraming(float focus, float scale) { }
 
     private static final String KEY = "gui.mysticalagricultureexpanded.augmenting_table.";
 
@@ -105,11 +112,15 @@ public final class AugmentingTableView {
     public static void extractBackground(GuiGraphicsExtractor gfx, int left, int top, AugmentingTableMenu menu, long millis) {
         gfx.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, left, top, 0, 0, WIDTH, HEIGHT, 256, 256);
 
+        var idle = idle(menu);
         var unfillable = unfillable(menu);
         for (int i = 0; i < AugmentingTableBlockEntity.SIZE; i++) {
             var slot = menu.getSlot(i);
             int u = LOCKED_FRAME_U, v = LOCKED_FRAME_V;
-            if (unfillable.containsKey(i - AugmentingTableBlockEntity.FIRST_AUGMENT)) {
+            if (idle.containsKey(i - AugmentingTableBlockEntity.FIRST_AUGMENT)) {
+                u = NON_STACKING_FRAME_U;
+                v = NON_STACKING_FRAME_V;
+            } else if (unfillable.containsKey(i - AugmentingTableBlockEntity.FIRST_AUGMENT)) {
                 u = UNFILLABLE_FRAME_U;
                 v = UNFILLABLE_FRAME_V;
             } else if (i == AugmentingTableBlockEntity.EQUIPMENT || slot.isActive()) {
@@ -130,13 +141,8 @@ public final class AugmentingTableView {
             extractGhost(gfx, left + SHOWCASE_X, top + SHOWCASE_Y, SHOWCASE_SCALE);
             gfx.fill(left + SHOWCASE_X, top + SHOWCASE_Y, left + SHOWCASE_X + SHOWCASE_SIZE, top + SHOWCASE_Y + SHOWCASE_SIZE, BIG_GHOST_COVER);
         } else {
-            var worn = wornSlot(equipment);
-            extractShadow(gfx, left, top + (worn == null ? SHADOW_Y : WORN_SHADOW_Y), tierColor(tier(equipment)));
-            if (worn == null)
-                extractShowcase(gfx, left, top, equipment, spin(millis));
-            else
-                gfx.submitPictureInPictureRenderState(new WornArmorRenderState(equipment.copy(), worn, spin(millis), WORN_SCALE,
-                        new ScreenRectangle(left + WORN_BOX.left(), top + WORN_BOX.top(), WORN_BOX.width(), WORN_BOX.height()), gfx.peekScissorStack()));
+            extractShadow(gfx, left, top + SHADOW_Y, tierColor(tier(equipment)));
+            extractShowcase(gfx, left, top, equipment, spin(millis));
         }
     }
 
@@ -152,6 +158,7 @@ public final class AugmentingTableView {
         else
             extractLabel(gfx, font, equipmentSlot, text("equipment"), LABEL_COLOR, text("tier", tier(equipment)), tierColor(tier(equipment)));
 
+        var idle = idle(menu);
         var unfillable = unfillable(menu);
         for (int i = 0; i < AugmentingTableBlockEntity.AUGMENT_SLOTS; i++) {
             var slot = menu.getSlot(AugmentingTableBlockEntity.FIRST_AUGMENT + i);
@@ -164,7 +171,7 @@ public final class AugmentingTableView {
             else if (augment == null)
                 extractLabel(gfx, font, slot, heading, LABEL_COLOR, text("empty"), SUB_COLOR);
             else
-                extractLabel(gfx, font, slot, heading, LABEL_COLOR, augment.getDisplayName().getString(), augmentColor(augment));
+                extractLabel(gfx, font, slot, heading, idle.containsKey(i) ? NON_STACKING_COLOR : LABEL_COLOR, augment.getDisplayName().getString(), augmentColor(augment));
         }
     }
 
@@ -208,6 +215,41 @@ public final class AugmentingTableView {
         return lines;
     }
 
+    /** Why the augment in the hovered slot does nothing, as lines to add to its tooltip, or nothing if it isn't one that does nothing. */
+    public static List<Component> idleTooltip(AugmentingTableMenu menu, @Nullable Slot hovered) {
+        int augment = hovered == null ? -1 : menu.slots.indexOf(hovered) - AugmentingTableBlockEntity.FIRST_AUGMENT;
+        return augment < 0 || augment >= AugmentingTableBlockEntity.AUGMENT_SLOTS ? List.of() : idleTooltip(menu, augment);
+    }
+
+    /** Why the augment in augment slot {@code augment} does nothing, line by line, or nothing if it does something. */
+    static List<Component> idleTooltip(AugmentingTableMenu menu, int augment) {
+        var why = idle(menu).get(augment);
+        if (why == null)
+            return List.of();
+
+        var counts = why.counts().getDisplayName().withColor(augmentColor(why.counts()));
+        var slot = component("augment_" + (why.slot() + 1));
+        var lines = new ArrayList<Component>();
+        lines.add(component("idle", counts, slot).withStyle(ChatFormatting.GOLD));
+        switch (why.reason()) {
+            case SAME -> lines.add(component("idle.same").withStyle(ChatFormatting.GRAY));
+            case LOWER -> lines.add(component("idle.lower").withStyle(ChatFormatting.GRAY));
+            case NOT_FIRST -> {
+                lines.add(component("idle.not_first", slot).withStyle(ChatFormatting.GRAY));
+                lines.add(component("idle.not_first_swap").withStyle(ChatFormatting.GRAY));
+            }
+        }
+        return lines;
+    }
+
+    /** The equipment's augments that do nothing, since they don't stack with another on, by augment slot, if the screen warns about them. */
+    static Map<Integer, NonStackingAugments.Idle> idle(AugmentingTableMenu menu) {
+        var equipment = equipment(menu);
+        if (equipment.isEmpty() || !ModConfigs.augmentingTableWarnsNonStacking())
+            return Map.of();
+        return NonStackingAugments.find(equipment);
+    }
+
     /** The equipment's augment slots no augment can usefully fill, by augment slot, if the screen warns about them. */
     static Map<Integer, UnfillableAugmentSlots.Unfillable> unfillable(AugmentingTableMenu menu) {
         var equipment = equipment(menu);
@@ -220,7 +262,17 @@ public final class AugmentingTableView {
         return Component.literal("  ").append(augment.getDisplayName().withColor(augmentColor(augment)));
     }
 
-    /** The slot an armor piece is worn in, if it's one an armor stand can wear and show; nothing for anything else. */
+    /** How a piece worn in {@code slot} is framed: its middle in the middle, and as large as fits. */
+    static WornFraming framing(EquipmentSlot slot) {
+        return switch (slot) {
+            case HEAD -> new WornFraming(1.75F, 52.0F);
+            case CHEST -> new WornFraming(1.125F, 40.0F);
+            case LEGS -> new WornFraming(0.5F, 44.0F);
+            default -> new WornFraming(0.19F, 60.0F);
+        };
+    }
+
+    /** The slot an armor piece is worn in, if it's one that shows on a body; nothing for anything else. */
     static @Nullable EquipmentSlot wornSlot(ItemStack stack) {
         var equippable = stack.get(DataComponents.EQUIPPABLE);
         if (equippable == null || equippable.slot().getType() != EquipmentSlot.Type.HUMANOID_ARMOR || equippable.assetId().isEmpty())
@@ -329,8 +381,16 @@ public final class AugmentingTableView {
         return slot.x + 16 + LABEL_GAP;
     }
 
+    /** The big equipment, turning: armor as it looks worn, anything else as an item. */
     private static void extractShowcase(GuiGraphicsExtractor gfx, int left, int top, ItemStack stack, float angle) {
-        gfx.submitPictureInPictureRenderState(new SpinningItemRenderState(stack.copy(), angle, left + SHOWCASE_X, top + SHOWCASE_Y, SHOWCASE_SIZE, gfx.peekScissorStack()));
+        var worn = wornSlot(stack);
+        if (worn == null) {
+            gfx.submitPictureInPictureRenderState(new SpinningItemRenderState(stack.copy(), angle, left + SHOWCASE_X, top + SHOWCASE_Y, SHOWCASE_SIZE, gfx.peekScissorStack()));
+            return;
+        }
+        var framing = framing(worn);
+        var box = new ScreenRectangle(left + SHOWCASE_X, top + SHOWCASE_Y, SHOWCASE_SIZE, SHOWCASE_SIZE);
+        gfx.submitPictureInPictureRenderState(new WornArmorRenderState(stack.copy(), worn, angle, framing.scale(), framing.focus(), box, gfx.peekScissorStack()));
     }
 
     private static void extractGhost(GuiGraphicsExtractor gfx, int x, int y, int scale) {

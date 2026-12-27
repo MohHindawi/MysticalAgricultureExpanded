@@ -6,6 +6,10 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** The Augmenting Table's screen; {@link AugmentingTableView} draws it. */
 public class AugmentingTableScreen extends BaseContainerScreen<AugmentingTableMenu> {
@@ -22,6 +26,14 @@ public class AugmentingTableScreen extends BaseContainerScreen<AugmentingTableMe
     protected void extractTooltip(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
         super.extractTooltip(gfx, mouseX, mouseY);
         AugmentingTableView.extractTooltip(gfx, this.font, this.menu, this.hoveredSlot, mouseX, mouseY);
+    }
+
+    /** The item's tooltip, and if it's an augment that does nothing on the equipment, why. */
+    @Override
+    protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
+        var lines = new ArrayList<>(super.getTooltipFromContainerItem(stack));
+        lines.addAll(AugmentingTableView.idleTooltip(this.menu, this.hoveredSlot));
+        return lines;
     }
 
     @Override

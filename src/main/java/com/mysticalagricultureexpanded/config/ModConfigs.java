@@ -67,6 +67,7 @@ public final class ModConfigs {
 
     public static final ModConfigSpec.BooleanValue AUGMENTING_TABLE_ENABLED;
     public static final ModConfigSpec.BooleanValue AUGMENTING_TABLE_WARN_UNFILLABLE;
+    public static final ModConfigSpec.BooleanValue AUGMENTING_TABLE_WARN_NON_STACKING;
 
     public static final ModConfigSpec.BooleanValue AWAKENED_SUPREMIUM_ORANGE_ENABLED;
     public static final ModConfigSpec.ConfigValue<String> AWAKENED_SUPREMIUM_ORANGE_COLOR;
@@ -272,6 +273,11 @@ public final class ModConfigs {
                         "that is turned on fits the equipment, or all that fit don't stack with the augments already on it.",
                         "Only changes how the screen looks, so it can differ between a server and its players.")
                 .define("warnUnfillableSlots", true);
+        AUGMENTING_TABLE_WARN_NON_STACKING = common
+                .comment("Shows an augment slot in amber, with a tooltip saying why, when the augment in it does nothing because",
+                        "another of its kind is on the equipment and the two don't stack, like two Health Boosts. Only changes",
+                        "how the screen looks, so it can differ between a server and its players.")
+                .define("warnNonStackingAugments", true);
         common.pop();
 
         common.comment("Shows the values in the tooltips of Awakened Supremium items and blocks (ranges, machine upgrade",
@@ -478,6 +484,11 @@ public final class ModConfigs {
     /** Whether the Augmenting Table shows the augment slots no augment can usefully fill in red. */
     public static boolean augmentingTableWarnsUnfillableSlots() {
         return AUGMENTING_TABLE_ENABLED.get() && AUGMENTING_TABLE_WARN_UNFILLABLE.get();
+    }
+
+    /** Whether the Augmenting Table shows the augments that do nothing, since they don't stack with another on, in amber. */
+    public static boolean augmentingTableWarnsNonStacking() {
+        return AUGMENTING_TABLE_ENABLED.get() && AUGMENTING_TABLE_WARN_NON_STACKING.get();
     }
 
     /** The color of the values in Awakened Supremium tooltips, as RGB, or empty to leave them red. */

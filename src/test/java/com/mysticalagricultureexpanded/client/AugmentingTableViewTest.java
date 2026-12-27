@@ -246,7 +246,7 @@ class AugmentingTableViewTest {
     }
 
     @Test
-    void armorIsWornByAnArmorStandThatTurnsOverItsShadowAndAnythingElseSpinsAsAnItem() {
+    void armorTurnsAsItLooksWornInTheShowcaseOverItsShadowAndAnythingElseSpinsAsAnItem() {
         var pieces = java.util.Map.of(ModItems.AWAKENED_SUPREMIUM_HELMET.get(), net.minecraft.world.entity.EquipmentSlot.HEAD,
                 ModItems.AWAKENED_SUPREMIUM_CHESTPLATE.get(), net.minecraft.world.entity.EquipmentSlot.CHEST,
                 ModItems.AWAKENED_SUPREMIUM_LEGGINGS.get(), net.minecraft.world.entity.EquipmentSlot.LEGS,
@@ -258,40 +258,41 @@ class AugmentingTableViewTest {
             assertEquals(item, worn.stack().getItem());
             assertEquals(slot, worn.slot(), item.toString());
             assertEquals(90, worn.angle(), 1e-4, "it turns as the items do");
-            assertEquals(AugmentingTableView.WORN_BOX, worn.bounds());
-            assertEquals(AugmentingTableView.WORN_SCALE, worn.scale());
+            assertEquals(new ScreenRectangle(LEFT + AugmentingTableView.SHOWCASE_X, TOP + AugmentingTableView.SHOWCASE_Y,
+                    AugmentingTableView.SHOWCASE_SIZE, AugmentingTableView.SHOWCASE_SIZE), worn.bounds(), "in the showcase, where tools spin");
+            var framing = AugmentingTableView.framing(slot);
+            assertEquals(framing.scale(), worn.scale());
+            assertEquals(framing.focus(), worn.focus());
             assertEquals(List.of(), items(background));
             var shadow = shadow(background);
             assertEquals(AugmentingTableView.SHADOW_ROWS.length, shadow.size());
-            assertEquals(AugmentingTableView.WORN_SHADOW_Y, shadow.getFirst().bounds().top(), "under its feet");
+            assertEquals(TOP + AugmentingTableView.SHADOW_Y, shadow.getFirst().bounds().top(), "the same shadow as a tool's");
         });
         for (var item : List.of(ModItems.AWAKENED_SUPREMIUM_SWORD.get(), ModItems.AWAKENED_SUPREMIUM_PICKAXE.get(), ModItems.AWAKENED_SUPREMIUM_BOW.get()))
             assertNull(AugmentingTableView.wornSlot(new ItemStack(item)), item.toString());
         assertNull(AugmentingTableView.wornSlot(new ItemStack(net.minecraft.world.item.Items.CARVED_PUMPKIN)), "worn, but with nothing to draw on a body");
         assertEquals(net.minecraft.world.entity.EquipmentSlot.HEAD, AugmentingTableView.wornSlot(new ItemStack(net.minecraft.world.item.Items.DIAMOND_HELMET)), "another mod's armor too");
         assertNull(AugmentingTableView.wornSlot(ItemStack.EMPTY));
-
-        var stand = AugmentingTableView.WORN_BOX;
-        float feet = stand.top() + stand.height() / 2.0F + 1.975F * AugmentingTableView.WORN_SCALE / 2;
-        assertTrue(feet > AugmentingTableView.WORN_SHADOW_Y && feet < AugmentingTableView.WORN_SHADOW_Y + AugmentingTableView.SHADOW_ROWS.length, "feet in the shadow: " + feet);
-        assertTrue(stand.height() >= 2.05F * AugmentingTableView.WORN_SCALE, "room for the head and a helmet");
     }
 
     @Test
-    void theArmorStandAndItsShadowStayClearOfTheLabelsAndSlotsAndInsideThePanel() {
-        var menu = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_CHESTPLATE.get()));
-        var boxes = new ArrayList<ScreenRectangle>();
-        for (var text : labels(menu))
-            boxes.add(text.bounds());
-        for (int i = 0; i < AugmentingTableBlockEntity.SIZE; i++)
-            boxes.add(new ScreenRectangle(menu.getSlot(i).x - 1, menu.getSlot(i).y - 1, 18, 18));
-        var worn = List.of(AugmentingTableView.WORN_BOX, new ScreenRectangle(AugmentingTableView.SHOWCASE_X + 4, AugmentingTableView.WORN_SHADOW_Y, 40, AugmentingTableView.SHADOW_ROWS.length));
-        var panel = new ScreenRectangle(4, 4, 168, AugmentingTableMenu.INVENTORY_Y - 5);
-        for (var box : worn) {
-            assertTrue(box.left() >= panel.left() && box.top() >= panel.top() && box.right() <= panel.right() && box.bottom() <= panel.bottom(), box + " outside the panel");
-            for (var other : boxes)
-                assertNull(box.intersection(other), box + " overlaps " + other);
-        }
+    void eachArmorPieceIsCentredInTheShowcaseAndStaysInsideItAsItTurns() {
+        // each piece's extent as worn, in blocks: how far it reaches from the upright axis it turns about, and its bottom and top
+        record Extent(float radius, float bottom, float top) { }
+        var pieces = java.util.Map.of(
+                net.minecraft.world.entity.EquipmentSlot.HEAD, new Extent((float) Math.hypot(5, 5) / 16, 23 / 16F, 33 / 16F),
+                net.minecraft.world.entity.EquipmentSlot.CHEST, new Extent((float) Math.hypot(9, 3) / 16, 11 / 16F, 25 / 16F),
+                net.minecraft.world.entity.EquipmentSlot.LEGS, new Extent((float) Math.hypot(4.5, 2.5) / 16, -0.5F / 16, 16 / 16F),
+                net.minecraft.world.entity.EquipmentSlot.FEET, new Extent((float) Math.hypot(5, 3) / 16, -1 / 16F, 7 / 16F));
+        float half = AugmentingTableView.SHOWCASE_SIZE / 2.0F;
+        pieces.forEach((slot, extent) -> {
+            var framing = AugmentingTableView.framing(slot);
+            assertTrue(extent.radius() * framing.scale() <= half, slot + " fits across as it turns");
+            assertTrue((framing.focus() - extent.bottom()) * framing.scale() <= half, slot + " fits below");
+            assertTrue((extent.top() - framing.focus()) * framing.scale() <= half, slot + " fits above");
+            assertEquals((extent.bottom() + extent.top()) / 2, framing.focus(), 0.07F, slot + " is centred");
+            assertTrue((extent.top() - extent.bottom()) * framing.scale() >= half, slot + " fills at least half the showcase");
+        });
     }
 
     @Test
@@ -420,6 +421,92 @@ class AugmentingTableViewTest {
         }
     }
 
+    @Test
+    void anAugmentThatDoesNothingSinceItDoesntStackIsAmberAndSaysWhyOnHover() {
+        var menu = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_HELMET.get()));
+        menu.getSlot(FIRST_AUGMENT).set(new ItemStack(ModAugments.HEALTH_BOOST_V.getItem()));
+        menu.getSlot(FIRST_AUGMENT + 1).set(new ItemStack(ModAugments.HEALTH_BOOST_V.getItem()));
+        picture(menu, "augmenting_table_non_stacking");
+
+        assertFrames(background(menu, 0), menu, Frame.OPEN, Frame.OPEN, Frame.IDLE);
+        var labels = labels(menu);
+        assertLabels(labels.subList(4, labels.size()), List.of(
+                List.of("Augment I", AugmentingTableView.LABEL_COLOR), List.of("Health Boost V", AugmentingTableView.augmentColor(ModAugments.HEALTH_BOOST_V)),
+                List.of("Augment II", AugmentingTableView.NON_STACKING_COLOR), List.of("Health Boost V", AugmentingTableView.augmentColor(ModAugments.HEALTH_BOOST_V))));
+        assertEquals(List.of("Doesn't stack with " + name(ModAugments.HEALTH_BOOST_V) + " in Augment I", "Two of the same do no more than one."),
+                idleTooltip(menu, FIRST_AUGMENT + 1));
+        assertEquals(List.of(), idleTooltip(menu, FIRST_AUGMENT), "the one that counts");
+        assertEquals(List.of(), idleTooltip(menu, EQUIPMENT));
+        assertEquals(List.of(), AugmentingTableView.idleTooltip(menu, (net.minecraft.world.inventory.Slot) null));
+        assertTrue(AugmentingTableView.contrast(AugmentingTableView.NON_STACKING_COLOR, AugmentingTableView.BACKGROUND) >= AugmentingTableView.MIN_CONTRAST);
+    }
+
+    @Test
+    void theLowerOfTwoIsTheOneThatDoesNothingWhereverItIs() {
+        var menu = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_HELMET.get()));
+        menu.getSlot(FIRST_AUGMENT).set(new ItemStack(ModAugments.HEALTH_BOOST_III.getItem()));
+        menu.getSlot(FIRST_AUGMENT + 1).set(new ItemStack(ModAugments.HEALTH_BOOST_V.getItem()));
+
+        assertFrames(background(menu, 0), menu, Frame.OPEN, Frame.IDLE, Frame.OPEN);
+        assertEquals(List.of("Doesn't stack with " + name(ModAugments.HEALTH_BOOST_V) + " in Augment II", "Only the higher one does anything."),
+                idleTooltip(menu, FIRST_AUGMENT));
+        assertEquals(List.of(), idleTooltip(menu, FIRST_AUGMENT + 1));
+    }
+
+    @Test
+    void aHigherStrengthInTheSecondSlotDoesNothingAndSaysToSwapThem() {
+        var menu = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get()));
+        menu.getSlot(FIRST_AUGMENT).set(new ItemStack(ModAugments.STRENGTH_I.getItem()));
+        menu.getSlot(FIRST_AUGMENT + 1).set(new ItemStack(ModAugments.STRENGTH_III.getItem()));
+        picture(menu, "augmenting_table_non_stacking_strength");
+
+        assertFrames(background(menu, 0), menu, Frame.OPEN, Frame.OPEN, Frame.IDLE);
+        assertEquals(List.of("Doesn't stack with " + name(ModAugments.STRENGTH_I) + " in Augment I",
+                "Only the one in Augment I does anything, even if lower.", "Swap them to use this one."), idleTooltip(menu, FIRST_AUGMENT + 1));
+    }
+
+    @Test
+    void augmentsThatAddUpOrAreOfDifferentKindsAreNotWarnedAbout() {
+        var leggings = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_LEGGINGS.get()));
+        leggings.getSlot(FIRST_AUGMENT).set(new ItemStack(ModAugments.SPEED_III.getItem()));
+        leggings.getSlot(FIRST_AUGMENT + 1).set(new ItemStack(ModAugments.SPEED_I.getItem()));
+        assertFrames(background(leggings, 0), leggings, Frame.OPEN, Frame.OPEN, Frame.OPEN);
+
+        var sword = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get()));
+        sword.getSlot(FIRST_AUGMENT).set(new ItemStack(ModAugments.STRENGTH_III.getItem()));
+        sword.getSlot(FIRST_AUGMENT + 1).set(new ItemStack(ModAugments.ATTACK_AOE_III.getItem()));
+        assertFrames(background(sword, 0), sword, Frame.OPEN, Frame.OPEN, Frame.OPEN);
+        assertEquals(List.of(), idleTooltip(sword, FIRST_AUGMENT + 1));
+    }
+
+    @Test
+    void takingOneOfThePairOutClearsTheWarning() {
+        var menu = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_HELMET.get()));
+        menu.getSlot(FIRST_AUGMENT).set(new ItemStack(ModAugments.HEALTH_BOOST_V.getItem()));
+        menu.getSlot(FIRST_AUGMENT + 1).set(new ItemStack(ModAugments.HEALTH_BOOST_V.getItem()));
+        menu.getSlot(FIRST_AUGMENT).set(ItemStack.EMPTY);
+
+        assertFrames(background(menu, 0), menu, Frame.OPEN, Frame.OPEN, Frame.OPEN);
+        assertEquals(List.of(), idleTooltip(menu, FIRST_AUGMENT + 1));
+        assertEquals(AugmentingTableView.LABEL_COLOR, labels(menu).get(6).color);
+    }
+
+    @Test
+    void withTheNonStackingWarningOrTheTableTurnedOffBothSlotsArePlain() {
+        var menu = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_HELMET.get()));
+        menu.getSlot(FIRST_AUGMENT).set(new ItemStack(ModAugments.HEALTH_BOOST_V.getItem()));
+        menu.getSlot(FIRST_AUGMENT + 1).set(new ItemStack(ModAugments.HEALTH_BOOST_V.getItem()));
+        for (var option : List.of(ModConfigs.AUGMENTING_TABLE_WARN_NON_STACKING, ModConfigs.AUGMENTING_TABLE_ENABLED)) {
+            TestConfig.with(option, false, () -> {
+                assertFrames(background(menu, 0), menu, Frame.OPEN, Frame.OPEN, Frame.OPEN);
+                assertTrue(labels(menu).stream().noneMatch(text -> text.color == AugmentingTableView.NON_STACKING_COLOR));
+                assertEquals(List.of(), idleTooltip(menu, FIRST_AUGMENT + 1));
+            });
+        }
+        TestConfig.with(ModConfigs.AUGMENTING_TABLE_WARN_UNFILLABLE, false,
+                () -> assertFrames(background(menu, 0), menu, Frame.OPEN, Frame.OPEN, Frame.IDLE));
+    }
+
     // --- helpers ---------------------------------------------------------------------------------------------------
 
     private static AugmentingTableMenu menu(@Nullable ItemStack equipment) {
@@ -431,6 +518,10 @@ class AugmentingTableViewTest {
 
     private static List<String> tooltip(AugmentingTableMenu menu, int slot) {
         return TestGui.draw(gfx -> AugmentingTableView.extractTooltip(gfx, font(), menu, menu.getSlot(slot), 0, 0)).tooltip();
+    }
+
+    private static List<String> idleTooltip(AugmentingTableMenu menu, int slot) {
+        return AugmentingTableView.idleTooltip(menu, menu.getSlot(slot)).stream().map(Component::getString).toList();
     }
 
     private static TestGui.Drawn background(AugmentingTableMenu menu, long millis) {
@@ -446,7 +537,7 @@ class AugmentingTableViewTest {
         return List.of(menu.getSlot(index).x, menu.getSlot(index).y);
     }
 
-    private enum Frame { OPEN, LOCKED, UNFILLABLE }
+    private enum Frame { OPEN, LOCKED, UNFILLABLE, IDLE }
 
     /** Each table slot has the open or padlocked frame, in that order. */
     private static void assertFrames(TestGui.Drawn drawn, AugmentingTableMenu menu, boolean... open) {
@@ -462,8 +553,8 @@ class AugmentingTableViewTest {
         for (int i = 0; i < frames.length; i++) {
             var slot = menu.getSlot(i);
             for (var frame : Frame.values()) {
-                int u = switch (frame) { case OPEN -> AugmentingTableView.OPEN_FRAME_U; case LOCKED -> AugmentingTableView.LOCKED_FRAME_U; case UNFILLABLE -> AugmentingTableView.UNFILLABLE_FRAME_U; };
-                int v = switch (frame) { case OPEN -> AugmentingTableView.OPEN_FRAME_V; case LOCKED -> AugmentingTableView.LOCKED_FRAME_V; case UNFILLABLE -> AugmentingTableView.UNFILLABLE_FRAME_V; };
+                int u = switch (frame) { case OPEN -> AugmentingTableView.OPEN_FRAME_U; case LOCKED -> AugmentingTableView.LOCKED_FRAME_U; case UNFILLABLE -> AugmentingTableView.UNFILLABLE_FRAME_U; case IDLE -> AugmentingTableView.NON_STACKING_FRAME_U; };
+                int v = switch (frame) { case OPEN -> AugmentingTableView.OPEN_FRAME_V; case LOCKED -> AugmentingTableView.LOCKED_FRAME_V; case UNFILLABLE -> AugmentingTableView.UNFILLABLE_FRAME_V; case IDLE -> AugmentingTableView.NON_STACKING_FRAME_V; };
                 boolean drawnHere = blits.stream().anyMatch(blit -> blit.x0() == slot.x - 1 && blit.y0() == slot.y - 1
                         && Math.round(blit.u0() * 256) == u && Math.round(blit.v0() * 256) == v);
                 assertEquals(frame == frames[i], drawnHere, "slot " + i + " " + frame);
@@ -483,7 +574,7 @@ class AugmentingTableViewTest {
 
     private static WornArmorRenderState worn(TestGui.Drawn drawn) {
         var pictures = drawn.pictures();
-        assertEquals(1, pictures.size(), "one stand turns");
+        assertEquals(1, pictures.size(), "one armor piece turns");
         return (WornArmorRenderState) pictures.getFirst();
     }
 
@@ -540,9 +631,8 @@ class AugmentingTableViewTest {
         for (var turning : drawn.pictures()) {
             if (turning instanceof SpinningItemRenderState spinning)
                 sprite(picture, spinning.stack().getItem(), spinning.bounds(), drawn.fills());
-            else if (turning instanceof WornArmorRenderState worn) // the piece where the stand wears it
-                sprite(picture, worn.stack().getItem(), new ScreenRectangle(worn.x0(), worn.y0() + switch (worn.slot()) {
-                    case HEAD -> 0; case CHEST -> 14; case LEGS -> 28; default -> 28; }, 48, 48), drawn.fills());
+            else if (turning instanceof WornArmorRenderState worn)
+                sprite(picture, worn.stack().getItem(), worn.bounds(), drawn.fills());
         }
         for (var text : labels) {
             var box = text.bounds();

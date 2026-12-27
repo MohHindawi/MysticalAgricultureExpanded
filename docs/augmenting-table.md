@@ -23,8 +23,9 @@ when it is taken out of the table. Breaking the table drops the equipment with i
 
 ## The screen
 
-- The equipment shows large on the left, turning slowly over a shadow in its tier's colour. Armor is worn by an
-  armor stand, as it would be on a player. Anything else, tools and weapons, shows in 3D as it looks in the world.
+- The equipment shows large on the left, turning slowly over a shadow in its tier's colour. Armor shows as it
+  looks worn, with no one wearing it, framed to fit. Anything else, tools and weapons, shows in 3D as it looks in the
+  world. Both turn the same way.
   While the table is empty, a still grey pickaxe shows there instead, and in the equipment slot, in no tier's colour.
 - Right of it are the equipment slot, under the heading Equipment, and the two augment slots, under Augment I and
   Augment II, with the same padlock and augment placeholders as Mystical Agriculture's table.
@@ -58,11 +59,26 @@ would have fit. A red slot still takes an augment: it's a warning, not a lock.
 
 What counts as one kind: the same augment at different levels, like Mining AOE I to IV, or Health Boost I to V.
 Mystical Agriculture lets one item take two of a kind, but only one of them does anything: the larger area, the
-higher level, the first slot's Strength, and one shared Absorption timer. Two Speeds and two Attack AOEs do add up,
+higher level, or for Strength and Absorption the one in the earlier slot. Two Speeds and two Attack AOEs do add up,
 so a slot is never red for those. An augment from another mod is a kind of its own.
 
 The client works this out from its own list of augments, so if a player's Mystical Customization config turns on
 other augments than the server's, the warning follows the player's.
+
+## Augments that do nothing
+
+An augment that does nothing, because another of its kind is on the item and the two don't stack, has an amber slot
+and an amber heading. Hovering over it adds to its tooltip which augment it doesn't stack with, in which slot, and why:
+
+- **Two of the same**, like two Health Boost Vs, do no more than one. The second slot's does nothing.
+- **Two levels**, like Health Boost III and V: only the higher does anything, in whichever slot it is.
+- **Strength and Absorption** go by slot, not level: only the one in the earlier slot does anything, even if it's the
+  lower. With Strength I in Augment I and Strength III in Augment II, the Strength III is amber, and the tooltip says to
+  swap them. (Every Strength is one attribute modifier, and only the first is added. Absorptions share one timer, and
+  the first one sets it.)
+
+Speed and Attack AOE add up, so two of them are never amber. Augments of different kinds never clash. Nothing
+stops you putting the second one in: it's a warning, not a lock.
 
 ## On the table
 
@@ -73,5 +89,6 @@ Augment I further from you, Augment II nearer. Its top points away from where yo
 
 `AugmentingTable.enabled` turns the table on or off. When it's off, the table has no recipe, it's hidden from the
 creative tab and JEI, and placed tables don't open. Whatever is in one stays in it.
-`AugmentingTable.warnUnfillableSlots` turns the red slots off. See
+`AugmentingTable.warnUnfillableSlots` turns the red slots off. `AugmentingTable.warnNonStackingAugments` turns the amber
+slots off. See
 [Configuration](configuration.md).
