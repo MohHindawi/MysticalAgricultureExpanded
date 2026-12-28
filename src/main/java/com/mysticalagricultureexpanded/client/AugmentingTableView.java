@@ -232,7 +232,7 @@ public final class AugmentingTableView {
         var lines = new ArrayList<Component>();
         lines.add(component("idle", counts, slot).withStyle(ChatFormatting.GOLD));
         switch (why.reason()) {
-            case SAME -> lines.add(component("idle.same").withStyle(ChatFormatting.GRAY));
+            case SAME -> { } // the first line says it all
             case LOWER -> lines.add(component("idle.lower").withStyle(ChatFormatting.GRAY));
             case NOT_FIRST -> {
                 lines.add(component("idle.not_first", slot).withStyle(ChatFormatting.GRAY));

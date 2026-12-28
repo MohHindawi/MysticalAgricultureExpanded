@@ -70,15 +70,18 @@ other augments than the server's, the warning follows the player's.
 An augment that does nothing, because another of its kind is on the item and the two don't stack, has an amber slot
 and an amber heading. Hovering over it adds to its tooltip which augment it doesn't stack with, in which slot, and why:
 
-- **Two of the same**, like two Health Boost Vs, do no more than one. The second slot's does nothing.
+- **Two of the same**, like two Health Boost Vs: the second slot's does nothing.
 - **Two levels**, like Health Boost III and V: only the higher does anything, in whichever slot it is.
 - **Strength and Absorption** go by slot, not level: only the one in the earlier slot does anything, even if it's the
   lower. With Strength I in Augment I and Strength III in Augment II, the Strength III is amber, and the tooltip says to
   swap them. (Every Strength is one attribute modifier, and only the first is added. Absorptions share one timer, and
   the first one sets it.)
 
-Speed and Attack AOE add up, so two of them are never amber. Augments of different kinds never clash. Nothing
-stops you putting the second one in: it's a warning, not a lock.
+Speed and Attack AOE add up, so two of them are never amber. Augments of different kinds never clash. Nothing stops
+you putting the second one in: it's a warning, not a lock.
+
+The table only sees the one item. A Health Boost on the helmet and another on the chestplate don't stack either,
+which [each augment's tooltip](performance-and-behavior-changes.md#augment-stacking) says.
 
 ## On the table
 

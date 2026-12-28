@@ -433,7 +433,7 @@ class AugmentingTableViewTest {
         assertLabels(labels.subList(4, labels.size()), List.of(
                 List.of("Augment I", AugmentingTableView.LABEL_COLOR), List.of("Health Boost V", AugmentingTableView.augmentColor(ModAugments.HEALTH_BOOST_V)),
                 List.of("Augment II", AugmentingTableView.NON_STACKING_COLOR), List.of("Health Boost V", AugmentingTableView.augmentColor(ModAugments.HEALTH_BOOST_V))));
-        assertEquals(List.of("Doesn't stack with " + name(ModAugments.HEALTH_BOOST_V) + " in Augment I", "Two of the same do no more than one."),
+        assertEquals(List.of("Doesn't stack with " + name(ModAugments.HEALTH_BOOST_V) + " in Augment I"),
                 idleTooltip(menu, FIRST_AUGMENT + 1));
         assertEquals(List.of(), idleTooltip(menu, FIRST_AUGMENT), "the one that counts");
         assertEquals(List.of(), idleTooltip(menu, EQUIPMENT));

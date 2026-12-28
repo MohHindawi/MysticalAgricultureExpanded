@@ -32,6 +32,11 @@ public record AugmentKind(Object key, boolean stacks, boolean firstCounts) {
         return new AugmentKind(type, STACKING.contains(type), FIRST_COUNTS.contains(type));
     }
 
+    /** Whether this is one of Mystical Agriculture's own kinds, whose behavior is known. */
+    public boolean fromMysticalAgriculture() {
+        return this.key instanceof Class<?>;
+    }
+
     /** Whether an augment of this kind does something on an equipment piece that already has one of {@code other}. */
     public boolean goesWith(AugmentKind other) {
         return this.stacks || !this.key.equals(other.key);

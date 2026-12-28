@@ -4,6 +4,7 @@ import com.mysticalagricultureexpanded.client.AwakenedSupremiumTooltips;
 import com.mysticalagricultureexpanded.client.ModClientEvents;
 import com.mysticalagricultureexpanded.client.MachineTabEvents;
 import com.mysticalagricultureexpanded.client.SidesPanel;
+import com.mysticalagricultureexpanded.client.AugmentStackingTooltips;
 import com.mysticalagricultureexpanded.client.UpgradeTooltips;
 import com.mysticalagricultureexpanded.client.WorkingAreaRenderer;
 import com.mysticalagricultureexpanded.config.ModConfigs;
@@ -79,6 +80,7 @@ public final class MysticalAgricultureExpanded {
             NeoForge.EVENT_BUS.register(new WorkingAreaRenderer());
             AwakenedSupremiumTooltips.register(NeoForge.EVENT_BUS);
             UpgradeTooltips.register(NeoForge.EVENT_BUS);
+            AugmentStackingTooltips.register(NeoForge.EVENT_BUS);
         }
     }
 

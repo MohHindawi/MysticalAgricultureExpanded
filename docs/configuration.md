@@ -49,6 +49,7 @@ and its players the same file. Every value is commented and range-checked in the
 | `AugmentingTable.warnNonStackingAugments` | `true` | Shows an augment slot and its heading in amber, with a tooltip saying why, when the augment in it does nothing because another of its kind is on the equipment and the two don't stack: two Health Boosts, or a Strength after another Strength. Speed and Attack AOE add up, so they're never amber. [Augments that do nothing](augmenting-table.md#augments-that-do-nothing). Only changes how the screen looks, so each player's config decides |
 | `AwakenedSupremiumColor.enabled` | `true` | Values in the tooltips of Awakened Supremium items and blocks (growth accelerator, watering can, sickle and scythe ranges, machine upgrade stats, Dense Growth Accelerator) are orange instead of Supremium's red. Tiers stay red, since Awakened Supremium is still tier 5. Only changes how tooltips look, so a server and its players can differ. [Awakened Supremium color](performance-and-behavior-changes.md#awakened-supremium-color) |
 | `AwakenedSupremiumColor.color` | `"#E28400"` (`#RRGGBB`) | The orange, by default the brightest orange of Awakened Supremium Essence |
+| `AugmentStacking.enabled` | `true` | Each of MA's augments says in its tooltip whether more than one of its kind does anything: armor augments that don't stack count once across all the armor a player wears, tool augments once per tool, and Speed and Attack AOE add up. [Augment stacking](performance-and-behavior-changes.md#augment-stacking). Only changes how tooltips look, so a server and its players can differ |
 
 ## Turning features off
 
@@ -61,7 +62,7 @@ Turning a feature or tier off:
 
 The "uncraft into 9" recipes always stay, so players can get their accelerators back.
 
-The `GrowthAccelerators`, `Machines`, `TinkeringTable` and `AwakenedSupremiumColor` options only change how existing blocks of MA and Mystical Automation behave,
+The `GrowthAccelerators`, `Machines`, `TinkeringTable`, `AwakenedSupremiumColor` and `AugmentStacking` options only change how existing blocks and items of MA and Mystical Automation behave,
 so they have no recipes or feature flags of their own, apart from `TinkeringTable.hideTable`, which gates the Tinkering Table's recipe.
 What each one does is in [Performance and behavior changes](performance-and-behavior-changes.md).
 

@@ -273,6 +273,9 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 [AwakenedSupremiumColor]
 	enabled = true                    # orange values in Awakened Supremium tooltips
 	color = "#E28400"
+
+[AugmentStacking]
+	enabled = true                    # augment tooltips say whether they stack
 ```
 
 Disabled features lose their recipes and are hidden from the creative tab and JEI; placed blocks stay but stop

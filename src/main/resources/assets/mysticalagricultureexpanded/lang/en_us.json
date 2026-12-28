@@ -27,10 +27,12 @@
   "gui.mysticalagricultureexpanded.augmenting_table.unfillable.turned_off_one": "1 more is turned off in this pack.",
   "gui.mysticalagricultureexpanded.augmenting_table.unfillable.turned_off": "%s more are turned off in this pack.",
   "gui.mysticalagricultureexpanded.augmenting_table.idle": "Doesn't stack with %s in %s",
-  "gui.mysticalagricultureexpanded.augmenting_table.idle.same": "Two of the same do no more than one.",
   "gui.mysticalagricultureexpanded.augmenting_table.idle.lower": "Only the higher one does anything.",
   "gui.mysticalagricultureexpanded.augmenting_table.idle.not_first": "Only the one in %s does anything, even if lower.",
   "gui.mysticalagricultureexpanded.augmenting_table.idle.not_first_swap": "Swap them to use this one.",
+  "tooltip.mysticalagricultureexpanded.augment_stacking.armor": "Doesn't stack: one across all your armor is enough",
+  "tooltip.mysticalagricultureexpanded.augment_stacking.tool": "Doesn't stack: one per tool is enough",
+  "tooltip.mysticalagricultureexpanded.augment_stacking.stacks": "Stacks: each one adds more",
 
   "tooltip.mysticalagricultureexpanded.dense_growth_accelerator": "Grows the plant above it %s as fast as a Growth Accelerator.",
   "tooltip.mysticalagricultureexpanded.dense_growth_accelerator_range": "Range: %s Blocks",

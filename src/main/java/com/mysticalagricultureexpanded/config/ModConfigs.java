@@ -68,6 +68,7 @@ public final class ModConfigs {
     public static final ModConfigSpec.BooleanValue AUGMENTING_TABLE_ENABLED;
     public static final ModConfigSpec.BooleanValue AUGMENTING_TABLE_WARN_UNFILLABLE;
     public static final ModConfigSpec.BooleanValue AUGMENTING_TABLE_WARN_NON_STACKING;
+    public static final ModConfigSpec.BooleanValue AUGMENT_STACKING_ENABLED;
 
     public static final ModConfigSpec.BooleanValue AWAKENED_SUPREMIUM_ORANGE_ENABLED;
     public static final ModConfigSpec.ConfigValue<String> AWAKENED_SUPREMIUM_ORANGE_COLOR;
@@ -280,6 +281,15 @@ public final class ModConfigs {
                 .define("warnNonStackingAugments", true);
         common.pop();
 
+        common.comment("Says in each Mystical Agriculture augment's tooltip whether more than one of its kind does anything.")
+                .push("AugmentStacking");
+        AUGMENT_STACKING_ENABLED = common
+                .comment("Turns the line on or off. Armor augments that don't stack count once across all the armor a player",
+                        "wears; tool augments that don't stack count once per tool; Speed and Attack AOE add up. Only changes",
+                        "how tooltips look, so it can differ between a server and its players.")
+                .define("enabled", true);
+        common.pop();
+
         common.comment("Shows the values in the tooltips of Awakened Supremium items and blocks (ranges, machine upgrade",
                         "stats) in Awakened Supremium's orange instead of Supremium's red. Tiers stay red, since Awakened",
                         "Supremium is still tier 5. Only changes how tooltips look, so it can differ between a server and",
@@ -489,6 +499,11 @@ public final class ModConfigs {
     /** Whether the Augmenting Table shows the augments that do nothing, since they don't stack with another on, in amber. */
     public static boolean augmentingTableWarnsNonStacking() {
         return AUGMENTING_TABLE_ENABLED.get() && AUGMENTING_TABLE_WARN_NON_STACKING.get();
+    }
+
+    /** Whether augment tooltips say whether their kind stacks (see {@code AugmentStackingTooltips}). */
+    public static boolean augmentStackingTooltipsEnabled() {
+        return AUGMENT_STACKING_ENABLED.get();
     }
 
     /** The color of the values in Awakened Supremium tooltips, as RGB, or empty to leave them red. */

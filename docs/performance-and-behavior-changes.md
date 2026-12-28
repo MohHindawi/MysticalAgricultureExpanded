@@ -24,6 +24,7 @@ grow or are harvested.
 | Auto-input and auto-output | Behavior | The 13 fuel-powered machines of MA and Mystical Automation | `Machines.autoTransfer`, `autoTransferInterval`, `autoInputItems`, `autoOutputItems`, `autoTransferScalesWithUpgrades` | [Below](#auto-input-and-auto-output) |
 | Tinkering Table | Behavior | MA's Tinkering Table | `TinkeringTable.enabled`, `hideTable`, `rearrangeScreen`, `lockedSlotsTakeNoEssence`, `rejectItemsWithoutSlots` | [Below](#tinkering-table) |
 | Awakened Supremium color | Behavior | MA's Awakened Supremium items and blocks, and the Dense Awakened Supremium Growth Accelerator | `AwakenedSupremiumColor.enabled`, `color` | [Below](#awakened-supremium-color) |
+| Augment stacking | Behavior | MA's augments | `AugmentStacking.enabled` | [Below](#augment-stacking) |
 
 The `GrowthAccelerators` options sit under one master switch, `GrowthAccelerators.enabled`, and the `Machines` ones
 under `Machines.enabled`, and the `TinkeringTable` ones under `TinkeringTable.enabled`. See [Configuration](configuration.md) for every option and its range.
@@ -393,6 +394,26 @@ Lines that are red as a whole, like a disabled warning, stay red too. Items of o
 Only the client's config matters, so players can turn it off for themselves.
 
 Options: `AwakenedSupremiumColor.enabled`, `AwakenedSupremiumColor.color`.
+
+### Augment stacking
+
+Each of MA's augments says in its tooltip, in the inventory and in JEI, whether more than one of its kind does
+anything, so players don't craft four or eight to find out they needed one. MA has no setting to make them stack, and
+Mystical Customization can only turn augments on or off.
+
+- **"Doesn't stack: one across all your armor is enough"**, on every armor augment but Speed. A Health Boost V on the
+  helmet and another on the chestplate give 10 hearts, not 20: they share one health modifier, and only the highest
+  counts. The same goes for Step Assist and Flight (one shared modifier each), Absorption (one shared timer, set by the
+  first), the potion effects (the highest level wins) and the resistances and No Fall Damage (doing it twice changes
+  nothing).
+- **"Doesn't stack: one per tool is enough"**, on Strength and the Mining, Tilling and Pathing AOEs. Two on one tool
+  do no more than one; each tool has its own.
+- **"Stacks: each one adds more"**, on Speed and Attack AOE. Each pushes the player, or hits around the target, on its
+  own.
+
+Augments of other mods get no line, since how they behave isn't known. Only the client's config matters.
+
+Option: `AugmentStacking.enabled`.
 
 ### Light when active
 
