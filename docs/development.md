@@ -71,9 +71,15 @@ in `src/test/.../testing`:
 | `TestLevel` | A client level holding given block entities, for code that looks up the machine behind a screen |
 | `TestModels` | Block models with a texture named after each state and face, so a test can tell which face was drawn |
 | `TestConfig` | Runs a test with a config value changed, and changes it back afterwards |
+| `DocCanvas` | Draws docs pictures: what `TestGui` drew, text in the game's font, tooltips, and a framed panel |
+| `DocModels` | Draws block models and flat items in 3D, with no GPU, for docs pictures |
 
 `MachineScreenLayoutTest` also saves a picture of each rearranged machine screen to `build/test-screens`, with its
 slots outlined.
+
+`AugmentingTableImages` draws the Augmenting Table and augment stacking pictures in `docs/images` from the screen's
+own layout and the block's own model. It only runs when asked, since the pictures are checked in:
+`DOC_IMAGES=true ./gradlew test --tests '*AugmentingTableImages' --rerun`.
 
 Limits of the unit tests:
 

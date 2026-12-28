@@ -524,7 +524,7 @@ public final class TestGui {
     }
 
     /** A resource from any module: Minecraft's own are in Minecraft's. */
-    private static @Nullable InputStream stream(String path) {
+    public static @Nullable InputStream stream(String path) {
         for (var loader : new ClassLoader[] { Minecraft.class.getClassLoader(), Thread.currentThread().getContextClassLoader(), TestGui.class.getClassLoader() }) {
             var stream = loader.getResourceAsStream(path.substring(1));
             if (stream != null)

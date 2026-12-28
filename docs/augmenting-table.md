@@ -11,6 +11,8 @@ the elemental essence.
 | Soulium Dust | Stone | Soulium Dust |
 | Stone | Stone | Stone |
 
+![The Augmenting Table as an item: large, its green top with a grid of light green lines on a stone stand with dark wooden corners, and small in an inventory slot with its name in a tooltip](images/augmenting-table-item.png)
+
 ## What it takes
 
 - **Equipment slot**: any tool or armor piece that has at least one augment slot, which is every tool and armor piece
@@ -22,6 +24,8 @@ Putting an augment in a slot puts it on the equipment, and taking it out takes i
 when it is taken out of the table. Breaking the table drops the equipment with its augments on it.
 
 ## The screen
+
+![The screen with a Supremium Pickaxe: the pickaxe large on the left over a red shadow; the Equipment slot with "Tier 5" in red; Augment I holding Mining AOE III, its name in teal; Augment II padlocked, "Locked" in faint grey](images/augmenting-table.png)
 
 - The equipment shows large on the left, turning slowly over a shadow in its tier's colour. Armor shows as it
   looks worn, with no one wearing it, framed to fit. Anything else, tools and weapons, shows in 3D as it looks in the
@@ -43,6 +47,8 @@ when it is taken out of the table. Breaking the table drops the equipment with i
 An empty augment slot that no augment can usefully fill is red, with "None exist" under its heading. This is about
 every augment in the game (or the modpack), not just the ones you carry, so there's no point crafting more to try.
 Hovering over it says "No augment exists for this slot", and why:
+
+![An Awakened Supremium Bow in the table: both augment slots red with "None exist" under them, and the tooltip over Augment I: "No augment exists for this slot", then "No augment goes on this item."](images/augmenting-table-no-augment.png)
 
 - **No augment goes on this item.** No augment that is turned on is for this kind of equipment. In Mystical
   Agriculture that's bows, crossbows, spears, shears, fishing rods, sickles, scythes and staffs.
@@ -77,6 +83,8 @@ and an amber heading. Hovering over it adds to its tooltip which augment it does
   swap them. (Every Strength is one attribute modifier, and only the first is added. Absorptions share one timer, and
   the first one sets it.)
 
+![An Awakened Supremium Sword with Strength I in Augment I and Strength III in Augment II: Augment II is amber, and its tooltip ends "Doesn't stack with Strength I in Augment I. Only the one in Augment I does anything, even if lower. Swap them to use this one."](images/augmenting-table-non-stacking.png)
+
 Speed and Attack AOE add up, so two of them are never amber. Augments of different kinds never clash. Nothing stops
 you putting the second one in: it's a warning, not a lock.
 
@@ -87,6 +95,8 @@ which [each augment's tooltip](performance-and-behavior-changes.md#augment-stack
 
 The equipment lies flat on the table's green top, with its augments in a column on its right, as on the screen:
 Augment I further from you, Augment II nearer. Its top points away from where you stood when you placed the table.
+
+![A placed Augmenting Table seen from above at an angle, a Supremium Sword lying flat across its green top and a Strength III augment beside it](images/augmenting-table-placed.png)
 
 ## Config
 

@@ -397,6 +397,8 @@ Options: `AwakenedSupremiumColor.enabled`, `AwakenedSupremiumColor.color`.
 
 ### Augment stacking
 
+![The tooltips of three augments, each ending in a new line. Health Boost V: "Doesn't stack: one across all your armor is enough", in amber. Strength III: "Doesn't stack: one per tool is enough", in amber. Speed III: "Stacks: each one adds more", in green](images/augment-stacking.png)
+
 Each of MA's augments says in its tooltip, in the inventory and in JEI, whether more than one of its kind does
 anything, so players don't craft four or eight to find out they needed one. MA has no setting to make them stack, and
 Mystical Customization can only turn augments on or off.

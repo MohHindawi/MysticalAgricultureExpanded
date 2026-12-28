@@ -21,10 +21,29 @@ blocks. They light up while a plant is in range.
 
 Puts augments on tools and armor and takes them off, like MA's Tinkering Table without the elemental essence. It
 takes only equipment with augment slots, and augments. Crafted from three Prudentium Ingots over two Soulium Dust and
-four Stone. The screen shows the equipment large, the name of each augment on it in its tier's colour, and a padlock
-on the slots it doesn't have. A slot no augment can usefully fill, because none fits the equipment or none would add
-anything to the augments already on it, is red, and its tooltip says why. The equipment and its augments lie on the
-table's top.
+four Stone.
+
+![The Augmenting Table as an item: large, its green top with a grid of light green lines on a stone stand with dark wooden corners, and small in an inventory slot with its name, Augmenting Table, in a tooltip](docs/images/augmenting-table-item.png)
+
+The screen shows the equipment large and turning, over a shadow in its tier's colour, the name of each augment on it
+in its tier's colour, and a padlock on the slots it doesn't have.
+
+![The Augmenting Table's screen with a Supremium Pickaxe. The pickaxe shows large on the left, turned a little, over a red shadow. Right of it, the Equipment slot holds the pickaxe, with "Tier 5" in red under the heading. Under it, Augment I holds Mining AOE III, its name in teal, and Augment II is padlocked, "Locked" in faint grey, since a Supremium Pickaxe has one augment slot. The player's inventory is below](docs/images/augmenting-table.png)
+
+A slot no augment can usefully fill, because none fits the equipment or none would add anything to the augments
+already on it, is red, and its tooltip says why.
+
+![The screen with an Awakened Supremium Bow. Both augment slots are red with "None exist" under them, and the tooltip over Augment I reads "No augment exists for this slot" in red, then "No augment goes on this item."](docs/images/augmenting-table-no-augment.png)
+
+An augment that does nothing, because another of its kind on the item doesn't stack with it, is amber, and its
+tooltip says which one it clashes with and why.
+
+![The screen with an Awakened Supremium Sword holding Strength I in Augment I and Strength III in Augment II. Augment II is amber, and its tooltip, after the augment's own lines, reads "Doesn't stack with Strength I in Augment I. Only the one in Augment I does anything, even if lower. Swap them to use this one."](docs/images/augmenting-table-non-stacking.png)
+
+The equipment and its augments lie on the table's top, the equipment's top pointing away from where you stood when
+you placed it.
+
+![A placed Augmenting Table seen from above at an angle, a Supremium Sword lying flat across its green top and a Strength III augment beside it](docs/images/augmenting-table-placed.png)
 
 ## [Performance and behavior changes](docs/performance-and-behavior-changes.md)
 
@@ -45,6 +64,7 @@ Changes to existing blocks of Mystical Agriculture and Mystical Automation. Each
 | [Cached redstone signal](#performance) | Performance | Machines whose work depends on redstone |
 | [Tinkering Table](#tinkering-table) | Behavior | Tinkering Table |
 | [Awakened Supremium color](#awakened-supremium-color) | Behavior | Awakened Supremium items and blocks |
+| [Augment stacking](#augment-stacking) | Behavior | MA's augments |
 
 ### [Growth Accelerators](docs/growth-accelerator-changes.md)
 
@@ -192,6 +212,14 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
   Scythe, the machine upgrade's stats and the Dense Awakened Supremium Growth Accelerator's values. Tiers stay red,
   since Awakened Supremium is still tier 5. The color can be changed in the config.
 
+### [Augment stacking](docs/performance-and-behavior-changes.md#augment-stacking)
+
+![The tooltips of three augments, each ending in a new line. Health Boost V: "Doesn't stack: one across all your armor is enough", in amber. Strength III: "Doesn't stack: one per tool is enough", in amber. Speed III: "Stacks: each one adds more", in green](docs/images/augment-stacking.png)
+
+- **Says whether it stacks**: each augment's tooltip says whether more than one of its kind does anything, so you
+  don't craft four Health Boosts to find that one across all your armor was enough. MA has no setting to make them
+  stack.
+
 ## [Bug fixes](docs/performance-and-behavior-changes.md#bug-fixes)
 
 Fixes to bugs in Mystical Agriculture. Each one has its own config option.
@@ -307,7 +335,8 @@ Growth Accelerator textures by BlakeBr0, used under the
 [MIT License](https://github.com/BlakeBr0/MysticalAgriculture/blob/26.1/LICENSE) (Copyright (c) 2018 BlakeBr0).
 
 The images in `docs/images/` also show Mystical Agriculture's Growth Accelerator, machine, crop, Inferium flower,
-Awakened Supremium Sickle, essence and Infusion Crystal textures and Essence Furnace screen, Cucumber's energy bar, Mystical
+Awakened Supremium Sickle, Supremium and Awakened Supremium tool, augment, Tinkering Table, essence and Infusion Crystal
+textures and Essence Furnace screen, Cucumber's energy bar, Mystical
 Agradditions' Nether Star Crux texture and Mystical Automation's machine textures and Infuser screen by BlakeBr0 (MIT License), and
 Minecraft's farmland, wheat, dirt, redstone block, gunpowder, redstone torch, redstone dust, repeater, barrier, clock, Eye of Ender,
 hopper, raw iron, iron ingot and chest textures, font, tooltip, button, inventory slot style and creative inventory tab
