@@ -14,8 +14,8 @@ import java.util.TreeMap;
 /**
  * The augments on an equipment piece that do nothing, because another of their {@link AugmentKind kind} is on it too
  * and the two don't add up. Of each such kind one counts (see {@link AugmentKind}): the earlier slot's, for Strength
- * and Absorption; otherwise the highest tier, and of equal tiers the earlier slot's. Every other one of the kind is
- * found here.
+ * and Absorption unless {@code AugmentStacking.highestWins}; otherwise the highest tier, and of equal tiers the earlier
+ * slot's. Every other one of the kind is found here.
  */
 public final class NonStackingAugments {
     /** Why an augment does nothing. */

@@ -69,6 +69,7 @@ public final class ModConfigs {
     public static final ModConfigSpec.BooleanValue AUGMENTING_TABLE_WARN_UNFILLABLE;
     public static final ModConfigSpec.BooleanValue AUGMENTING_TABLE_WARN_NON_STACKING;
     public static final ModConfigSpec.BooleanValue AUGMENT_STACKING_ENABLED;
+    public static final ModConfigSpec.BooleanValue AUGMENT_HIGHEST_WINS;
 
     public static final ModConfigSpec.BooleanValue AWAKENED_SUPREMIUM_ORANGE_ENABLED;
     public static final ModConfigSpec.ConfigValue<String> AWAKENED_SUPREMIUM_ORANGE_COLOR;
@@ -281,13 +282,19 @@ public final class ModConfigs {
                 .define("warnNonStackingAugments", true);
         common.pop();
 
-        common.comment("Says in each Mystical Agriculture augment's tooltip whether more than one of its kind does anything.")
+        common.comment("How Mystical Agriculture's augments of one kind that don't stack behave, and what their tooltips say about it.")
                 .push("AugmentStacking");
         AUGMENT_STACKING_ENABLED = common
                 .comment("Turns the line on or off. Armor augments that don't stack count once across all the armor a player",
                         "wears; tool augments that don't stack count once per tool; Speed and Attack AOE add up. Only changes",
                         "how tooltips look, so it can differ between a server and its players.")
                 .define("enabled", true);
+        AUGMENT_HIGHEST_WINS = common
+                .comment("Of two Strength augments on one tool, or two Absorption augments across a player's armor, makes the",
+                        "higher one work. In Mystical Agriculture the one in the earlier slot (or, for Absorption, on the armor",
+                        "piece that ticks first) works, even if it's the lower. Set it the same on a server and its players, or",
+                        "the Augmenting Table's amber warning can point at the wrong one.")
+                .define("highestWins", true);
         common.pop();
 
         common.comment("Shows the values in the tooltips of Awakened Supremium items and blocks (ranges, machine upgrade",
@@ -504,6 +511,11 @@ public final class ModConfigs {
     /** Whether augment tooltips say whether their kind stacks (see {@code AugmentStackingTooltips}). */
     public static boolean augmentStackingTooltipsEnabled() {
         return AUGMENT_STACKING_ENABLED.get();
+    }
+
+    /** Whether, of two Strength or two Absorption augments, the higher one works rather than the earlier one. */
+    public static boolean highestAugmentWins() {
+        return AUGMENT_HIGHEST_WINS.get();
     }
 
     /** The color of the values in Awakened Supremium tooltips, as RGB, or empty to leave them red. */

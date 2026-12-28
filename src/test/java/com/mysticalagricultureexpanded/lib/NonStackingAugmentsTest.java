@@ -4,6 +4,8 @@ import com.blakebr0.mysticalagriculture.api.tinkering.Augment;
 import com.blakebr0.mysticalagriculture.api.util.AugmentUtils;
 import com.blakebr0.mysticalagriculture.init.ModItems;
 import com.blakebr0.mysticalagriculture.lib.ModAugments;
+import com.mysticalagricultureexpanded.config.ModConfigs;
+import com.mysticalagricultureexpanded.testing.TestConfig;
 import com.mysticalagricultureexpanded.testing.TestGui;
 import com.mysticalagricultureexpanded.testing.TestItems;
 import net.minecraft.world.item.Item;
@@ -43,13 +45,25 @@ class NonStackingAugmentsTest {
     }
 
     @Test
-    void forStrengthAndAbsorptionTheFirstSlotCountsEvenIfLower() {
-        assertEquals(Map.of(1, new NonStackingAugments.Idle(NonStackingAugments.Reason.NOT_FIRST, ModAugments.STRENGTH_I, 0)),
+    void forStrengthAndAbsorptionTheHigherCountsWhereverItIs() {
+        assertEquals(Map.of(0, new NonStackingAugments.Idle(NonStackingAugments.Reason.LOWER, ModAugments.STRENGTH_III, 1)),
                 find(ModItems.AWAKENED_SUPREMIUM_SWORD.get(), ModAugments.STRENGTH_I, ModAugments.STRENGTH_III));
         assertEquals(Map.of(1, new NonStackingAugments.Idle(NonStackingAugments.Reason.LOWER, ModAugments.STRENGTH_III, 0)),
                 find(ModItems.AWAKENED_SUPREMIUM_SWORD.get(), ModAugments.STRENGTH_III, ModAugments.STRENGTH_I));
-        assertEquals(Map.of(1, new NonStackingAugments.Idle(NonStackingAugments.Reason.NOT_FIRST, ModAugments.ABSORPTION_II, 0)),
+        assertEquals(Map.of(0, new NonStackingAugments.Idle(NonStackingAugments.Reason.LOWER, ModAugments.ABSORPTION_V, 1)),
                 find(ModItems.AWAKENED_SUPREMIUM_BOOTS.get(), ModAugments.ABSORPTION_II, ModAugments.ABSORPTION_V));
+    }
+
+    @Test
+    void withoutHighestWinsTheFirstSlotCountsForStrengthAndAbsorptionEvenIfLower() {
+        TestConfig.with(ModConfigs.AUGMENT_HIGHEST_WINS, false, () -> {
+            assertEquals(Map.of(1, new NonStackingAugments.Idle(NonStackingAugments.Reason.NOT_FIRST, ModAugments.STRENGTH_I, 0)),
+                    find(ModItems.AWAKENED_SUPREMIUM_SWORD.get(), ModAugments.STRENGTH_I, ModAugments.STRENGTH_III));
+            assertEquals(Map.of(1, new NonStackingAugments.Idle(NonStackingAugments.Reason.LOWER, ModAugments.STRENGTH_III, 0)),
+                    find(ModItems.AWAKENED_SUPREMIUM_SWORD.get(), ModAugments.STRENGTH_III, ModAugments.STRENGTH_I));
+            assertEquals(Map.of(1, new NonStackingAugments.Idle(NonStackingAugments.Reason.NOT_FIRST, ModAugments.ABSORPTION_II, 0)),
+                    find(ModItems.AWAKENED_SUPREMIUM_BOOTS.get(), ModAugments.ABSORPTION_II, ModAugments.ABSORPTION_V));
+        });
     }
 
     @Test

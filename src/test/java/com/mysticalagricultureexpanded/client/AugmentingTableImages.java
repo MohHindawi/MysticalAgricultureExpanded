@@ -113,14 +113,14 @@ class AugmentingTableImages {
         AugmentUtils.addAugment(sword, ModAugments.STRENGTH_I, 0);
         AugmentUtils.addAugment(sword, ModAugments.STRENGTH_III, 1);
         var menu = menu(sword);
-        var slot = menu.getSlot(FIRST_AUGMENT + 1);
+        var slot = menu.getSlot(FIRST_AUGMENT);
         var lines = new ArrayList<>(itemTooltip(slot.getItem()));
         lines.addAll(AugmentingTableView.idleTooltip(menu, slot));
         var size = DocCanvas.tooltipSize(lines);
         int right = slot.x + 8 + 12 + size[0] + 4;
-        var panel = DocCanvas.panel("Augmenting Table", "Strength I and III on an Awakened Supremium Sword: only the first counts",
+        var panel = DocCanvas.panel("Augmenting Table", "Strength I and III on an Awakened Supremium Sword: only the higher counts",
                 Math.max(AugmentingTableView.WIDTH, right), AugmentingTableView.HEIGHT);
-        screen(panel.canvas(), menu, panel.x(), panel.y(), FIRST_AUGMENT + 1);
+        screen(panel.canvas(), menu, panel.x(), panel.y(), FIRST_AUGMENT);
         panel.canvas().tooltip(lines, panel.x() + slot.x + 8 + 12, panel.y() + slot.y + 8 - 12);
         panel.canvas().save(output("augmenting-table-non-stacking.png"));
     }

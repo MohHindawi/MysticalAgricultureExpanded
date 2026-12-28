@@ -38,7 +38,7 @@ already on it, is red, and its tooltip says why.
 An augment that does nothing, because another of its kind on the item doesn't stack with it, is amber, and its
 tooltip says which one it clashes with and why.
 
-![The screen with an Awakened Supremium Sword holding Strength I in Augment I and Strength III in Augment II. Augment II is amber, and its tooltip, after the augment's own lines, reads "Doesn't stack with Strength I in Augment I. Only the one in Augment I does anything, even if lower. Swap them to use this one."](docs/images/augmenting-table-non-stacking.png)
+![The screen with an Awakened Supremium Sword holding Strength I in Augment I and Strength III in Augment II. Augment I is amber, and its tooltip, after the augment's own lines, reads "Doesn't stack with Strength III in Augment II. Only the higher one does anything."](docs/images/augmenting-table-non-stacking.png)
 
 The equipment and its augments lie on the table's top, the equipment's top pointing away from where you stood when
 you placed it.
@@ -219,6 +219,8 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
 - **Says whether it stacks**: each augment's tooltip says whether more than one of its kind does anything, so you
   don't craft four Health Boosts to find that one across all your armor was enough. MA has no setting to make them
   stack.
+- **The higher one works**: of two Strengths on one tool, or two Absorptions across your armor, the higher one
+  works, wherever it is. In MA the one in the earlier slot (or on the armor piece ticked first) did, even if lower.
 
 ## [Bug fixes](docs/performance-and-behavior-changes.md#bug-fixes)
 
@@ -304,6 +306,7 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 
 [AugmentStacking]
 	enabled = true                    # augment tooltips say whether they stack
+	highestWins = true                # the higher Strength or Absorption works, not the first
 ```
 
 Disabled features lose their recipes and are hidden from the creative tab and JEI; placed blocks stay but stop

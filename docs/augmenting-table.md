@@ -67,8 +67,8 @@ If a modpack turns augments off (with Mystical Customization), they don't count,
 would have fit. A red slot still takes an augment: it's a warning, not a lock.
 
 What counts as one kind: the same augment at different levels, like Mining AOE I to IV, or Health Boost I to V.
-Mystical Agriculture lets one item take two of a kind, but only one of them does anything: the larger area, the
-higher level, or for Strength and Absorption the one in the earlier slot. Two Speeds and two Attack AOEs do add up,
+Mystical Agriculture lets one item take two of a kind, but only one of them does anything: the larger area or the
+higher level. Two Speeds and two Attack AOEs do add up,
 so a slot is never red for those. An augment from another mod is a kind of its own.
 
 The client works this out from its own list of augments, so if a player's Mystical Customization config turns on
@@ -81,12 +81,12 @@ and an amber heading. Hovering over it adds to its tooltip which augment it does
 
 - **Two of the same**, like two Health Boost Vs: the second slot's does nothing.
 - **Two levels**, like Health Boost III and V: only the higher does anything, in whichever slot it is.
-- **Strength and Absorption** go by slot, not level: only the one in the earlier slot does anything, even if it's the
-  lower. With Strength I in Augment I and Strength III in Augment II, the Strength III is amber, and the tooltip says to
-  swap them. (Every Strength is one attribute modifier, and only the first is added. Absorptions share one timer, and
-  the first one sets it.)
+- **Strength and Absorption** work the same way: only the higher does anything, in whichever slot it is. In
+  Mystical Agriculture the one in the earlier slot wins even if it is the lower; this mod makes the higher win
+  instead (`AugmentStacking.highestWins`). With that off, a higher one after a lower one is amber, and its tooltip
+  says to swap them.
 
-![An Awakened Supremium Sword with Strength I in Augment I and Strength III in Augment II: Augment II is amber, and its tooltip ends "Doesn't stack with Strength I in Augment I. Only the one in Augment I does anything, even if lower. Swap them to use this one."](images/augmenting-table-non-stacking.png)
+![An Awakened Supremium Sword with Strength I in Augment I and Strength III in Augment II: Augment I is amber, and its tooltip ends "Doesn't stack with Strength III in Augment II. Only the higher one does anything."](images/augmenting-table-non-stacking.png)
 
 Speed and Attack AOE add up, so two of them are never amber. Augments of different kinds never clash. Nothing stops
 you putting the second one in: it's a warning, not a lock.

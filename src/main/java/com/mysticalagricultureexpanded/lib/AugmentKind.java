@@ -5,15 +5,16 @@ import com.blakebr0.mysticalagriculture.augment.AbsorptionAugment;
 import com.blakebr0.mysticalagriculture.augment.AttackAOEAugment;
 import com.blakebr0.mysticalagriculture.augment.SpeedAugment;
 import com.blakebr0.mysticalagriculture.augment.StrengthAugment;
+import com.mysticalagricultureexpanded.config.ModConfigs;
 
 import java.util.Set;
 
 /**
  * The kind of an augment: Mystical Agriculture's augments of one kind are the same augment at different tiers, like
  * Mining AOE I to IV. MA lets one equipment piece take two of a kind, but for most kinds only one of them does
- * anything: the largest area, the highest Health Boost or effect level, or, for Strength and Absorption, the one in
- * the earlier slot (Strength's are one attribute modifier id, and only the first is added; Absorption's share one
- * timer, which the first one sets). Two Speeds and two Attack AOEs do add up: each pushes the player or hits around
+ * anything: the largest area, the highest Health Boost or effect level. Strength and Absorption go by slot in MA
+ * (Strength's are one attribute modifier id, and only the first is added; Absorption's share one timer, which the
+ * first one sets), but by level too with {@code AugmentStacking.highestWins} (see {@link HighestAugmentWins}). Two Speeds and two Attack AOEs do add up: each pushes the player or hits around
  * the target on its own. An augment from another mod is a kind of its own.
  *
  * @param key         what augments of this kind share
@@ -29,7 +30,7 @@ public record AugmentKind(Object key, boolean stacks, boolean firstCounts) {
         var type = augment.getClass();
         if (!type.getPackageName().equals(MA_AUGMENTS))
             return new AugmentKind(augment.getId(), false, false);
-        return new AugmentKind(type, STACKING.contains(type), FIRST_COUNTS.contains(type));
+        return new AugmentKind(type, STACKING.contains(type), FIRST_COUNTS.contains(type) && !ModConfigs.highestAugmentWins());
     }
 
     /** Whether this is one of Mystical Agriculture's own kinds, whose behavior is known. */

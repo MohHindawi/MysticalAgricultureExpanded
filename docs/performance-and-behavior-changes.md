@@ -406,16 +406,22 @@ Mystical Customization can only turn augments on or off.
 - **"Doesn't stack: one across all your armor is enough"**, on every armor augment but Speed. A Health Boost V on the
   helmet and another on the chestplate give 10 hearts, not 20: they share one health modifier, and only the highest
   counts. The same goes for Step Assist and Flight (one shared modifier each), Absorption (one shared timer, set by the
-  first), the potion effects (the highest level wins) and the resistances and No Fall Damage (doing it twice changes
+  highest), the potion effects (the highest level wins) and the resistances and No Fall Damage (doing it twice changes
   nothing).
 - **"Doesn't stack: one per tool is enough"**, on Strength and the Mining, Tilling and Pathing AOEs. Two on one tool
   do no more than one; each tool has its own.
 - **"Stacks: each one adds more"**, on Speed and Attack AOE. Each pushes the player, or hits around the target, on its
   own.
+- **The higher one works.** In MA, of two Strengths on one tool the one in the earlier slot works even if it is the
+  lower: every Strength is the same attribute modifier, and only the first is added. Of two Absorptions across the
+  armor, the one on the piece ticked first sets the shared timer. This mod makes the higher one work in both cases,
+  wherever it is. Turn `AugmentStacking.highestWins` off for MA's behaviour; the server's setting decides, and the
+  Augmenting Table's amber warning follows the player's, so set it the same on both.
 
-Augments of other mods get no line, since how they behave isn't known. Only the client's config matters.
+Augments of other mods get no line, since how they behave isn't known. Only the client's config matters for the
+tooltips.
 
-Option: `AugmentStacking.enabled`.
+Options: `AugmentStacking.enabled`, `AugmentStacking.highestWins`.
 
 ### Light when active
 

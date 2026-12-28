@@ -46,6 +46,7 @@ public final class ModGameTests {
             AcceleratorTests.class,
             TinkeringTableTests.class,
             AugmentingTableTests.class,
+            AugmentStackingTests.class,
             com.mysticalagricultureexpanded.network.NetworkTests.class
     );
 

@@ -461,15 +461,29 @@ class AugmentingTableViewTest {
     }
 
     @Test
-    void aHigherStrengthInTheSecondSlotDoesNothingAndSaysToSwapThem() {
+    void aLowerStrengthDoesNothingWhicheverSlotItIsIn() {
         var menu = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get()));
         menu.getSlot(FIRST_AUGMENT).set(new ItemStack(ModAugments.STRENGTH_I.getItem()));
         menu.getSlot(FIRST_AUGMENT + 1).set(new ItemStack(ModAugments.STRENGTH_III.getItem()));
         picture(menu, "augmenting_table_non_stacking_strength");
 
-        assertFrames(background(menu, 0), menu, Frame.OPEN, Frame.OPEN, Frame.IDLE);
-        assertEquals(List.of("Doesn't stack with " + name(ModAugments.STRENGTH_I) + " in Augment I",
-                "Only the one in Augment I does anything, even if lower.", "Swap them to use this one."), idleTooltip(menu, FIRST_AUGMENT + 1));
+        assertFrames(background(menu, 0), menu, Frame.OPEN, Frame.IDLE, Frame.OPEN);
+        assertEquals(List.of("Doesn't stack with " + name(ModAugments.STRENGTH_III) + " in Augment II", "Only the higher one does anything."),
+                idleTooltip(menu, FIRST_AUGMENT));
+        assertEquals(List.of(), idleTooltip(menu, FIRST_AUGMENT + 1));
+    }
+
+    @Test
+    void withoutHighestWinsAHigherStrengthInTheSecondSlotDoesNothingAndSaysToSwapThem() {
+        TestConfig.with(ModConfigs.AUGMENT_HIGHEST_WINS, false, () -> {
+            var menu = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get()));
+            menu.getSlot(FIRST_AUGMENT).set(new ItemStack(ModAugments.STRENGTH_I.getItem()));
+            menu.getSlot(FIRST_AUGMENT + 1).set(new ItemStack(ModAugments.STRENGTH_III.getItem()));
+
+            assertFrames(background(menu, 0), menu, Frame.OPEN, Frame.OPEN, Frame.IDLE);
+            assertEquals(List.of("Doesn't stack with " + name(ModAugments.STRENGTH_I) + " in Augment I",
+                    "Only the one in Augment I does anything, even if lower.", "Swap them to use this one."), idleTooltip(menu, FIRST_AUGMENT + 1));
+        });
     }
 
     @Test
