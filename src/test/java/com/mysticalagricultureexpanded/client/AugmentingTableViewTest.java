@@ -1,5 +1,6 @@
 package com.mysticalagricultureexpanded.client;
 
+import com.blakebr0.mysticalagriculture.api.crop.CropTier;
 import com.blakebr0.mysticalagriculture.api.MysticalAgricultureAPI;
 import com.blakebr0.mysticalagriculture.api.tinkering.Augment;
 import com.blakebr0.mysticalagriculture.api.util.AugmentUtils;
@@ -147,7 +148,7 @@ class AugmentingTableViewTest {
     }
 
     @Test
-    void eachTierHasItsOwnColourDarkenedOnlyAsFarAsItTakesToReadWell() {
+    void eachTierHasItsEssenceColourDarkenedOnlyAsFarAsItTakesToReadWell() {
         var colors = new ArrayList<Integer>();
         for (int tier = 0; tier <= 5; tier++) {
             int color = AugmentingTableView.tierColor(tier);
@@ -157,10 +158,16 @@ class AugmentingTableViewTest {
             assertTrue(AugmentingTableView.contrast(lighter, AugmentingTableView.BACKGROUND) < AugmentingTableView.MIN_CONTRAST, "no darker than it needs: tier " + tier);
         }
         assertEquals(6, colors.stream().distinct().count());
-        int red = AugmentingTableView.tierColor(5);
-        assertTrue(ARGB.red(red) > 2 * ARGB.green(red) && ARGB.green(red) == ARGB.blue(red), "MA's red keeps its hue: " + Integer.toHexString(red));
-        int aqua = AugmentingTableView.tierColor(4);
-        assertTrue(ARGB.green(aqua) == ARGB.blue(aqua) && ARGB.green(aqua) > 2 * ARGB.red(aqua), "MA's aqua keeps its hue: " + Integer.toHexString(aqua));
+        for (var tier : List.of(CropTier.ONE, CropTier.TWO, CropTier.THREE, CropTier.FOUR, CropTier.FIVE)) {
+            int essence = tier.getColor(), color = AugmentingTableView.tierColor(tier.getValue());
+            double darker = maxChannel(color) / (double) maxChannel(essence);
+            for (int shift : new int[] { 16, 8, 0 })
+                assertEquals((essence >> shift & 0xFF) * darker, color >> shift & 0xFF, 2, "MA's essence colour, darker: tier " + tier.getValue() + " " + Integer.toHexString(color));
+        }
+    }
+
+    private static int maxChannel(int color) {
+        return Math.max(ARGB.red(color), Math.max(ARGB.green(color), ARGB.blue(color)));
     }
 
     @Test

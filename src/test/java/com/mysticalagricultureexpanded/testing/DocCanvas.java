@@ -10,6 +10,7 @@ import net.minecraft.util.FormattedCharSequence;
 import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fc;
 import org.joml.Vector2f;
+import org.jspecify.annotations.Nullable;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -199,18 +200,19 @@ public final class DocCanvas {
 
     /**
      * A tooltip panel like those behind the README's other pictures, its content {@code w} by {@code h} under a white
-     * title and a grey line, on the menu background. Returns the canvas and where the content starts.
+     * title and a grey line (none if {@code subtitle} is null), on the menu background. Returns the canvas and where the content starts.
      */
-    public static Panel panel(String title, String subtitle, int w, int h) {
-        int margin = 8, frame = 4, pad = 3, head = 24;
-        int inner = Math.max(w, Math.max(width(title), width(subtitle)));
+    public static Panel panel(String title, @Nullable String subtitle, int w, int h) {
+        int margin = 8, frame = 4, pad = 3, head = subtitle == null ? 13 : 24;
+        int inner = Math.max(w, Math.max(width(title), subtitle == null ? 0 : width(subtitle)));
         var canvas = new DocCanvas(inner + 2 * (margin + frame + pad), h + head + 2 * (margin + frame + pad));
         canvas.menuBackground();
         int x = margin + frame, y = margin + frame;
         var size = new int[] { inner + 2 * pad, h + head + 2 * pad };
         canvas.frame(x, y, size[0], size[1]);
         canvas.text(title, x + pad, y + pad, 0xFFFFFFFF, true);
-        canvas.text(subtitle, x + pad, y + pad + 11, 0xFFAAAAAA, true);
+        if (subtitle != null)
+            canvas.text(subtitle, x + pad, y + pad + 11, 0xFFAAAAAA, true);
         return new Panel(canvas, x + pad + (inner - w) / 2, y + pad + head);
     }
 

@@ -28,7 +28,7 @@ four Stone.
 The screen shows the equipment large and turning, over a shadow in its tier's colour, the name of each augment on it
 in its tier's colour, and a padlock on the slots it doesn't have.
 
-![The Augmenting Table's screen with a Supremium Pickaxe. The pickaxe shows large on the left, turned a little, over a red shadow. Right of it, the Equipment slot holds the pickaxe, with "Tier 5" in red under the heading. Under it, Augment I holds Mining AOE III, its name in teal, and Augment II is padlocked, "Locked" in faint grey, since a Supremium Pickaxe has one augment slot. The player's inventory is below](docs/images/augmenting-table.png)
+![The Augmenting Table's screen with a Supremium Pickaxe. The pickaxe shows large on the left, turned a little, over a red shadow. Right of it, the Equipment slot holds the pickaxe, with "Tier 5" in red under the heading. Under it, Augment I holds Mining AOE III, its name in Imperium blue, and Augment II is padlocked, "Locked" in faint grey, since a Supremium Pickaxe has one augment slot. The player's inventory is below](docs/images/augmenting-table.png)
 
 A slot no augment can usefully fill, because none fits the equipment or none would add anything to the augments
 already on it, is red, and its tooltip says why.

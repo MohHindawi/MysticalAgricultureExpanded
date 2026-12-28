@@ -2,9 +2,9 @@ package com.mysticalagricultureexpanded.client;
 
 import com.blakebr0.mysticalagriculture.api.MysticalAgricultureAPI;
 import com.blakebr0.mysticalagriculture.api.tinkering.Augment;
+import com.blakebr0.mysticalagriculture.api.crop.CropTier;
 import com.blakebr0.mysticalagriculture.api.tinkering.ITinkerable;
 import com.blakebr0.mysticalagriculture.api.util.AugmentUtils;
-import com.blakebr0.mysticalagriculture.api.util.TinkerableUtils;
 import com.mysticalagricultureexpanded.MysticalAgricultureExpanded;
 import com.mysticalagricultureexpanded.block.entity.AugmentingTableBlockEntity;
 import com.mysticalagricultureexpanded.config.ModConfigs;
@@ -285,10 +285,23 @@ public final class AugmentingTableView {
         return (float) (millis % SPIN_PERIOD) / SPIN_PERIOD * 360.0F;
     }
 
-    /** A tier's colour (as MA gives it), darkened only as far as it takes to read well on the screen. */
+    /**
+     * A tier's colour: its essence's, as MA colours Inferium to Supremium (grey for any other tier), darkened only as
+     * far as it takes to read well on the screen.
+     */
     static int tierColor(int tier) {
-        var color = TinkerableUtils.getColorForTier(tier).getColor();
-        return readable(color == null ? ChatFormatting.GRAY.getColor() : color);
+        return readable(essenceColor(tier));
+    }
+
+    static int essenceColor(int tier) {
+        return switch (tier) {
+            case 1 -> CropTier.ONE.getColor();
+            case 2 -> CropTier.TWO.getColor();
+            case 3 -> CropTier.THREE.getColor();
+            case 4 -> CropTier.FOUR.getColor();
+            case 5 -> CropTier.FIVE.getColor();
+            default -> ChatFormatting.GRAY.getColor();
+        };
     }
 
     /** The colour, darkened in steps of 1% until it has {@link #MIN_CONTRAST} against the background. */

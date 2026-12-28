@@ -63,7 +63,7 @@ class AugmentingTableImages {
         var name = List.<Component>of(Component.translatable("block.mysticalagricultureexpanded.augmenting_table"));
         var tooltip = DocCanvas.tooltipSize(name);
         int w = big + GAP + 18 + 12 + tooltip[0] + 4;
-        var panel = DocCanvas.panel("Augmenting Table", "As an item, large and in a slot", w, big);
+        var panel = DocCanvas.panel("Augmenting Table", null, w, big);
         var canvas = panel.canvas();
         // the block's model as the game turns it for the GUI: 30 degrees down, 45 round, at 0.625
         var view = new Matrix4f().rotateXYZ(rad(30), rad(45), 0).scale(0.625F);
@@ -73,7 +73,6 @@ class AugmentingTableImages {
         slot(canvas, slotX, slotY);
         int small = 16 * SCALE;
         canvas.picture(item.render(small, small, view, small, DocModels.Shading.GUI_BLOCK), slotX + 1, slotY + 1);
-        canvas.fill(slotX + 1, slotY + 1, 16, 16, 0x80FFFFFF);
         canvas.tooltip(name, slotX + 9 + 12, slotY + 9 - 12 + 6);
         canvas.save(output("augmenting-table-item.png"));
     }

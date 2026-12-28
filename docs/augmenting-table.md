@@ -25,7 +25,7 @@ when it is taken out of the table. Breaking the table drops the equipment with i
 
 ## The screen
 
-![The screen with a Supremium Pickaxe: the pickaxe large on the left over a red shadow; the Equipment slot with "Tier 5" in red; Augment I holding Mining AOE III, its name in teal; Augment II padlocked, "Locked" in faint grey](images/augmenting-table.png)
+![The screen with a Supremium Pickaxe: the pickaxe large on the left over a red shadow; the Equipment slot with "Tier 5" in red; Augment I holding Mining AOE III, its name in Imperium blue; Augment II padlocked, "Locked" in faint grey](images/augmenting-table.png)
 
 - The equipment shows large on the left, turning slowly over a shadow in its tier's colour. Armor shows as it
   looks worn, with no one wearing it, framed to fit. Anything else, tools and weapons, shows in 3D as it looks in the
@@ -39,8 +39,11 @@ when it is taken out of the table. Breaking the table drops the equipment with i
 - Under each heading:
   - Equipment: "Add tool or armor", or the equipment's tier, in its tier's colour.
   - Augment I and II: "Locked", "Empty", or the name of the augment in the slot, in the augment's tier
-    colour. A long name wraps onto a second line; one too long for two lines is drawn smaller still. Names are never cut
-    short.
+    colour. A long name wraps onto a second line; one too long for two lines is drawn smaller still. Names are
+    never cut short.
+
+A tier's colour is its essence's, as Mystical Agriculture colours them: Inferium yellow-green, Prudentium green,
+Tertium orange, Imperium blue, Supremium red.
 
 ## Slots no augment exists for
 
