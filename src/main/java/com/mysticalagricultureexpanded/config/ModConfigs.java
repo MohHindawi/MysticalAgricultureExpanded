@@ -80,6 +80,7 @@ public final class ModConfigs {
     public static final ModConfigSpec.BooleanValue WATERING_CAN_PARTICLES_ONLY_GROWING;
     public static final ModConfigSpec.IntValue WATERING_CAN_PARTICLE_COUNT;
     public static final ModConfigSpec.DoubleValue WATERING_CAN_PARTICLE_SIZE;
+    public static final ModConfigSpec.ConfigValue<String> WATERING_CAN_PARTICLE_COLOR;
     public static final ModConfigSpec.BooleanValue WATERING_CAN_SOFTER_SOUND;
     public static final ModConfigSpec.DoubleValue WATERING_CAN_SOUND_VOLUME;
     public static final ModConfigSpec.DoubleValue WATERING_CAN_SOUND_PITCH;
@@ -332,8 +333,8 @@ public final class ModConfigs {
                         "hand. An empty can looks as in MA. Only changes how the can looks, so each player's config decides.")
                 .define("showFilled", true);
         WATERING_CAN_GROWTH_PARTICLES = common
-                .comment("Shows small green sparkles, like a smaller bone meal's, on each plant a can gives a growth tick to.",
-                        "Up to the server's config, apart from particleSize.")
+                .comment("Shows small pink sparkles, like a smaller bone meal's, on each plant a can gives a growth tick to.",
+                        "Up to the server's config, apart from particleSize and particleColor.")
                 .define("growthParticles", true);
         WATERING_CAN_PARTICLES_ONLY_GROWING = common
                 .comment("Shows the sparkles only on plants still growing. When off, they also show on fully grown crops",
@@ -345,6 +346,10 @@ public final class ModConfigs {
         WATERING_CAN_PARTICLE_SIZE = common
                 .comment("Size of the sparkles, as a fraction of bone meal's. Each player's config decides.")
                 .defineInRange("particleSize", 0.5, 0.1, 1.0);
+        WATERING_CAN_PARTICLE_COLOR = common
+                .comment("Color of the sparkles, as #RRGGBB. The default is the pink of MA's Fertilized Essence; bone meal's",
+                        "green is #00E696. Each player's config decides.")
+                .define("particleColor", "#E564D4", value -> value instanceof String s && s.matches("#[0-9A-Fa-f]{6}"));
         WATERING_CAN_SOFTER_SOUND = common
                 .comment("Plays the watering sound with the volume and pitch below, fading in when it starts, so it's easier",
                         "on the ears when a can is used a lot. When off, it plays as in MA. Each player's config decides.")
@@ -604,6 +609,11 @@ public final class ModConfigs {
     /** Size of the sparkles, as a fraction of bone meal's. */
     public static float wateringCanParticleSize() {
         return WATERING_CAN_PARTICLE_SIZE.get().floatValue();
+    }
+
+    /** Color of the sparkles, as 0xRRGGBB. */
+    public static int wateringCanParticleColor() {
+        return Integer.parseInt(WATERING_CAN_PARTICLE_COLOR.get().substring(1), 16);
     }
 
     /** Whether the watering sound plays softer (see {@code WateringCanSoundLevels}). */

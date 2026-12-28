@@ -9,6 +9,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * The sparkles a watering can shows on the plants it gives a growth tick to, so a player can see which plants it
@@ -16,12 +17,13 @@ import net.minecraft.world.level.block.state.BlockState;
  * (Cucumber's {@code BaseWateringCanItem.doWater}); {@code BaseWateringCanItemMixin} calls {@link #shows} before each
  * of those ticks and {@link #show} after it.
  * <p>
- * The sparkle is bone meal's, smaller and fewer ({@code ModParticleTypes.WATERING_CAN_GROWTH}). MA's fertilizers
- * have no look of their own: they send bone meal's level event.
+ * The sparkle is bone meal's, smaller, fewer and pink like MA's Fertilized Essence by default
+ * ({@code ModParticleTypes.WATERING_CAN_GROWTH}). MA's fertilizers have no look of their own: they send bone meal's
+ * level event.
  */
 public final class WateringCanGrowthParticles {
     /** Spread of the sparkles across the block, either way from its centre, as bone meal's. */
-    private static final double SPREAD = 0.25;
+    public static final double SPREAD = 0.25;
     /** Speed of the sparkles, as bone meal's. */
     private static final double SPEED = 0.02;
 
@@ -64,7 +66,11 @@ public final class WateringCanGrowthParticles {
 
     /** How high the block's shape reaches, so the sparkles sit on a young crop as on a tall one. */
     private static double height(BlockGetter level, BlockPos pos) {
-        var shape = level.getBlockState(pos).getShape(level, pos);
+        return height(level.getBlockState(pos).getShape(level, pos));
+    }
+
+    /** The height a block of this shape counts as: its top, at least a quarter block, or a whole block with no shape. */
+    public static double height(VoxelShape shape) {
         return shape.isEmpty() ? 1.0 : Math.max(shape.max(Direction.Axis.Y), 0.25);
     }
 }

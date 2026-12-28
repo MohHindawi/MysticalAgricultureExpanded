@@ -26,7 +26,7 @@ grow or are harvested.
 | Awakened Supremium color | Behavior | MA's Awakened Supremium items and blocks, and the Dense Awakened Supremium Growth Accelerator | `AwakenedSupremiumColor.enabled`, `color` | [Below](#awakened-supremium-color) |
 | Augment stacking | Behavior | MA's augments | `AugmentStacking.enabled` | [Below](#augment-stacking) |
 | Higher augment works | Behavior | MA's Strength and Absorption augments | `AugmentStacking.highestWins` | [Below](#higher-augment-works) |
-| Watering cans | Behavior | MA's seven watering cans | `WateringCans.enabled`, `showFilled`, `growthParticles`, `particlesOnlyOnGrowingPlants`, `particlesPerPlant`, `particleSize`, `softerSound`, `soundVolume`, `soundPitch`, `soundFadeInTicks`, `emptyCanMessage` | [Below](#watering-cans) |
+| Watering cans | Behavior | MA's seven watering cans | `WateringCans.enabled`, `showFilled`, `growthParticles`, `particlesOnlyOnGrowingPlants`, `particlesPerPlant`, `particleSize`, `particleColor`, `softerSound`, `soundVolume`, `soundPitch`, `soundFadeInTicks`, `emptyCanMessage` | [Below](#watering-cans) |
 
 The `GrowthAccelerators` options sit under one master switch, `GrowthAccelerators.enabled`, and the `Machines` ones
 under `Machines.enabled`, the `TinkeringTable` ones under `TinkeringTable.enabled`, and the `WateringCans` ones under `WateringCans.enabled`. See [Configuration](configuration.md) for every option and its range.
@@ -435,7 +435,7 @@ Option: `AugmentStacking.highestWins`.
 
 ### Watering cans
 
-![MA's seven watering cans, from the basic one to Awakened Supremium, in three rows of inventory slots. Empty, and filled in Mystical Agriculture, they look the same. Filled with this mod, water drips from each can's spout](images/watering-cans-filled.png)
+![MA's seven watering cans, from the basic one to Awakened Supremium, in three rows of inventory slots. Empty, and filled in Mystical Agriculture, they look the same. Filled in MA: Expanded, water drips from each can's spout](images/watering-cans-filled.png)
 
 Four changes to MA's seven watering cans, under `WateringCans.enabled`:
 
@@ -443,11 +443,14 @@ Four changes to MA's seven watering cans, under `WateringCans.enabled`:
   drips from the spout of a filled one, in the inventory, the hotbar and the hand. Each player's config decides.
 - **Sparkles on the plants a can ticks.** A filled can in use gives every plant around the block it points at a
   random tick now and then (a quarter to half of its uses, by tier), with nothing to show which. Now each plant it
-  ticks gets two small green sparkles: bone meal's, at half the size and a seventh of the number, so the two aren't
-  confused. MA's fertilizers have no look of their own to use instead: they play bone meal's effect, and in this
-  version of Minecraft it shows no sparkles at all, only the sound. By default only plants still growing get them,
-  not grown crops or grass. The server's config decides where they show and how many; each player's how big.
-  The cans' auto mode shows them too.
+  ticks gets two small sparkles: bone meal's, at half the size, a seventh of the number and in the pink of MA's
+  Fertilized Essence (#E564D4) instead of green, so the two aren't confused. MA's fertilizers have no look of their
+  own: they play bone meal's effect, and in this version of Minecraft it shows no sparkles at all, only the sound. By
+  default only plants still growing get them, not grown crops or grass. The server's config decides where they show
+  and how many; each player's how big and what colour. The cans' auto mode shows them too.
+
+  ![A young and a grown Inferium crop on moist farmland, twice. In Mystical Agriculture nothing shows which one the can ticked. With this mod the young crop has two small pink sparkles on it and the grown one none](images/watering-can-sparkles.png)
+
 - **A softer watering sound.** MA plays it at volume 0.5, at full volume from the first tick. Now it plays at 0.25,
   a little deeper (pitch 0.9), and fades in over half a second each time it starts, so starting and stopping a can
   over and over doesn't click in loud. Each player's config decides.
@@ -455,12 +458,14 @@ Four changes to MA's seven watering cans, under `WateringCans.enabled`:
   air. Now it says "Fill the Watering Can at a water source first" above the hotbar. Filling it, at a water
   source, says nothing. Machines using a can (fake players) get no message. The server's config decides.
 
+  ![The hotbar with an empty Watering Can selected, twice. In Mystical Agriculture nothing shows above it. With this mod "Fill the Watering Can at a water source first" shows above the hearts and food, where the game shows such messages](images/watering-can-empty.png)
+
 Filled cans already work in every upgrade recipe, the Awakening Altar's included, and the upgraded can comes out
 filled, so nothing changes there.
 
 Options: `WateringCans.enabled`, `showFilled`, `growthParticles`, `particlesOnlyOnGrowingPlants`,
-`particlesPerPlant`, `particleSize`, `softerSound`, `soundVolume`, `soundPitch`, `soundFadeInTicks`,
-`emptyCanMessage`.
+`particlesPerPlant`, `particleSize`, `particleColor`, `softerSound`, `soundVolume`, `soundPitch`,
+`soundFadeInTicks`, `emptyCanMessage`.
 
 ### Light when active
 

@@ -2,12 +2,23 @@ package com.mysticalagricultureexpanded.client;
 
 import com.blakebr0.cucumber.item.BaseWateringCanItem;
 import com.mysticalagricultureexpanded.MysticalAgricultureExpanded;
+import com.mysticalagricultureexpanded.config.ModConfigs;
+import com.mysticalagricultureexpanded.lib.watering.EmptyWateringCanMessage;
+import com.mysticalagricultureexpanded.lib.watering.WateringCanGrowthParticles;
 import com.mysticalagricultureexpanded.testing.DocCanvas;
 import com.mysticalagricultureexpanded.testing.DocModels;
 import com.mysticalagricultureexpanded.testing.TestGui;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -17,12 +28,13 @@ import java.io.File;
 import java.util.Comparator;
 import java.util.List;
 
+import static com.mysticalagricultureexpanded.testing.DocCanvas.SCALE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Draws the docs' picture of MA's watering cans empty and filled into {@code docs/images}, from the cans' own textures
- * and this mod's water layer. Only run when asked, with {@code DOC_IMAGES=true ./gradlew test --tests
+ * Draws the docs' pictures of MA's watering cans into {@code docs/images}: the cans empty and filled, from their own
+ * textures and this mod's water layer; the sparkles on the plants a can ticks; and the message an empty can gives. Only run when asked, with {@code DOC_IMAGES=true ./gradlew test --tests
  * '*WateringCanImages' --rerun}, since the picture is checked in.
  */
 @EnabledIfEnvironmentVariable(named = "DOC_IMAGES", matches = "true")
@@ -44,7 +56,7 @@ class WateringCanImages {
         assertEquals(7, cans.size());
         var water = DocCanvas.texture(MysticalAgricultureExpanded.resource("item/watering_can_water"));
 
-        var rows = List.of("Empty", "Filled in MA", "Filled here");
+        var rows = List.of("Empty", "Filled in MA", "Filled in MA: Expanded");
         int label = rows.stream().mapToInt(DocCanvas::width).max().orElseThrow();
         int w = label + LABEL_GAP + cans.size() * SLOT, h = rows.size() * SLOT + (rows.size() - 1) * ROW_GAP;
         var panel = DocCanvas.panel("Mystical Agriculture's watering cans", "Filled ones drip water from the spout; in MA they look empty", w, h);
@@ -61,6 +73,143 @@ class WateringCanImages {
             }
         }
         canvas.save(output("watering-cans-filled.png"));
+    }
+
+    @Test
+    void sparklesOnTickedPlants() {
+        var plants = List.of(
+                new Plant(crop("mysticalagriculture:inferium_crop", 3), Identifier.parse("mysticalagriculture:block/mystical_resource_crop_3")),
+                new Plant(crop("mysticalagriculture:inferium_crop", 7), Identifier.parse("mysticalagriculture:block/inferium_crop")));
+        assertEquals(List.of(true, false), plants.stream().map(plant -> WateringCanGrowthParticles.shows(plant.state())).toList(),
+                "the young crop gets sparkles, the grown one none");
+        int count = ModConfigs.wateringCanParticleCount();
+        assertEquals(2, count, "sparkles a plant gets a tick");
+        assertEquals(0xE564D4, ModConfigs.wateringCanParticleColor());
+
+        // the same two crops on moist farmland both sides, seen from the front, above and a little left
+        var models = new DocModels();
+        for (int i = 0; i < plants.size(); i++) {
+            models.block(Identifier.parse("minecraft:block/farmland_moist"), new Matrix4f().translate(i, 0, 0).scale(1 / 16F));
+            models.block(plants.get(i).model(), new Matrix4f().translate(i, 15 / 16F, 0).scale(1 / 16F));
+        }
+        int scene = 205, gap = 10, label = 12, w = scene * SCALE;
+        float perBlock = w / 2.45F;
+        var view = new Matrix4f().rotateX(rad(25)).rotateY(rad(-20)).translate(-1.0F, -0.95F, -0.5F);
+        var whole = models.render(w, w, view, perBlock, DocModels.Shading.WORLD);
+        int[] rows = drawnRows(whole);
+        var picture = whole.getSubimage(0, rows[0], w, rows[1] - rows[0] + 1);
+
+        var panel = DocCanvas.panel("Watering can sparkles",
+                "Each tick puts " + count + " pink sparkles on a growing crop, none on a grown one; MA shows none",
+                2 * scene + gap, label + picture.getHeight() / SCALE + 1);
+        var canvas = panel.canvas();
+        var sprite = DocCanvas.texture(MysticalAgricultureExpanded.resource("particle/watering_can_growth"));
+        var sparkle = WateringCanGrowthParticleTest.sparkle();
+        assertEquals(0xE564D4, sparkle.color());
+        // the particle is a square twice its size across, in blocks; its size is random, so take the middle one
+        double across = 2 * medianSize() * perBlock / SCALE;
+        var random = new java.util.Random(7);
+        for (int side = 0; side < 2; side++) {
+            int x = panel.x() + side * (scene + gap), y = panel.y();
+            var title = side == 0 ? "Mystical Agriculture" : "MA: Expanded";
+            canvas.text(title, x + (scene - DocCanvas.width(title)) / 2.0, y, 0xFFFFFFFF, true);
+            canvas.picture(picture, x, y + label);
+            if (side == 0)
+                continue;
+
+            for (int i = 0; i < plants.size(); i++) {
+                var state = plants.get(i).state();
+                if (!WateringCanGrowthParticles.shows(state))
+                    continue;
+                double height = WateringCanGrowthParticles.height(state.getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
+                for (int n = 0; n < count; n++) {
+                    // where the client puts each of the server's sparkles: the centre, spread by a gaussian times the spread
+                    var at = view.transformPosition(new Vector3f(
+                            (float) (i + 0.5 + random.nextGaussian() * WateringCanGrowthParticles.SPREAD),
+                            (float) (15 / 16.0 + height / 2 + random.nextGaussian() * height / 4),
+                            (float) (0.5 + random.nextGaussian() * WateringCanGrowthParticles.SPREAD)));
+                    double cx = x + (w / 2.0 + at.x * perBlock) / SCALE, cy = y + label + (w / 2.0 - at.y * perBlock - rows[0]) / SCALE;
+                    canvas.blit(sprite, 0, 0, sprite.getWidth(), sprite.getHeight(), cx - across / 2, cy - across / 2, across, across, 0xFF000000 | sparkle.color());
+                }
+            }
+        }
+        canvas.save(output("watering-can-sparkles.png"));
+    }
+
+    /** The middle size of many sparkles, rounded so the picture comes out the same each time. */
+    private static double medianSize() {
+        var sizes = java.util.stream.IntStream.range(0, 2001).mapToDouble(i -> WateringCanGrowthParticleTest.sparkle().size()).sorted().toArray();
+        return Math.round(sizes[sizes.length / 2] * 100) / 100.0;
+    }
+
+    /** The first and last rows of the picture anything is drawn in. */
+    private static int[] drawnRows(BufferedImage picture) {
+        int first = -1, last = -1;
+        for (int y = 0; y < picture.getHeight(); y++)
+            for (int x = 0; x < picture.getWidth(); x++)
+                if (ARGB.alpha(picture.getRGB(x, y)) > 0) {
+                    if (first < 0)
+                        first = y;
+                    last = y;
+                    break;
+                }
+        assertTrue(first >= 0, "nothing drawn");
+        return new int[] { first, last };
+    }
+
+    @Test
+    void emptyCanMessage() {
+        var can = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("mysticalagriculture:watering_can")));
+        var message = EmptyWateringCanMessage.message(can);
+        assertEquals("Fill the Watering Can at a water source first", message.getString());
+
+        // the bottom of the screen as vanilla's Gui lays it out, from the bottom (y = HUD) up
+        int width = Math.max(182, DocCanvas.width(message)) + 8, label = 12, gap = 8;
+        var panel = DocCanvas.panel("Using an empty watering can",
+                "MA: Expanded says what to do; in MA nothing happens", width, 2 * (label + HUD) + gap);
+        var canvas = panel.canvas();
+        for (int side = 0; side < 2; side++) {
+            int x = panel.x(), y = panel.y() + side * (label + HUD + gap);
+            canvas.text(side == 0 ? "Mystical Agriculture" : "MA: Expanded", x, y, 0xFFFFFFFF, true);
+            int centre = x + width / 2, bottom = y + label + HUD;
+            hud(canvas, centre, bottom, can);
+            if (side == 1)
+                // Gui.extractOverlayMessage: centred, 68 up from the bottom, in white with a shadow
+                canvas.text(message, centre - DocCanvas.width(message) / 2, bottom - 68 - 4, 0xFFFFFFFF, true);
+        }
+        canvas.save(output("watering-can-empty.png"));
+    }
+
+    /** Height of the bottom of the screen the HUD picture shows, enough for the overlay message. */
+    private static final int HUD = 74;
+
+    /** Vanilla's hotbar with the can in the first slot, selected, an empty XP bar and full health and food. */
+    private static void hud(DocCanvas canvas, int centre, int bottom, ItemStack can) {
+        canvas.blit(hudSprite("hotbar"), centre - 91, bottom - 22, 182, 22);
+        canvas.blit(hudSprite("hotbar_selection"), centre - 91 - 1, bottom - 22 - 1, 24, 23);
+        canvas.blit(DocModels.sprite(can.getItem()), centre - 90 + 2, bottom - 16 - 3, 16, 16);
+        canvas.blit(hudSprite("experience_bar_background"), centre - 91, bottom - 24 - 5, 182, 5);
+        for (int i = 0; i < 10; i++) {
+            canvas.blit(hudSprite("heart/container"), centre - 91 + i * 8, bottom - 39, 9, 9);
+            canvas.blit(hudSprite("heart/full"), centre - 91 + i * 8, bottom - 39, 9, 9);
+            canvas.blit(hudSprite("food_empty"), centre + 91 - i * 8 - 9, bottom - 39, 9, 9);
+            canvas.blit(hudSprite("food_full"), centre + 91 - i * 8 - 9, bottom - 39, 9, 9);
+        }
+    }
+
+    private static BufferedImage hudSprite(String name) {
+        return DocCanvas.texture(Identifier.withDefaultNamespace("gui/sprites/hud/" + name));
+    }
+
+    private record Plant(BlockState state, Identifier model) { }
+
+    private static BlockState crop(String block, int age) {
+        var state = BuiltInRegistries.BLOCK.getValue(Identifier.parse(block)).defaultBlockState();
+        return state.setValue(CropBlock.AGE, age);
+    }
+
+    private static float rad(double degrees) {
+        return (float) Math.toRadians(degrees);
     }
 
     /** The can's sprite with the water layer over it, as the filled model has it. */

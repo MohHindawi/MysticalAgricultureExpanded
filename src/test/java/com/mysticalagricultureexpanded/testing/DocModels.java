@@ -1,6 +1,7 @@
 package com.mysticalagricultureexpanded.testing;
 
 import com.blakebr0.mysticalagriculture.api.tinkering.IAugmentProvider;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -29,27 +30,76 @@ import java.util.Map;
  */
 public final class DocModels {
     /** A textured quad in the scene's space: its corners and their texture coordinates, in texture pixels. */
-    private record Quad(Vector3f[] corners, float[] u, float[] v, BufferedImage texture) { }
+    private record Quad(Vector3f[] corners, float[] u, float[] v, BufferedImage texture, boolean shaded) { }
 
     private final List<Quad> quads = new ArrayList<>();
 
     // --- building the scene --------------------------------------------------------------------------------------------
 
-    /** Adds a block's model, its coordinates (0 to 16) moved into the scene by {@code transform}. */
+    /**
+     * Adds a block's model, its coordinates (0 to 16) moved into the scene by {@code transform}. Follows the model's
+     * parents for its elements and textures, and turns elements that have a rotation, as the game does.
+     */
     public DocModels block(Identifier model, Matrix4fc transform) {
-        var json = json("assets/" + model.getNamespace() + "/models/" + model.getPath() + ".json");
-        var textures = json.getAsJsonObject("textures");
-        for (var element : json.getAsJsonArray("elements")) {
+        var textures = new HashMap<String, String>();
+        JsonArray elements = null;
+        for (var id = model; id != null; ) {
+            var json = json("assets/" + id.getNamespace() + "/models/" + id.getPath() + ".json");
+            if (json.has("textures"))
+                for (var texture : json.getAsJsonObject("textures").entrySet())
+                    textures.putIfAbsent(texture.getKey(), texture.getValue().getAsString());
+            if (elements == null && json.has("elements"))
+                elements = json.getAsJsonArray("elements");
+            id = json.has("parent") ? Identifier.parse(json.get("parent").getAsString()) : null;
+        }
+        if (elements == null)
+            throw new IllegalArgumentException(model + " has no elements");
+        for (var element : elements) {
             var box = element.getAsJsonObject();
             float[] from = floats(box, "from"), to = floats(box, "to");
+            var placed = new Matrix4f(transform).mul(rotation(box));
+            boolean shaded = !box.has("shade") || box.get("shade").getAsBoolean();
             for (var face : box.getAsJsonObject("faces").entrySet()) {
                 var info = face.getValue().getAsJsonObject();
                 float[] uv = floats(info, "uv");
-                var texture = DocCanvas.texture(Identifier.parse(textures.get(info.get("texture").getAsString().substring(1)).getAsString()));
-                this.face(face.getKey(), from, to, uv, texture, transform);
+                var texture = DocCanvas.texture(Identifier.parse(texture(textures, info.get("texture").getAsString())));
+                this.face(face.getKey(), from, to, uv, texture, placed, shaded);
             }
         }
         return this;
+    }
+
+    /** A texture reference ({@code #name}, maybe through others) as the texture it names. */
+    private static String texture(Map<String, String> textures, String reference) {
+        for (int i = 0; reference.startsWith("#"); i++) {
+            var next = textures.get(reference.substring(1));
+            if (next == null || i > 16)
+                throw new IllegalArgumentException("no texture for " + reference);
+            reference = next;
+        }
+        return reference;
+    }
+
+    /**
+     * An element's rotation, in model coordinates: by its angle round its axis through its origin and, with
+     * {@code rescale}, stretched across the other two axes so the element still spans the block.
+     */
+    private static Matrix4f rotation(JsonObject box) {
+        var turn = new Matrix4f();
+        if (!box.has("rotation") || !box.get("rotation").isJsonObject())
+            return turn;
+        var rotation = box.getAsJsonObject("rotation");
+        float[] origin = floats(rotation, "origin");
+        float angle = (float) Math.toRadians(rotation.get("angle").getAsFloat());
+        float stretch = rotation.has("rescale") && rotation.get("rescale").getAsBoolean() ? 1 / (float) Math.cos(angle) : 1;
+        turn.translate(origin[0], origin[1], origin[2]);
+        switch (rotation.get("axis").getAsString()) {
+            case "x" -> turn.rotateX(angle).scale(1, stretch, stretch);
+            case "y" -> turn.rotateY(angle).scale(stretch, 1, stretch);
+            case "z" -> turn.rotateZ(angle).scale(stretch, stretch, 1);
+            default -> throw new IllegalArgumentException("axis " + rotation.get("axis"));
+        }
+        return turn.translate(-origin[0], -origin[1], -origin[2]);
     }
 
     /**
@@ -67,23 +117,23 @@ public final class DocModels {
                     continue;
                 var solid = solid(color);
                 float[] from = { x * px, 16 - (y + 1) * px, 7.5F }, to = { (x + 1) * px, 16 - y * px, 8.5F }, whole = { 0, 0, 1, 1 };
-                this.face("south", from, to, whole, solid, transform);
-                this.face("north", from, to, whole, solid, transform);
+                this.face("south", from, to, whole, solid, transform, true);
+                this.face("north", from, to, whole, solid, transform, true);
                 if (!opaque(sprite, x - 1, y))
-                    this.face("west", from, to, whole, solid, transform);
+                    this.face("west", from, to, whole, solid, transform, true);
                 if (!opaque(sprite, x + 1, y))
-                    this.face("east", from, to, whole, solid, transform);
+                    this.face("east", from, to, whole, solid, transform, true);
                 if (!opaque(sprite, x, y - 1))
-                    this.face("up", from, to, whole, solid, transform);
+                    this.face("up", from, to, whole, solid, transform, true);
                 if (!opaque(sprite, x, y + 1))
-                    this.face("down", from, to, whole, solid, transform);
+                    this.face("down", from, to, whole, solid, transform, true);
             }
         }
         return this;
     }
 
     /** A face of a box from {@code from} to {@code to}, its corners matched to the uv rectangle as the game does. */
-    private void face(String side, float[] f, float[] t, float[] uv, BufferedImage texture, Matrix4fc transform) {
+    private void face(String side, float[] f, float[] t, float[] uv, BufferedImage texture, Matrix4fc transform, boolean shaded) {
         float x0 = f[0], y0 = f[1], z0 = f[2], x1 = t[0], y1 = t[1], z1 = t[2];
         // corners in the order (u0, v0), (u1, v0), (u1, v1), (u0, v1), each seen from outside the box
         float[][] corners = switch (side) {
@@ -102,7 +152,7 @@ public final class DocModels {
         if (texture.getWidth() == 1)
             scaleU = scaleV = 1;
         this.quads.add(new Quad(points, new float[] { uv[0] * scaleU, uv[2] * scaleU, uv[2] * scaleU, uv[0] * scaleU },
-                new float[] { uv[1] * scaleV, uv[1] * scaleV, uv[3] * scaleV, uv[3] * scaleV }, texture));
+                new float[] { uv[1] * scaleV, uv[1] * scaleV, uv[3] * scaleV, uv[3] * scaleV }, texture, shaded));
     }
 
     // --- drawing -------------------------------------------------------------------------------------------------------
@@ -119,7 +169,7 @@ public final class DocModels {
         for (var quad : this.quads) {
             var c = quad.corners();
             var normal = new Vector3f(c[3]).sub(c[0]).cross(new Vector3f(c[1]).sub(c[0])).normalize();
-            float shade = shading.shade(normal, view.transformDirection(new Vector3f(normal)).normalize());
+            float shade = quad.shaded() ? shading.shade(normal, view.transformDirection(new Vector3f(normal)).normalize()) : 1;
             var screen = new Vector3f[4];
             for (int i = 0; i < 4; i++) {
                 var p = view.transformPosition(new Vector3f(c[i]));
@@ -237,7 +287,7 @@ public final class DocModels {
     }
 
     private static JsonObject json(String path) {
-        try (var stream = DocModels.class.getClassLoader().getResourceAsStream(path)) {
+        try (var stream = TestGui.stream("/" + path)) {
             if (stream == null)
                 throw new IllegalArgumentException("not found: " + path);
             return JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();

@@ -231,13 +231,18 @@ first armor piece), even if it's the lower. Now the higher one works, wherever i
 
 ### [Watering cans](docs/performance-and-behavior-changes.md#watering-cans)
 
-![MA's seven watering cans, from the basic one to Awakened Supremium, in three rows of inventory slots. Empty, and filled in Mystical Agriculture, they look the same. Filled with MA: Expanded, water drips from each can's spout](docs/images/watering-cans-filled.png)
+![MA's seven watering cans, from the basic one to Awakened Supremium, in three rows of inventory slots. Empty, and filled in Mystical Agriculture, they look the same. Filled in MA: Expanded, water drips from each can's spout](docs/images/watering-cans-filled.png)
 
 - **Filled cans look filled**: water drips from the spout, in the inventory, the hotbar and the hand.
-- **Sparkles on ticked plants**: each plant a can gives a growth tick gets a few small green sparkles, a smaller
-  bone meal's, so you can see which plants it reaches.
+- **Sparkles on ticked plants**: each plant a can gives a growth tick gets a few small sparkles, a smaller bone
+  meal's in the pink of MA's Fertilized Essence, so you can see which plants it reaches.
+
+  ![A young and a grown Inferium crop on moist farmland, twice. In Mystical Agriculture nothing shows which one the can ticked. In MA: Expanded the young crop has two small pink sparkles on it and the grown one none](docs/images/watering-can-sparkles.png)
+
 - **Softer sound**: half MA's volume, a little deeper, and fading in, for long watering sessions.
 - **Empty-can message**: using an empty can says to fill it at a water source first. MA says nothing.
+
+  ![The hotbar with an empty Watering Can selected, twice. In Mystical Agriculture nothing shows above it. In MA: Expanded "Fill the Watering Can at a water source first" shows above the hearts and food, where the game shows such messages](docs/images/watering-can-empty.png)
 
 ## [Bug fixes](docs/performance-and-behavior-changes.md#bug-fixes)
 
@@ -332,6 +337,7 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 	particlesOnlyOnGrowingPlants = true
 	particlesPerPlant = 2
 	particleSize = 0.5                # of bone meal's
+	particleColor = "#E564D4"         # Fertilized Essence pink
 	softerSound = true
 	soundVolume = 0.25                # MA: 0.5
 	soundPitch = 0.9                  # MA: 1.0
