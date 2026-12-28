@@ -65,6 +65,7 @@ Changes to existing blocks of Mystical Agriculture and Mystical Automation. Each
 | [Tinkering Table](#tinkering-table) | Behavior | Tinkering Table |
 | [Awakened Supremium color](#awakened-supremium-color) | Behavior | Awakened Supremium items and blocks |
 | [Augment stacking](#augment-stacking) | Behavior | MA's augments |
+| [Higher augment works](#higher-augment-works) | Behavior | MA's Strength and Absorption augments |
 
 ### [Growth Accelerators](docs/growth-accelerator-changes.md)
 
@@ -219,8 +220,13 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
 - **Says whether it stacks**: each augment's tooltip says whether more than one of its kind does anything, so you
   don't craft four Health Boosts to find that one across all your armor was enough. MA has no setting to make them
   stack.
-- **The higher one works**: of two Strengths on one tool, or two Absorptions across your armor, the higher one
-  works, wherever it is. In MA the one in the earlier slot (or on the armor piece ticked first) did, even if lower.
+
+### [Higher augment works](docs/performance-and-behavior-changes.md#higher-augment-works)
+
+![Strength I and III on an Awakened Supremium Sword, its tooltip side by side. In Mystical Agriculture it reads "+5 Attack Damage", Strength I's; in Mystical Agriculture: Expanded, "+20 Attack Damage", Strength III's](docs/images/higher-augment-wins.png)
+
+Of two Strengths on one tool, or two Absorptions across your armor, MA only uses the one in the first slot (or on the
+first armor piece), even if it's the lower. Now the higher one works, wherever it is, whichever table put it on.
 
 ## [Bug fixes](docs/performance-and-behavior-changes.md#bug-fixes)
 

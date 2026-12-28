@@ -77,7 +77,7 @@ in `src/test/.../testing`:
 `MachineScreenLayoutTest` also saves a picture of each rearranged machine screen to `build/test-screens`, with its
 slots outlined.
 
-`AugmentingTableImages` draws the Augmenting Table and augment stacking pictures in `docs/images` from the screen's
+`AugmentingTableImages` draws the Augmenting Table, augment stacking and higher augment pictures in `docs/images` from the screen's
 own layout and the block's own model. It only runs when asked, since the pictures are checked in:
 `DOC_IMAGES=true ./gradlew test --tests '*AugmentingTableImages' --rerun`.
 

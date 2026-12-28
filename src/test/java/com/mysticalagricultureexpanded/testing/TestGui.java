@@ -92,7 +92,7 @@ import java.util.function.Consumer;
  */
 public final class TestGui {
     private static final Unsafe UNSAFE = TestClient.unsafe();
-    private static final String[] LANG_NAMESPACES = { "minecraft", "cucumber", "mysticalagriculture", "mysticalautomation",
+    private static final String[] LANG_NAMESPACES = { "minecraft", "neoforge", "cucumber", "mysticalagriculture", "mysticalautomation",
             "mysticalagricultureexpanded" };
 
     /** Each texture's view, to tell which texture something was drawn with. */

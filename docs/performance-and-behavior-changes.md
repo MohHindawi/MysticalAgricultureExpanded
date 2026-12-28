@@ -25,6 +25,7 @@ grow or are harvested.
 | Tinkering Table | Behavior | MA's Tinkering Table | `TinkeringTable.enabled`, `hideTable`, `rearrangeScreen`, `lockedSlotsTakeNoEssence`, `rejectItemsWithoutSlots` | [Below](#tinkering-table) |
 | Awakened Supremium color | Behavior | MA's Awakened Supremium items and blocks, and the Dense Awakened Supremium Growth Accelerator | `AwakenedSupremiumColor.enabled`, `color` | [Below](#awakened-supremium-color) |
 | Augment stacking | Behavior | MA's augments | `AugmentStacking.enabled` | [Below](#augment-stacking) |
+| Higher augment works | Behavior | MA's Strength and Absorption augments | `AugmentStacking.highestWins` | [Below](#higher-augment-works) |
 
 The `GrowthAccelerators` options sit under one master switch, `GrowthAccelerators.enabled`, and the `Machines` ones
 under `Machines.enabled`, and the `TinkeringTable` ones under `TinkeringTable.enabled`. See [Configuration](configuration.md) for every option and its range.
@@ -412,16 +413,24 @@ Mystical Customization can only turn augments on or off.
   do no more than one; each tool has its own.
 - **"Stacks: each one adds more"**, on Speed and Attack AOE. Each pushes the player, or hits around the target, on its
   own.
-- **The higher one works.** In MA, of two Strengths on one tool the one in the earlier slot works even if it is the
-  lower: every Strength is the same attribute modifier, and only the first is added. Of two Absorptions across the
-  armor, the one on the piece ticked first sets the shared timer. This mod makes the higher one work in both cases,
-  wherever it is. Turn `AugmentStacking.highestWins` off for MA's behaviour; the server's setting decides, and the
-  Augmenting Table's amber warning follows the player's, so set it the same on both.
 
-Augments of other mods get no line, since how they behave isn't known. Only the client's config matters for the
-tooltips.
+Augments of other mods get no line, since how they behave isn't known. Only the client's config matters.
 
-Options: `AugmentStacking.enabled`, `AugmentStacking.highestWins`.
+Option: `AugmentStacking.enabled`.
+
+### Higher augment works
+
+![Strength I and III on an Awakened Supremium Sword, its tooltip side by side. In Mystical Agriculture it reads "+5 Attack Damage", Strength I's; in Mystical Agriculture: Expanded, "+20 Attack Damage", Strength III's](images/higher-augment-wins.png)
+
+In MA, of two Strengths on one tool the one in the earlier slot works, even if it's the lower: every Strength is the
+same attribute modifier, and only the first is added. Of two Absorptions across the armor, the one on the piece ticked
+first sets their shared timer. Now the higher one works in both cases, wherever it is, whether it was put on in the
+Tinkering Table or the Augmenting Table.
+
+The server's setting decides which works. The Augmenting Table's amber warning follows the player's, so set it the
+same on both.
+
+Option: `AugmentStacking.highestWins`.
 
 ### Light when active
 

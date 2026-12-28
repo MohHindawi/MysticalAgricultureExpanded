@@ -4,6 +4,11 @@ import com.blakebr0.mysticalagriculture.api.util.AugmentUtils;
 import com.blakebr0.mysticalagriculture.init.ModItems;
 import com.blakebr0.mysticalagriculture.lib.ModAugments;
 import com.mysticalagricultureexpanded.MysticalAgricultureExpanded;
+import com.mysticalagricultureexpanded.config.ModConfigs;
+import com.mysticalagricultureexpanded.lib.HighestAugmentWins;
+import com.mysticalagricultureexpanded.testing.TestConfig;
+import com.blakebr0.mysticalagriculture.handler.TinkerableHandler;
+import net.neoforged.neoforge.common.NeoForge;
 import com.mysticalagricultureexpanded.block.entity.AugmentingTableBlockEntity;
 import com.mysticalagricultureexpanded.menu.AugmentingTableMenu;
 import com.mysticalagricultureexpanded.testing.DocCanvas;
@@ -150,6 +155,57 @@ class AugmentingTableImages {
             y += Math.max(18, size[1] + 8) + GAP;
         }
         canvas.save(output("augment-stacking.png"));
+    }
+
+    @Test
+    void theHigherAugmentWorks() {
+        var listeners = List.of(new TinkerableHandler(), new HighestAugmentWins());
+        listeners.forEach(NeoForge.EVENT_BUS::register);
+        try {
+            var sword = new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get());
+            AugmentUtils.addAugment(sword, ModAugments.STRENGTH_I, 0);
+            AugmentUtils.addAugment(sword, ModAugments.STRENGTH_III, 1);
+            var before = new ArrayList<List<Component>>();
+            TestConfig.with(ModConfigs.AUGMENT_HIGHEST_WINS, false, () -> before.add(withoutBaseStats(itemTooltip(sword))));
+            var after = withoutBaseStats(itemTooltip(sword));
+            assertEquals("+5 Attack Damage", before.getFirst().get(before.getFirst().size() - 2).getString(), "Strength I's damage in MA");
+            assertEquals("+20 Attack Damage", after.get(after.size() - 2).getString(), "Strength III's damage");
+            higherAugmentPicture(sword, before.getFirst(), after);
+        } finally {
+            listeners.forEach(NeoForge.EVENT_BUS::unregister);
+        }
+    }
+
+    /**
+     * The tooltip without the sword's base attack damage and speed lines, the same in both pictures. The game adds the
+     * player's own base values to them, which a test has no player for.
+     */
+    private static List<Component> withoutBaseStats(List<Component> lines) {
+        return lines.stream().filter(line -> !line.getString().matches(" -?[0-9.]+ .*")).toList();
+    }
+
+    /** Side by side, the sword's tooltip in Mystical Agriculture and in this mod. */
+    private static void higherAugmentPicture(ItemStack sword, List<Component> before, List<Component> after) {
+        var titles = List.of("Mystical Agriculture", "Mystical Agriculture: Expanded");
+        var tooltips = List.of(before, after);
+        int column = 0, h = 0;
+        for (var lines : tooltips) {
+            var size = DocCanvas.tooltipSize(lines);
+            column = Math.max(column, 18 + 12 + size[0] + 4);
+            h = Math.max(h, 14 + Math.max(18, size[1] + 8));
+        }
+        for (var title : titles)
+            column = Math.max(column, DocCanvas.width(title));
+        var panel = DocCanvas.panel("Strength I and III", "On an Awakened Supremium Sword, in either table", 2 * column + GAP, h);
+        var canvas = panel.canvas();
+        for (int i = 0; i < 2; i++) {
+            int x = panel.x() + i * (column + GAP), y = panel.y();
+            canvas.text(titles.get(i), x, y, 0xFFFFFF55, true);
+            slot(canvas, x, y + 14 + 4);
+            item(canvas, sword.getItem(), x + 1, y + 14 + 5);
+            canvas.tooltip(tooltips.get(i), x + 18 + 12, y + 14 + 4);
+        }
+        canvas.save(output("higher-augment-wins.png"));
     }
 
     // --- drawing -------------------------------------------------------------------------------------------------------
