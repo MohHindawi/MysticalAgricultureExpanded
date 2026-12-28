@@ -33,6 +33,7 @@ import java.util.List;
 import static com.mysticalagricultureexpanded.testing.DocCanvas.SCALE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Draws the docs' pictures of the Augmenting Table into {@code docs/images}, from the screen's own layout and the
@@ -166,22 +167,25 @@ class AugmentingTableImages {
             AugmentUtils.addAugment(sword, ModAugments.STRENGTH_I, 0);
             AugmentUtils.addAugment(sword, ModAugments.STRENGTH_III, 1);
             var before = new ArrayList<List<Component>>();
-            TestConfig.with(ModConfigs.AUGMENT_HIGHEST_WINS, false, () -> before.add(withoutBaseStats(itemTooltip(sword))));
-            var after = withoutBaseStats(itemTooltip(sword));
+            TestConfig.with(ModConfigs.AUGMENT_HIGHEST_WINS, false, () -> before.add(weaponTooltip(sword)));
+            var after = weaponTooltip(sword);
             assertEquals("+5 Attack Damage", before.getFirst().get(before.getFirst().size() - 2).getString(), "Strength I's damage in MA");
             assertEquals("+20 Attack Damage", after.get(after.size() - 2).getString(), "Strength III's damage");
+            // the sword's own: 3 + Awakened Supremium's 25 + the player's 1, and -2.4 + the player's 4
+            for (var lines : List.of(before.getFirst(), after)) {
+                var text = lines.stream().map(Component::getString).toList();
+                assertTrue(text.contains(" 29 Attack Damage"), "the sword's own damage, in " + text);
+                assertTrue(text.contains(" 1.6 Attack Speed"), "the sword's speed, in " + text);
+            }
             higherAugmentPicture(sword, before.getFirst(), after);
         } finally {
             listeners.forEach(NeoForge.EVENT_BUS::unregister);
         }
     }
 
-    /**
-     * The tooltip without the sword's base attack damage and speed lines, the same in both pictures. The game adds the
-     * player's own base values to them, which a test has no player for.
-     */
-    private static List<Component> withoutBaseStats(List<Component> lines) {
-        return lines.stream().filter(line -> !line.getString().matches(" -?[0-9.]+ .*")).toList();
+    /** A weapon's tooltip as a player sees it, its attack damage and speed counting the player's own. */
+    private static List<Component> weaponTooltip(ItemStack stack) {
+        return stack.getTooltipLines(Item.TooltipContext.EMPTY, TestClient.player(), TooltipFlag.NORMAL);
     }
 
     /** Side by side, the sword's tooltip in Mystical Agriculture and in this mod. */
@@ -196,7 +200,7 @@ class AugmentingTableImages {
         }
         for (var title : titles)
             column = Math.max(column, DocCanvas.width(title));
-        var panel = DocCanvas.panel("Strength I and III", "On an Awakened Supremium Sword, in either table", 2 * column + GAP, h);
+        var panel = DocCanvas.panel("Strength I and III", "On an Awakened Supremium Sword: 34 damage a hit in MA, 49 here", 2 * column + GAP, h);
         var canvas = panel.canvas();
         for (int i = 0; i < 2; i++) {
             int x = panel.x() + i * (column + GAP), y = panel.y();

@@ -420,7 +420,7 @@ Option: `AugmentStacking.enabled`.
 
 ### Higher augment works
 
-![Strength I and III on an Awakened Supremium Sword, its tooltip side by side. In Mystical Agriculture it reads "+5 Attack Damage", Strength I's; in Mystical Agriculture: Expanded, "+20 Attack Damage", Strength III's](images/higher-augment-wins.png)
+![Strength I and III on an Awakened Supremium Sword, its tooltip side by side. Both show the sword's own 29 Attack Damage and 1.6 Attack Speed; under them Mystical Agriculture adds Strength I's "+5 Attack Damage" (34 a hit) and Mystical Agriculture: Expanded Strength III's "+20 Attack Damage" (49 a hit)](images/higher-augment-wins.png)
 
 In MA, of two Strengths on one tool the one in the earlier slot works, even if it's the lower: every Strength is the
 same attribute modifier, and only the first is added. Of two Absorptions across the armor, the one on the piece ticked

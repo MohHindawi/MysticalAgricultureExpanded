@@ -3,12 +3,16 @@ package com.mysticalagricultureexpanded.testing;
 import io.netty.buffer.Unpooled;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityEquipment;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -47,6 +51,19 @@ public final class TestClient {
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Can't fake a player", e);
         }
+    }
+
+    /**
+     * A player that was never initialised, but with a player's attributes at their base values and a level that knows the
+     * default features, for what reads them, like the attack damage and speed lines of a weapon's tooltip.
+     */
+    public static Player player() {
+        var player = inventory().player;
+        var connection = allocate(ClientPacketListener.class);
+        setField(ClientPacketListener.class, connection, "enabledFeatures", FeatureFlags.DEFAULT_FLAGS);
+        setField(ClientLevel.class, player.level(), "connection", connection);
+        setField(LivingEntity.class, player, "attributes", new AttributeMap(Player.createAttributes().build()));
+        return player;
     }
 
     /** A menu of this class as the client opens it, from a buffer with the machine's position. */

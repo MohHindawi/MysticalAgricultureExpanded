@@ -223,7 +223,7 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
 
 ### [Higher augment works](docs/performance-and-behavior-changes.md#higher-augment-works)
 
-![Strength I and III on an Awakened Supremium Sword, its tooltip side by side. In Mystical Agriculture it reads "+5 Attack Damage", Strength I's; in Mystical Agriculture: Expanded, "+20 Attack Damage", Strength III's](docs/images/higher-augment-wins.png)
+![Strength I and III on an Awakened Supremium Sword, its tooltip side by side. Both show the sword's own 29 Attack Damage and 1.6 Attack Speed; under them Mystical Agriculture adds Strength I's "+5 Attack Damage" (34 a hit) and Mystical Agriculture: Expanded Strength III's "+20 Attack Damage" (49 a hit)](docs/images/higher-augment-wins.png)
 
 Of two Strengths on one tool, or two Absorptions across your armor, MA only uses the one in the first slot (or on the
 first armor piece), even if it's the lower. Now the higher one works, wherever it is, whichever table put it on.
