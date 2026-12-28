@@ -1,0 +1,6 @@
+{
+  "parent": "mysticalagriculture:item/awakened_supremium_watering_can",
+  "textures": {
+    "layer1": "mysticalagricultureexpanded:item/watering_can_water"
+  }
+}

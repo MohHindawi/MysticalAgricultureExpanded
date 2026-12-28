@@ -109,5 +109,6 @@
   "redstone_mode.mysticalagricultureexpanded.pulse": "Pulse",
   "redstone_mode.mysticalagricultureexpanded.pulse.desc": "Does one operation for each redstone pulse.",
   "redstone_mode.mysticalagricultureexpanded.off": "Always Off",
-  "redstone_mode.mysticalagricultureexpanded.off.desc": "Never works."
+  "redstone_mode.mysticalagricultureexpanded.off.desc": "Never works.",
+  "message.mysticalagricultureexpanded.watering_can_empty": "Fill the %s at a water source first"
 }

@@ -74,6 +74,18 @@ public final class ModConfigs {
     public static final ModConfigSpec.BooleanValue AWAKENED_SUPREMIUM_ORANGE_ENABLED;
     public static final ModConfigSpec.ConfigValue<String> AWAKENED_SUPREMIUM_ORANGE_COLOR;
 
+    public static final ModConfigSpec.BooleanValue WATERING_CAN_CHANGES_ENABLED;
+    public static final ModConfigSpec.BooleanValue WATERING_CAN_SHOW_FILLED;
+    public static final ModConfigSpec.BooleanValue WATERING_CAN_GROWTH_PARTICLES;
+    public static final ModConfigSpec.BooleanValue WATERING_CAN_PARTICLES_ONLY_GROWING;
+    public static final ModConfigSpec.IntValue WATERING_CAN_PARTICLE_COUNT;
+    public static final ModConfigSpec.DoubleValue WATERING_CAN_PARTICLE_SIZE;
+    public static final ModConfigSpec.BooleanValue WATERING_CAN_SOFTER_SOUND;
+    public static final ModConfigSpec.DoubleValue WATERING_CAN_SOUND_VOLUME;
+    public static final ModConfigSpec.DoubleValue WATERING_CAN_SOUND_PITCH;
+    public static final ModConfigSpec.IntValue WATERING_CAN_SOUND_FADE_IN_TICKS;
+    public static final ModConfigSpec.BooleanValue WATERING_CAN_EMPTY_MESSAGE;
+
     /** Config values of one Dense Growth Accelerator tier. */
     public record DenseAcceleratorTierConfig(ModConfigSpec.BooleanValue enabled, ModConfigSpec.IntValue range) { }
 
@@ -310,6 +322,49 @@ public final class ModConfigs {
                 .define("color", "#E28400", value -> value instanceof String s && s.matches("#[0-9A-Fa-f]{6}"));
         common.pop();
 
+        common.comment("Changes to Mystical Agriculture's watering cans, the basic one and the six essence ones.")
+                .push("WateringCans");
+        WATERING_CAN_CHANGES_ENABLED = common
+                .comment("Turns all of these changes on or off. When off, the watering cans work exactly as in MA.")
+                .define("enabled", true);
+        WATERING_CAN_SHOW_FILLED = common
+                .comment("Shows water dripping from a can's spout while it's filled, in the inventory, the hotbar and the",
+                        "hand. An empty can looks as in MA. Only changes how the can looks, so each player's config decides.")
+                .define("showFilled", true);
+        WATERING_CAN_GROWTH_PARTICLES = common
+                .comment("Shows small green sparkles, like a smaller bone meal's, on each plant a can gives a growth tick to.",
+                        "Up to the server's config, apart from particleSize.")
+                .define("growthParticles", true);
+        WATERING_CAN_PARTICLES_ONLY_GROWING = common
+                .comment("Shows the sparkles only on plants still growing. When off, they also show on fully grown crops",
+                        "and on grass, moss and the like, which the can ticks too.")
+                .define("particlesOnlyOnGrowingPlants", true);
+        WATERING_CAN_PARTICLE_COUNT = common
+                .comment("Sparkles on each plant per growth tick. Bone meal shows 15.")
+                .defineInRange("particlesPerPlant", 2, 1, 15);
+        WATERING_CAN_PARTICLE_SIZE = common
+                .comment("Size of the sparkles, as a fraction of bone meal's. Each player's config decides.")
+                .defineInRange("particleSize", 0.5, 0.1, 1.0);
+        WATERING_CAN_SOFTER_SOUND = common
+                .comment("Plays the watering sound with the volume and pitch below, fading in when it starts, so it's easier",
+                        "on the ears when a can is used a lot. When off, it plays as in MA. Each player's config decides.")
+                .define("softerSound", true);
+        WATERING_CAN_SOUND_VOLUME = common
+                .comment("Volume of the watering sound. MA plays it at 0.5. 0 mutes it.")
+                .defineInRange("soundVolume", 0.25, 0.0, 1.0);
+        WATERING_CAN_SOUND_PITCH = common
+                .comment("Pitch of the watering sound. MA plays it at 1.0; lower is deeper and duller.")
+                .defineInRange("soundPitch", 0.9, 0.5, 2.0);
+        WATERING_CAN_SOUND_FADE_IN_TICKS = common
+                .comment("Ticks the watering sound takes to fade in to its volume when it starts (20 ticks = 1 second).",
+                        "0 starts it at full volume, as in MA.")
+                .defineInRange("soundFadeInTicks", 10, 0, 40);
+        WATERING_CAN_EMPTY_MESSAGE = common
+                .comment("Says above the hotbar to fill the can at a water source first when an empty can is used on a",
+                        "plant, a block or the air. MA says nothing. Up to the server's config.")
+                .define("emptyCanMessage", true);
+        common.pop();
+
         COMMON = common.build();
     }
 
@@ -524,6 +579,56 @@ public final class ModConfigs {
             return OptionalInt.empty();
 
         return OptionalInt.of(Integer.parseInt(AWAKENED_SUPREMIUM_ORANGE_COLOR.get().substring(1), 16));
+    }
+
+    /** Whether a filled watering can shows water dripping from its spout (see {@code WateringCanFilled}). */
+    public static boolean wateringCansShowFilled() {
+        return WATERING_CAN_CHANGES_ENABLED.get() && WATERING_CAN_SHOW_FILLED.get();
+    }
+
+    /** Whether watering cans show sparkles on the plants they tick (see {@code WateringCanGrowthParticles}). */
+    public static boolean wateringCansShowGrowthParticles() {
+        return WATERING_CAN_CHANGES_ENABLED.get() && WATERING_CAN_GROWTH_PARTICLES.get();
+    }
+
+    /** Whether the sparkles leave out fully grown plants and ground blocks such as grass. */
+    public static boolean wateringCanParticlesOnlyOnGrowingPlants() {
+        return WATERING_CAN_PARTICLES_ONLY_GROWING.get();
+    }
+
+    /** Sparkles on each plant per growth tick. */
+    public static int wateringCanParticleCount() {
+        return WATERING_CAN_PARTICLE_COUNT.get();
+    }
+
+    /** Size of the sparkles, as a fraction of bone meal's. */
+    public static float wateringCanParticleSize() {
+        return WATERING_CAN_PARTICLE_SIZE.get().floatValue();
+    }
+
+    /** Whether the watering sound plays softer (see {@code WateringCanSoundLevels}). */
+    public static boolean wateringCansSofterSound() {
+        return WATERING_CAN_CHANGES_ENABLED.get() && WATERING_CAN_SOFTER_SOUND.get();
+    }
+
+    /** Volume of the softer watering sound. */
+    public static float wateringCanSoundVolume() {
+        return WATERING_CAN_SOUND_VOLUME.get().floatValue();
+    }
+
+    /** Pitch of the softer watering sound. */
+    public static float wateringCanSoundPitch() {
+        return WATERING_CAN_SOUND_PITCH.get().floatValue();
+    }
+
+    /** Ticks the softer watering sound takes to fade in. */
+    public static int wateringCanSoundFadeInTicks() {
+        return WATERING_CAN_SOUND_FADE_IN_TICKS.get();
+    }
+
+    /** Whether using an empty watering can says to fill it first (see {@code EmptyWateringCanMessage}). */
+    public static boolean wateringCansShowEmptyMessage() {
+        return WATERING_CAN_CHANGES_ENABLED.get() && WATERING_CAN_EMPTY_MESSAGE.get();
     }
 
     public static boolean isAgradditionsInstalled() {

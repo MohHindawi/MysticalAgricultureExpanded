@@ -9,8 +9,10 @@
     "BaseTileEntityMixin",
     "BaseTileEntityRedstoneMixin",
     "BaseTileEntitySidesMixin",
+    "BaseWateringCanItemMixin",
     "BlockCapabilityAccessor",
     "BlockEntitySidesMixin",
+    "EssenceWateringCanItemMixin",
     "GrowthAcceleratorBlockAccessor",
     "GrowthAcceleratorBlockMixin",
     "HarvesterTileEntityAccessor",
@@ -33,7 +35,8 @@
     "client.ProgressScaleMixin",
     "client.SouliumSpawnerScreenMixin",
     "client.StationScreenTitleMixin",
-    "client.TinkeringTableScreenMixin"
+    "client.TinkeringTableScreenMixin",
+    "client.WateringCanSoundMixin"
   ],
   "minVersion": "0.8",
   "mixinextras": {

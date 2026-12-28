@@ -5,6 +5,7 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -81,21 +82,27 @@ public final class TestPlayers {
         player.openMenu((MenuProvider) helper.getLevel().getBlockEntity(absolute), absolute);
     }
 
-    /** The payloads sent to the player since this was last called. */
+    /** The payloads sent to the player since this or {@link #packets} was last called. */
     public static List<CustomPacketPayload> received(ServerPlayer player) {
-        var channel = (EmbeddedChannel) player.connection.getConnection().channel();
         var payloads = new ArrayList<CustomPacketPayload>();
+        for (var packet : packets(player))
+            if (packet instanceof ClientboundCustomPayloadPacket(var payload))
+                payloads.add(payload);
+        return payloads;
+    }
+
+    /** The packets sent to the player since this or {@link #received} was last called, bundles unpacked. */
+    public static List<Packet<?>> packets(ServerPlayer player) {
+        var channel = (EmbeddedChannel) player.connection.getConnection().channel();
+        var packets = new ArrayList<Packet<?>>();
         Object message;
         while ((message = channel.readOutbound()) != null) {
-            if (message instanceof ClientboundCustomPayloadPacket(var payload))
-                payloads.add(payload);
-            else if (message instanceof ClientboundBundlePacket bundle)
-                bundle.subPackets().forEach(packet -> {
-                    if (packet instanceof ClientboundCustomPayloadPacket(var payload))
-                        payloads.add(payload);
-                });
+            if (message instanceof ClientboundBundlePacket bundle)
+                bundle.subPackets().forEach(packets::add);
+            else if (message instanceof Packet<?> packet)
+                packets.add(packet);
         }
-        return payloads;
+        return packets;
     }
 
     /** Logs the player out. */

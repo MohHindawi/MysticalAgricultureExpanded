@@ -1,0 +1,14 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "mysticalagricultureexpanded:watering_can_filled",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "mysticalagricultureexpanded:item/tertium_watering_can_filled"
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "mysticalagriculture:item/tertium_watering_can"
+    }
+  }
+}

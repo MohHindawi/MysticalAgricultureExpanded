@@ -16,6 +16,7 @@ import com.mysticalagricultureexpanded.init.ModCreativeModeTabs;
 import com.mysticalagricultureexpanded.init.ModDataComponentTypes;
 import com.mysticalagricultureexpanded.init.ModItems;
 import com.mysticalagricultureexpanded.init.ModMenuTypes;
+import com.mysticalagricultureexpanded.init.ModParticleTypes;
 import com.mysticalagricultureexpanded.init.ModRecipeSerializers;
 import com.mysticalagricultureexpanded.init.ModRecipeTypes;
 import com.mysticalagricultureexpanded.network.ModNetwork;
@@ -71,6 +72,7 @@ public final class MysticalAgricultureExpanded {
         ModDataComponentTypes.REGISTRY.register(bus);
         ModCreativeModeTabs.REGISTRY.register(bus);
         ModAttachmentTypes.REGISTRY.register(bus);
+        ModParticleTypes.REGISTRY.register(bus);
 
         NeoForge.EVENT_BUS.register(new MachineSettingsSync());
         NeoForge.EVENT_BUS.register(WorkingAreaWatchers.class);

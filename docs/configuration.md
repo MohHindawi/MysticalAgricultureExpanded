@@ -51,6 +51,17 @@ and its players the same file. Every value is commented and range-checked in the
 | `AwakenedSupremiumColor.color` | `"#E28400"` (`#RRGGBB`) | The orange, by default the brightest orange of Awakened Supremium Essence |
 | `AugmentStacking.enabled` | `true` | Each of MA's augments says in its tooltip whether more than one of its kind does anything: armor augments that don't stack count once across all the armor a player wears, tool augments once per tool, and Speed and Attack AOE add up. [Augment stacking](performance-and-behavior-changes.md#augment-stacking). Only changes how tooltips look, so a server and its players can differ |
 | `AugmentStacking.highestWins` | `true` | Of two Strength augments on one tool, or two Absorption augments across a player's armor, the higher one works, wherever it is. Off = MA's behaviour: the one in the earlier slot (or on the armor piece ticked first) works, even if lower. The server's setting decides what works; the Augmenting Table's amber warning follows the player's, so set it the same on both. [Higher augment works](performance-and-behavior-changes.md#higher-augment-works) |
+| `WateringCans.enabled` | `true` | Master switch for the [changes to MA's watering cans](performance-and-behavior-changes.md#watering-cans), the basic one and the six essence ones. Off = they work and look exactly as in MA |
+| `WateringCans.showFilled` | `true` | A filled can drips water from its spout, in the inventory, the hotbar and the hand; an empty one looks as in MA. Only changes how the can looks, so each player's config decides |
+| `WateringCans.growthParticles` | `true` | Small green sparkles, a smaller and sparser bone meal's, on each plant a can gives a growth tick to, so players can see which plants it reaches. The server's config decides, apart from `particleSize` |
+| `WateringCans.particlesOnlyOnGrowingPlants` | `true` | Sparkles only on plants still growing (crops, saplings, stems, berry bushes, chorus flowers...). Off = also on fully grown crops and on grass, moss, nylium and mycelium, which the can ticks too |
+| `WateringCans.particlesPerPlant` | `2` (1–15) | Sparkles on each plant per growth tick. Bone meal shows 15 |
+| `WateringCans.particleSize` | `0.5` (0.1–1.0) | Size of the sparkles, as a fraction of bone meal's. Each player's config decides |
+| `WateringCans.softerSound` | `true` | Plays the watering sound at `soundVolume` and `soundPitch`, fading in over `soundFadeInTicks` each time it starts, so it's easier on the ears when a can is used a lot. Off = it plays as in MA. Each player's config decides |
+| `WateringCans.soundVolume` | `0.25` (0–1) | Volume of the watering sound. MA plays it at 0.5; 0 mutes it |
+| `WateringCans.soundPitch` | `0.9` (0.5–2.0) | Pitch of the watering sound. MA plays it at 1.0; lower is deeper and duller |
+| `WateringCans.soundFadeInTicks` | `10` (0–40) | Ticks the sound takes to fade in when it starts (20 ticks = 1 second). 0 starts it at full volume, as in MA |
+| `WateringCans.emptyCanMessage` | `true` | Using an empty can, on a plant, a block or the air, says "Fill the <can> at a water source first" above the hotbar. MA says nothing. The server's config decides |
 
 ## Turning features off
 
@@ -63,7 +74,7 @@ Turning a feature or tier off:
 
 The "uncraft into 9" recipes always stay, so players can get their accelerators back.
 
-The `GrowthAccelerators`, `Machines`, `TinkeringTable`, `AwakenedSupremiumColor` and `AugmentStacking` options only change how existing blocks and items of MA and Mystical Automation behave,
+The `GrowthAccelerators`, `Machines`, `TinkeringTable`, `AwakenedSupremiumColor`, `AugmentStacking` and `WateringCans` options only change how existing blocks and items of MA and Mystical Automation behave,
 so they have no recipes or feature flags of their own, apart from `TinkeringTable.hideTable`, which gates the Tinkering Table's recipe.
 What each one does is in [Performance and behavior changes](performance-and-behavior-changes.md).
 

@@ -30,6 +30,7 @@ class ModConfigsTest {
     static Stream<Arguments> features() {
         var machines = ModConfigs.MACHINE_CHANGES_ENABLED;
         var accelerators = ModConfigs.GROWTH_ACCELERATOR_CHANGES_ENABLED;
+        var cans = ModConfigs.WATERING_CAN_CHANGES_ENABLED;
         return Stream.of(
                 feature("dense accelerators override normal", ModConfigs::denseAcceleratorsOverrideNormal,
                         ModConfigs.DENSE_ACCELERATORS_ENABLED, ModConfigs.DENSE_ACCELERATOR_OVERRIDES_NORMAL),
@@ -49,7 +50,11 @@ class ModConfigsTest {
                 feature("auto-transfer", ModConfigs::machinesAutoTransfer,
                         machines, ModConfigs.MACHINE_SIDE_CONFIGURATION, ModConfigs.MACHINE_AUTO_TRANSFER),
                 feature("Awakened Supremium color", () -> ModConfigs.awakenedSupremiumTooltipColor().isPresent(),
-                        ModConfigs.AWAKENED_SUPREMIUM_ORANGE_ENABLED));
+                        ModConfigs.AWAKENED_SUPREMIUM_ORANGE_ENABLED),
+                feature("filled watering cans", ModConfigs::wateringCansShowFilled, cans, ModConfigs.WATERING_CAN_SHOW_FILLED),
+                feature("watering can sparkles", ModConfigs::wateringCansShowGrowthParticles, cans, ModConfigs.WATERING_CAN_GROWTH_PARTICLES),
+                feature("softer watering sound", ModConfigs::wateringCansSofterSound, cans, ModConfigs.WATERING_CAN_SOFTER_SOUND),
+                feature("empty watering can message", ModConfigs::wateringCansShowEmptyMessage, cans, ModConfigs.WATERING_CAN_EMPTY_MESSAGE));
     }
 
     private static Arguments feature(String name, BooleanSupplier on, ModConfigSpec.BooleanValue... switches) {

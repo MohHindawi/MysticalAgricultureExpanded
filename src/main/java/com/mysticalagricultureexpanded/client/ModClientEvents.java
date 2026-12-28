@@ -2,9 +2,12 @@ package com.mysticalagricultureexpanded.client;
 
 import com.mysticalagricultureexpanded.init.ModBlockEntities;
 import com.mysticalagricultureexpanded.init.ModMenuTypes;
+import com.mysticalagricultureexpanded.init.ModParticleTypes;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 
 /**
@@ -26,5 +29,15 @@ public final class ModClientEvents {
     public void onRegisterPictureInPictureRenderers(RegisterPictureInPictureRenderersEvent event) {
         event.register(SpinningItemRenderState.class, SpinningItemRenderer::new);
         event.register(WornArmorRenderState.class, WornArmorRenderer::new);
+    }
+
+    @SubscribeEvent
+    public void onRegisterConditionalItemModelProperties(RegisterConditionalItemModelPropertyEvent event) {
+        event.register(WateringCanFilled.ID, WateringCanFilled.MAP_CODEC);
+    }
+
+    @SubscribeEvent
+    public void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(ModParticleTypes.WATERING_CAN_GROWTH.get(), WateringCanGrowthParticle.Provider::new);
     }
 }

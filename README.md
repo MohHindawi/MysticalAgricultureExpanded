@@ -66,6 +66,7 @@ Changes to existing blocks of Mystical Agriculture and Mystical Automation. Each
 | [Awakened Supremium color](#awakened-supremium-color) | Behavior | Awakened Supremium items and blocks |
 | [Augment stacking](#augment-stacking) | Behavior | MA's augments |
 | [Higher augment works](#higher-augment-works) | Behavior | MA's Strength and Absorption augments |
+| [Watering cans](#watering-cans) | Behavior | MA's watering cans |
 
 ### [Growth Accelerators](docs/growth-accelerator-changes.md)
 
@@ -228,6 +229,16 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
 Of two Strengths on one tool, or two Absorptions across your armor, MA only uses the one in the first slot (or on the
 first armor piece), even if it's the lower. Now the higher one works, wherever it is, whichever table put it on.
 
+### [Watering cans](docs/performance-and-behavior-changes.md#watering-cans)
+
+![MA's seven watering cans, from the basic one to Awakened Supremium, in three rows of inventory slots. Empty, and filled in Mystical Agriculture, they look the same. Filled with MA: Expanded, water drips from each can's spout](docs/images/watering-cans-filled.png)
+
+- **Filled cans look filled**: water drips from the spout, in the inventory, the hotbar and the hand.
+- **Sparkles on ticked plants**: each plant a can gives a growth tick gets a few small green sparkles, a smaller
+  bone meal's, so you can see which plants it reaches.
+- **Softer sound**: half MA's volume, a little deeper, and fading in, for long watering sessions.
+- **Empty-can message**: using an empty can says to fill it at a water source first. MA says nothing.
+
 ## [Bug fixes](docs/performance-and-behavior-changes.md#bug-fixes)
 
 Fixes to bugs in Mystical Agriculture. Each one has its own config option.
@@ -313,6 +324,19 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 [AugmentStacking]
 	enabled = true                    # augment tooltips say whether they stack
 	highestWins = true                # the higher Strength or Absorption works, not the first
+
+[WateringCans]
+	enabled = true                    # all changes on/off
+	showFilled = true                 # filled cans drip from the spout
+	growthParticles = true            # sparkles on the plants a can ticks
+	particlesOnlyOnGrowingPlants = true
+	particlesPerPlant = 2
+	particleSize = 0.5                # of bone meal's
+	softerSound = true
+	soundVolume = 0.25                # MA: 0.5
+	soundPitch = 0.9                  # MA: 1.0
+	soundFadeInTicks = 10
+	emptyCanMessage = true            # "fill it first" when an empty can is used
 ```
 
 Disabled features lose their recipes and are hidden from the creative tab and JEI; placed blocks stay but stop

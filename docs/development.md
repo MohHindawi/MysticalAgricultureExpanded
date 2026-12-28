@@ -99,7 +99,7 @@ Paths are under `src/main/java/com/mysticalagricultureexpanded/`.
 | Path | Purpose |
 |---|---|
 | `MysticalAgricultureExpanded.java` | Entrypoint: registers DeferredRegisters, config, client handlers |
-| `init/` | Vanilla/NeoForge registries: blocks (+ auto block items), items, block entities, menus, recipe types/serializers, data components, attachment types (`ModAttachmentTypes`: a machine's redstone mode), creative tab |
+| `init/` | Vanilla/NeoForge registries: blocks (+ auto block items), items, block entities, menus, recipe types/serializers, data components, attachment types (`ModAttachmentTypes`: a machine's redstone mode), particle types (`ModParticleTypes`: the watering can sparkle), creative tab |
 | `block/` | Block classes |
 | `lib/ModCorePlugin.java` | `@MysticalAgriculturePlugin`, our hook into the MA API |
 | `lib/ModCrops`, `ModCropTiers`, `ModAugments`, `ModMobSoulTypes` | Content registered *through MA* (MA owns the resulting seeds/essence/augment items, in the `mysticalagriculture` namespace) |
@@ -113,6 +113,7 @@ Paths are under `src/main/java/com/mysticalagricultureexpanded/`.
 | `lib/workingarea/` | [Show working area](performance-and-behavior-changes.md#show-working-area): `WorkingArea` (the area and next block), `ScanSquare` (the Harvester's and Fertilizer's square), `WorkingAreaMachines` (the machines with a working area), `WorkingAreaWatchers` (server: which players watch which machines, sends changed areas each tick), `WatchedWorkingAreas` (client: the areas the player turned on) |
 | `lib/upgrade/` | [Upgrade effects](performance-and-behavior-changes.md#upgrade-effects): `UpgradeTiming` (how a machine turns its operation time and fuel usage into ticks and energy per operation), `UpgradeProfile` (a machine's stats without and with an upgrade), `UpgradeProfiles` (each machine's profile) |
 | `lib/sides/` | [Machine sides](performance-and-behavior-changes.md#machine-sides) and [auto-input and auto-output](performance-and-behavior-changes.md#auto-input-and-auto-output): `SideConfig` (a machine's `SideMode` for each `RelativeSide`), `MachineSlots` and `SidedMachines` (what each machine's slots are for), `SideItemHandler` (what a configured side gives pipes), `MachineSideCapabilities` (puts the sides between the machine and its neighbors), `MachineSideState` (a loaded machine's handlers and neighbors), `MachineSides` (reads and changes the configuration), `AutoTransfer` (moves the items). Mixins: `BaseTileEntitySidesMixin` (the state on every Cucumber block entity), `BlockEntitySidesMixin` (tells pipes when a configured machine turns), `MachineAutoTransferMixin` (runs `AutoTransfer` each tick), `BlockCapabilityAccessor` (the machines' own item providers) |
+| `lib/watering/` | [Watering cans](performance-and-behavior-changes.md#watering-cans): `EmptyWateringCanMessage` (the "fill it first" message), `WateringCanGrowthParticles` (which ticked blocks get sparkles, and sending them), `WateringCanSoundLevels` (the softer sound's volume, fade-in and pitch). Mixins: `BaseWateringCanItemMixin` (Cucumber's can: the message after `use`, and the sparkles around each growth tick in `doWater`), `EssenceWateringCanItemMixin` (MA's essence cans' own `use`), `client.WateringCanSoundMixin` (Cucumber's `WateringCanSound`). Particle type in `init/ModParticleTypes`; `client/WateringCanGrowthParticle` draws it and `client/WateringCanFilled` is the item model condition |
 | `lib/ServerMachineSettings` | The server's machine settings as the client knows them (redstone control, default mode, working area) |
 | `network/` | `ModNetwork` registers the payloads: `SetRedstoneModePayload` and `WatchWorkingAreaPayload` (client to server, from the tabs, checked on the server), `MachineSettingsPayload` (server to client on login, sent by `MachineSettingsSync`) and `WorkingAreaPayload` (server to client, a watched machine's area when it changes) |
 | `lib/AcceleratorRun`, `AcceleratorLight`, `NormalAcceleratorKind`, `DenseAcceleratorKind` | Accelerator cycle of a run of accelerators and their light, shared by MA's and the dense ones |
@@ -124,6 +125,9 @@ Paths are under `src/main/java/com/mysticalagricultureexpanded/`.
 Asset notes: `assets/mysticalagriculture/blockstates/<tier>_growth_accelerator.json` override MA's blockstates (this
 mod loads after MA) to add the glow layer to MA's unchanged models; the glow textures and models are in our own
 namespace.
+`assets/mysticalagriculture/items/<can>.json` override the item models of MA's seven watering cans the same way: a
+`mysticalagricultureexpanded:watering_can_filled` condition picks MA's model when empty and our `<can>_filled` model
+(MA's with `watering_can_water` as `layer1`) when filled.
 
 For MA-API crops: blockstates/models/textures for `<name>_crop`, `<name>_seeds`, and `<name>_essence` go
 under `assets/mysticalagriculture/`, and the display name goes in our lang file as
