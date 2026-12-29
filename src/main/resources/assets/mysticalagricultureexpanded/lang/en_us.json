@@ -27,7 +27,7 @@
   "gui.mysticalagricultureexpanded.augmenting_table.unfillable.turned_off_one": "1 more is turned off in this pack.",
   "gui.mysticalagricultureexpanded.augmenting_table.unfillable.turned_off": "%s more are turned off in this pack.",
   "gui.mysticalagricultureexpanded.augmenting_table.idle": "Doesn't stack with %s in %s",
-  "gui.mysticalagricultureexpanded.augmenting_table.idle.lower": "Only the higher one does anything.",
+  "gui.mysticalagricultureexpanded.augmenting_table.idle.lower": "Only the higher tier augment applies.",
   "gui.mysticalagricultureexpanded.augmenting_table.idle.not_first": "Only the one in %s does anything, even if lower.",
   "gui.mysticalagricultureexpanded.augmenting_table.idle.not_first_swap": "Swap them to use this one.",
   "tooltip.mysticalagricultureexpanded.augment_stacking.armor": "Doesn't stack: one across all your armor is enough",

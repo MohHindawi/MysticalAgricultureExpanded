@@ -38,7 +38,7 @@ already on it, is red, and its tooltip says why.
 An augment that does nothing, because another of its kind on the item doesn't stack with it, is amber, and its
 tooltip says which one it clashes with and why.
 
-![The screen with an Awakened Supremium Sword holding Strength I in Augment I and Strength III in Augment II. Augment I is amber, and its tooltip, after the augment's own lines, reads "Doesn't stack with Strength III in Augment II. Only the higher one does anything."](docs/images/augmenting-table-non-stacking.png)
+![The screen with an Awakened Supremium Sword holding Strength I in Augment I and Strength III in Augment II. Augment I is amber, and its tooltip, after the augment's own lines, reads "Doesn't stack with Strength III in Augment II. Only the higher tier augment applies."](docs/images/augmenting-table-non-stacking.png)
 
 The equipment and its augments lie on the table's top, the equipment's top pointing away from where you stood when
 you placed it.

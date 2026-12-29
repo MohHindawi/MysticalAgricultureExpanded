@@ -86,7 +86,7 @@ and an amber heading. Hovering over it adds to its tooltip which augment it does
   instead (`AugmentStacking.highestWins`). With that off, a higher one after a lower one is amber, and its tooltip
   says to swap them.
 
-![An Awakened Supremium Sword with Strength I in Augment I and Strength III in Augment II: Augment I is amber, and its tooltip ends "Doesn't stack with Strength III in Augment II. Only the higher one does anything."](images/augmenting-table-non-stacking.png)
+![An Awakened Supremium Sword with Strength I in Augment I and Strength III in Augment II: Augment I is amber, and its tooltip ends "Doesn't stack with Strength III in Augment II. Only the higher tier augment applies."](images/augmenting-table-non-stacking.png)
 
 Speed and Attack AOE add up, so two of them are never amber. Augments of different kinds never clash. Nothing stops
 you putting the second one in: it's a warning, not a lock.

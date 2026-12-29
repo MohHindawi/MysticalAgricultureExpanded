@@ -455,7 +455,7 @@ class AugmentingTableViewTest {
         menu.getSlot(FIRST_AUGMENT + 1).set(new ItemStack(ModAugments.HEALTH_BOOST_V.getItem()));
 
         assertFrames(background(menu, 0), menu, Frame.OPEN, Frame.IDLE, Frame.OPEN);
-        assertEquals(List.of("Doesn't stack with " + name(ModAugments.HEALTH_BOOST_V) + " in Augment II", "Only the higher one does anything."),
+        assertEquals(List.of("Doesn't stack with " + name(ModAugments.HEALTH_BOOST_V) + " in Augment II", "Only the higher tier augment applies."),
                 idleTooltip(menu, FIRST_AUGMENT));
         assertEquals(List.of(), idleTooltip(menu, FIRST_AUGMENT + 1));
     }
@@ -468,7 +468,7 @@ class AugmentingTableViewTest {
         picture(menu, "augmenting_table_non_stacking_strength");
 
         assertFrames(background(menu, 0), menu, Frame.OPEN, Frame.IDLE, Frame.OPEN);
-        assertEquals(List.of("Doesn't stack with " + name(ModAugments.STRENGTH_III) + " in Augment II", "Only the higher one does anything."),
+        assertEquals(List.of("Doesn't stack with " + name(ModAugments.STRENGTH_III) + " in Augment II", "Only the higher tier augment applies."),
                 idleTooltip(menu, FIRST_AUGMENT));
         assertEquals(List.of(), idleTooltip(menu, FIRST_AUGMENT + 1));
     }
