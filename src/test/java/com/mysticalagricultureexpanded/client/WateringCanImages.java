@@ -56,22 +56,25 @@ class WateringCanImages {
         assertEquals(7, cans.size());
         var water = DocCanvas.texture(MysticalAgricultureExpanded.resource("item/watering_can_water"));
 
-        var rows = List.of("Empty", "Filled in MA", "Filled in MA: Expanded");
+        var rows = List.of("Empty", "Filled");
         int label = rows.stream().mapToInt(DocCanvas::width).max().orElseThrow();
         int w = label + LABEL_GAP + cans.size() * SLOT, h = rows.size() * SLOT + (rows.size() - 1) * ROW_GAP;
-        var panel = DocCanvas.panel("Mystical Agriculture's watering cans", "Filled ones drip water from the spout; in MA they look empty", w, h);
-        var canvas = panel.canvas();
+        var picture = DocCanvas.comparison("Mystical Agriculture's watering cans", "All seven, empty and filled",
+                new DocCanvas.Card(DocCanvas.Side.BEFORE, "Mystical Agriculture", "A filled can looks empty"),
+                new DocCanvas.Card(DocCanvas.Side.AFTER, "MA: Expanded", "A filled can shows water at the top"), w, h);
+        var canvas = picture.canvas();
 
-        for (int row = 0; row < rows.size(); row++) {
-            int y = panel.y() + row * (SLOT + ROW_GAP);
-            canvas.text(rows.get(row), panel.x(), y + 5, 0xFFFFFFFF, true);
-            for (int i = 0; i < cans.size(); i++) {
-                int x = panel.x() + label + LABEL_GAP + i * SLOT;
-                slot(canvas, x, y);
-                var sprite = DocModels.sprite(cans.get(i));
-                canvas.blit(row == 2 ? filled(sprite, water) : sprite, x + 1, y + 1, 16, 16);
+        for (int side = 0; side < 2; side++)
+            for (int row = 0; row < rows.size(); row++) {
+                int y = picture.y() + row * (SLOT + ROW_GAP);
+                canvas.text(rows.get(row), picture.x(side), y + 5, 0xFFFFFFFF, true);
+                for (int i = 0; i < cans.size(); i++) {
+                    int x = picture.x(side) + label + LABEL_GAP + i * SLOT;
+                    slot(canvas, x, y);
+                    var sprite = DocModels.sprite(cans.get(i));
+                    canvas.blit(side == 1 && row == 1 ? filled(sprite, water) : sprite, x + 1, y + 1, 16, 16);
+                }
             }
-        }
         canvas.save(output("watering-cans-filled.png"));
     }
 
@@ -92,17 +95,18 @@ class WateringCanImages {
             models.block(Identifier.parse("minecraft:block/farmland_moist"), new Matrix4f().translate(i, 0, 0).scale(1 / 16F));
             models.block(plants.get(i).model(), new Matrix4f().translate(i, 15 / 16F, 0).scale(1 / 16F));
         }
-        int scene = 205, gap = 10, label = 12, w = scene * SCALE;
+        int scene = 205, w = scene * SCALE;
         float perBlock = w / 2.45F;
         var view = new Matrix4f().rotateX(rad(25)).rotateY(rad(-20)).translate(-1.0F, -0.95F, -0.5F);
         var whole = models.render(w, w, view, perBlock, DocModels.Shading.WORLD);
         int[] rows = drawnRows(whole);
         var picture = whole.getSubimage(0, rows[0], w, rows[1] - rows[0] + 1);
 
-        var panel = DocCanvas.panel("Watering can sparkles",
-                "Each tick puts " + count + " pink sparkles on a growing crop, none on a grown one; MA shows none",
-                2 * scene + gap, label + picture.getHeight() / SCALE + 1);
-        var canvas = panel.canvas();
+        var comparison = DocCanvas.comparison("Watering can sparkles", "Watering a young and a grown Inferium crop",
+                new DocCanvas.Card(DocCanvas.Side.BEFORE, "Mystical Agriculture", "Nothing shows which crop grew"),
+                new DocCanvas.Card(DocCanvas.Side.AFTER, "MA: Expanded", count + " pink sparkles on the crop that grew"),
+                scene, picture.getHeight() / SCALE + 1);
+        var canvas = comparison.canvas();
         var sprite = DocCanvas.texture(MysticalAgricultureExpanded.resource("particle/watering_can_growth"));
         var sparkle = WateringCanGrowthParticleTest.sparkle();
         assertEquals(0xE564D4, sparkle.color());
@@ -110,10 +114,8 @@ class WateringCanImages {
         double across = 2 * medianSize() * perBlock / SCALE;
         var random = new java.util.Random(7);
         for (int side = 0; side < 2; side++) {
-            int x = panel.x() + side * (scene + gap), y = panel.y();
-            var title = side == 0 ? "Mystical Agriculture" : "MA: Expanded";
-            canvas.text(title, x + (scene - DocCanvas.width(title)) / 2.0, y, 0xFFFFFFFF, true);
-            canvas.picture(picture, x, y + label);
+            int x = comparison.x(side), y = comparison.y();
+            canvas.picture(picture, x, y);
             if (side == 0)
                 continue;
 
@@ -128,7 +130,7 @@ class WateringCanImages {
                             (float) (i + 0.5 + random.nextGaussian() * WateringCanGrowthParticles.SPREAD),
                             (float) (15 / 16.0 + height / 2 + random.nextGaussian() * height / 4),
                             (float) (0.5 + random.nextGaussian() * WateringCanGrowthParticles.SPREAD)));
-                    double cx = x + (w / 2.0 + at.x * perBlock) / SCALE, cy = y + label + (w / 2.0 - at.y * perBlock - rows[0]) / SCALE;
+                    double cx = x + (w / 2.0 + at.x * perBlock) / SCALE, cy = y + (w / 2.0 - at.y * perBlock - rows[0]) / SCALE;
                     canvas.blit(sprite, 0, 0, sprite.getWidth(), sprite.getHeight(), cx - across / 2, cy - across / 2, across, across, 0xFF000000 | sparkle.color());
                 }
             }
@@ -164,14 +166,13 @@ class WateringCanImages {
         assertEquals("Fill the Watering Can at a water source first", message.getString());
 
         // the bottom of the screen as vanilla's Gui lays it out, from the bottom (y = HUD) up
-        int width = Math.max(182, DocCanvas.width(message)) + 8, label = 12, gap = 8;
-        var panel = DocCanvas.panel("Using an empty watering can",
-                "MA: Expanded says what to do; in MA nothing happens", width, 2 * (label + HUD) + gap);
-        var canvas = panel.canvas();
+        int width = Math.max(182, DocCanvas.width(message)) + 8;
+        var picture = DocCanvas.comparison("Using an empty watering can", "Right-clicking a crop with an empty Watering Can",
+                new DocCanvas.Card(DocCanvas.Side.BEFORE, "Mystical Agriculture", "Nothing happens"),
+                new DocCanvas.Card(DocCanvas.Side.AFTER, "MA: Expanded", "It says what to do"), width, HUD);
+        var canvas = picture.canvas();
         for (int side = 0; side < 2; side++) {
-            int x = panel.x(), y = panel.y() + side * (label + HUD + gap);
-            canvas.text(side == 0 ? "Mystical Agriculture" : "MA: Expanded", x, y, 0xFFFFFFFF, true);
-            int centre = x + width / 2, bottom = y + label + HUD;
+            int centre = picture.x(side) + width / 2, bottom = picture.y() + HUD;
             hud(canvas, centre, bottom, can);
             if (side == 1)
                 // Gui.extractOverlayMessage: centred, 68 up from the bottom, in white with a shadow

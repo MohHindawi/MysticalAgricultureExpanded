@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The filled and empty looks of MA's watering cans: this mod's item models of them show MA's model when empty and the
- * same model with water dripping from the spout when filled.
+ * same model with water along the top when filled.
  */
 class WateringCanModelsTest {
     private static final String WATER = "mysticalagricultureexpanded:item/watering_can_water";

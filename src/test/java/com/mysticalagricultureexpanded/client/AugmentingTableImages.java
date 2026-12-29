@@ -190,24 +190,22 @@ class AugmentingTableImages {
 
     /** Side by side, the sword's tooltip in Mystical Agriculture and in this mod. */
     private static void higherAugmentPicture(ItemStack sword, List<Component> before, List<Component> after) {
-        var titles = List.of("Mystical Agriculture", "Mystical Agriculture: Expanded");
         var tooltips = List.of(before, after);
-        int column = 0, h = 0;
+        int w = 0, h = 0;
         for (var lines : tooltips) {
             var size = DocCanvas.tooltipSize(lines);
-            column = Math.max(column, 18 + 12 + size[0] + 4);
-            h = Math.max(h, 14 + Math.max(18, size[1] + 8));
+            w = Math.max(w, 18 + 12 + size[0] + 4);
+            h = Math.max(h, Math.max(18, size[1] + 8));
         }
-        for (var title : titles)
-            column = Math.max(column, DocCanvas.width(title));
-        var panel = DocCanvas.panel("Strength I and III", "On an Awakened Supremium Sword: 34 damage a hit in MA, 49 here", 2 * column + GAP, h);
-        var canvas = panel.canvas();
+        var picture = DocCanvas.comparison("Strength I and III", "On an Awakened Supremium Sword",
+                new DocCanvas.Card(DocCanvas.Side.BEFORE, "Mystical Agriculture", "Only the first one works: 34 a hit"),
+                new DocCanvas.Card(DocCanvas.Side.AFTER, "MA: Expanded", "The higher one works: 49 a hit"), w, h);
+        var canvas = picture.canvas();
         for (int i = 0; i < 2; i++) {
-            int x = panel.x() + i * (column + GAP), y = panel.y();
-            canvas.text(titles.get(i), x, y, 0xFFFFFF55, true);
-            slot(canvas, x, y + 14 + 4);
-            item(canvas, sword.getItem(), x + 1, y + 14 + 5);
-            canvas.tooltip(tooltips.get(i), x + 18 + 12, y + 14 + 4);
+            int x = picture.x(i), y = picture.y();
+            slot(canvas, x, y + 4);
+            item(canvas, sword.getItem(), x + 1, y + 5);
+            canvas.tooltip(tooltips.get(i), x + 18 + 12, y + 4);
         }
         canvas.save(output("higher-augment-wins.png"));
     }

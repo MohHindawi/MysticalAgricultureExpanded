@@ -329,7 +329,7 @@ public final class ModConfigs {
                 .comment("Turns all of these changes on or off. When off, the watering cans work exactly as in MA.")
                 .define("enabled", true);
         WATERING_CAN_SHOW_FILLED = common
-                .comment("Shows water dripping from a can's spout while it's filled, in the inventory, the hotbar and the",
+                .comment("Shows water along the top of a can while it's filled, in the inventory, the hotbar and the",
                         "hand. An empty can looks as in MA. Only changes how the can looks, so each player's config decides.")
                 .define("showFilled", true);
         WATERING_CAN_GROWTH_PARTICLES = common
@@ -586,7 +586,7 @@ public final class ModConfigs {
         return OptionalInt.of(Integer.parseInt(AWAKENED_SUPREMIUM_ORANGE_COLOR.get().substring(1), 16));
     }
 
-    /** Whether a filled watering can shows water dripping from its spout (see {@code WateringCanFilled}). */
+    /** Whether a filled watering can shows its water along the top (see {@code WateringCanFilled}). */
     public static boolean wateringCansShowFilled() {
         return WATERING_CAN_CHANGES_ENABLED.get() && WATERING_CAN_SHOW_FILLED.get();
     }

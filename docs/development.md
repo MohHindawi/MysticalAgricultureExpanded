@@ -71,7 +71,7 @@ in `src/test/.../testing`:
 | `TestLevel` | A client level holding given block entities, for code that looks up the machine behind a screen |
 | `TestModels` | Block models with a texture named after each state and face, so a test can tell which face was drawn |
 | `TestConfig` | Runs a test with a config value changed, and changes it back afterwards |
-| `DocCanvas` | Draws docs pictures: what `TestGui` drew, text in the game's font, tooltips, and a framed panel |
+| `DocCanvas` | Draws docs pictures: what `TestGui` drew, text in the game's font, tooltips, a framed panel, and `comparison`: the red and green before and after cards the README's pictures use |
 | `DocModels` | Draws block models (following their parents and element rotations) and flat items in 3D, with no GPU, for docs pictures |
 
 `MachineScreenLayoutTest` also saves a picture of each rearranged machine screen to `build/test-screens`, with its

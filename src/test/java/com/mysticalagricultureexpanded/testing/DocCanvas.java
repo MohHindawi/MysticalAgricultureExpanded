@@ -219,6 +219,85 @@ public final class DocCanvas {
     /** A canvas and the top left of the content in it, in GUI pixels. */
     public record Panel(DocCanvas canvas, int x, int y) { }
 
+    /**
+     * The side a card of a before and after picture shows, as the README's other pictures have them: Mystical
+     * Agriculture's tinted and framed red, this mod's green, its head and captions in that colour.
+     */
+    public enum Side {
+        BEFORE(0xFFFF5555, 0x38FF3030, 0xC0FF5555), AFTER(0xFF55FF55, 0x3830FF30, 0xC055FF55);
+
+        public final int color;
+        private final int tint, frame;
+
+        Side(int color, int tint, int frame) {
+            this.color = color;
+            this.tint = tint;
+            this.frame = frame;
+        }
+    }
+
+    /** One card of a before and after picture: its head at the top and its captions, one a line, at the bottom. */
+    public record Card(Side side, String head, List<String> captions) {
+        public Card(Side side, String head, String... captions) {
+            this(side, head, List.of(captions));
+        }
+    }
+
+    /** Space between the two cards, above a card's content for its head, and a caption line. */
+    private static final int CARD_GAP = 6, CARD_HEAD = 20, CAPTION = 10;
+
+    /** A before and after picture, and the top left of each card's content in it, in GUI pixels. */
+    public record Comparison(DocCanvas canvas, int[] x, int y) {
+        public int x(int side) {
+            return this.x[side];
+        }
+    }
+
+    /**
+     * A panel with two cards side by side, before and after, laid out as the README's other pictures are: each card
+     * fits its head and captions, and a {@code w} by {@code h} content centred under its head, and the two share the
+     * panel's width.
+     */
+    public static Comparison comparison(String title, @Nullable String subtitle, Card before, Card after, int w, int h) {
+        var cards = List.of(before, after);
+        int cardW = w + 16, captions = 0;
+        for (var card : cards) {
+            cardW = Math.max(cardW, width(card.head()) + 16);
+            for (var caption : card.captions())
+                cardW = Math.max(cardW, width(caption) + 16);
+            captions = Math.max(captions, card.captions().size());
+        }
+        int inner = Math.max(2 * cardW + CARD_GAP, Math.max(width(title), subtitle == null ? 0 : width(subtitle)));
+        cardW = (inner - CARD_GAP) / 2;
+        int cardH = CARD_HEAD + h + (captions == 0 ? 8 : 10 + CAPTION * captions);
+        var panel = panel(title, subtitle, 2 * cardW + CARD_GAP, cardH);
+        var canvas = panel.canvas();
+        int top = panel.y();
+        var x = new int[2];
+        for (int i = 0; i < 2; i++) {
+            int left = panel.x() + i * (cardW + CARD_GAP);
+            canvas.card(cards.get(i), left, top, cardW, cardH);
+            x[i] = left + (cardW - w) / 2;
+        }
+        return new Comparison(canvas, x, top + CARD_HEAD);
+    }
+
+    private void card(Card card, int x, int y, int w, int h) {
+        var side = card.side();
+        this.fill(x, y, w, h, side.tint);
+        this.fill(x, y, w, 1, side.frame);
+        this.fill(x, y + h - 1, w, 1, side.frame);
+        this.fill(x, y + 1, 1, h - 2, side.frame);
+        this.fill(x + w - 1, y + 1, 1, h - 2, side.frame);
+        double centre = x + w / 2.0;
+        this.text(card.head(), Math.floor(centre - width(card.head()) / 2.0), y + 6, side.color, true);
+        int captionY = y + h - 4 - CAPTION * card.captions().size();
+        for (var caption : card.captions()) {
+            this.text(caption, Math.floor(centre - width(caption) / 2.0), captionY, side.color, true);
+            captionY += CAPTION;
+        }
+    }
+
     /** A tooltip's frame and background around a {@code w} by {@code h} area. */
     private void frame(double x, double y, int w, int h) {
         this.fill(x - 3, y - 4, w + 6, 1, TOOLTIP_BACKGROUND);

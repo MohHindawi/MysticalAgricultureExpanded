@@ -421,7 +421,7 @@ Option: `AugmentStacking.enabled`.
 
 ### Higher augment works
 
-![Strength I and III on an Awakened Supremium Sword, its tooltip side by side. Both show the sword's own 29 Attack Damage and 1.6 Attack Speed; under them Mystical Agriculture adds Strength I's "+5 Attack Damage" (34 a hit) and Mystical Agriculture: Expanded Strength III's "+20 Attack Damage" (49 a hit)](images/higher-augment-wins.png)
+![Strength I and III on an Awakened Supremium Sword, its tooltip side by side. Both show the sword's own 29 Attack Damage and 1.6 Attack Speed. Mystical Agriculture adds Strength I's "+5 Attack Damage": only the first one works, 34 a hit. MA: Expanded adds Strength III's "+20 Attack Damage": the higher one works, 49 a hit](images/higher-augment-wins.png)
 
 In MA, of two Strengths on one tool the one in the earlier slot works, even if it's the lower: every Strength is the
 same attribute modifier, and only the first is added. Of two Absorptions across the armor, the one on the piece ticked
@@ -435,12 +435,12 @@ Option: `AugmentStacking.highestWins`.
 
 ### Watering cans
 
-![MA's seven watering cans, from the basic one to Awakened Supremium, in three rows of inventory slots. Empty, and filled in Mystical Agriculture, they look the same. Filled in MA: Expanded, water drips from each can's spout](images/watering-cans-filled.png)
+![MA's seven watering cans, from the basic one to Awakened Supremium, empty and filled in inventory slots. In Mystical Agriculture a filled can looks empty. In MA: Expanded a filled can shows a blue line of water along the top of its body](images/watering-cans-filled.png)
 
 Four changes to MA's seven watering cans, under `WateringCans.enabled`:
 
-- **Filled cans look filled.** In MA a can looks the same filled or empty; only its tooltip says which. Now water
-  drips from the spout of a filled one, in the inventory, the hotbar and the hand. Each player's config decides.
+- **Filled cans look filled.** In MA a can looks the same filled or empty; only its tooltip says which. Now a filled
+  one shows water along the top, in the inventory, the hotbar and the hand. Each player's config decides.
 - **Sparkles on the plants a can ticks.** A filled can in use gives every plant around the block it points at a
   random tick now and then (a quarter to half of its uses, by tier), with nothing to show which. Now each plant it
   ticks gets two small sparkles: bone meal's, at half the size, a seventh of the number and in the pink of MA's
@@ -449,7 +449,7 @@ Four changes to MA's seven watering cans, under `WateringCans.enabled`:
   default only plants still growing get them, not grown crops or grass. The server's config decides where they show
   and how many; each player's how big and what colour. The cans' auto mode shows them too.
 
-  ![A young and a grown Inferium crop on moist farmland, twice. In Mystical Agriculture nothing shows which one the can ticked. With this mod the young crop has two small pink sparkles on it and the grown one none](images/watering-can-sparkles.png)
+  ![A young and a grown Inferium crop on moist farmland, watered, twice. In Mystical Agriculture nothing shows which crop grew. In MA: Expanded the young crop, the one that grew, has 2 small pink sparkles on it and the grown one none](images/watering-can-sparkles.png)
 
 - **A softer watering sound.** MA plays it at volume 0.5, at full volume from the first tick. Now it plays at 0.25,
   a little deeper (pitch 0.9), and fades in over half a second each time it starts, so starting and stopping a can
@@ -458,7 +458,7 @@ Four changes to MA's seven watering cans, under `WateringCans.enabled`:
   air. Now it says "Fill the Watering Can at a water source first" above the hotbar. Filling it, at a water
   source, says nothing. Machines using a can (fake players) get no message. The server's config decides.
 
-  ![The hotbar with an empty Watering Can selected, twice. In Mystical Agriculture nothing shows above it. With this mod "Fill the Watering Can at a water source first" shows above the hearts and food, where the game shows such messages](images/watering-can-empty.png)
+  ![The hotbar with an empty Watering Can selected, after right-clicking a crop with it, twice. In Mystical Agriculture nothing happens. In MA: Expanded it says what to do: "Fill the Watering Can at a water source first" shows above the hearts and food, where the game shows such messages](images/watering-can-empty.png)
 
 Filled cans already work in every upgrade recipe, the Awakening Altar's included, and the upgraded can comes out
 filled, so nothing changes there.

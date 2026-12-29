@@ -224,25 +224,25 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
 
 ### [Higher augment works](docs/performance-and-behavior-changes.md#higher-augment-works)
 
-![Strength I and III on an Awakened Supremium Sword, its tooltip side by side. Both show the sword's own 29 Attack Damage and 1.6 Attack Speed; under them Mystical Agriculture adds Strength I's "+5 Attack Damage" (34 a hit) and Mystical Agriculture: Expanded Strength III's "+20 Attack Damage" (49 a hit)](docs/images/higher-augment-wins.png)
+![Strength I and III on an Awakened Supremium Sword, its tooltip side by side. Both show the sword's own 29 Attack Damage and 1.6 Attack Speed. Mystical Agriculture adds Strength I's "+5 Attack Damage": only the first one works, 34 a hit. MA: Expanded adds Strength III's "+20 Attack Damage": the higher one works, 49 a hit](docs/images/higher-augment-wins.png)
 
 Of two Strengths on one tool, or two Absorptions across your armor, MA only uses the one in the first slot (or on the
 first armor piece), even if it's the lower. Now the higher one works, wherever it is, whichever table put it on.
 
 ### [Watering cans](docs/performance-and-behavior-changes.md#watering-cans)
 
-![MA's seven watering cans, from the basic one to Awakened Supremium, in three rows of inventory slots. Empty, and filled in Mystical Agriculture, they look the same. Filled in MA: Expanded, water drips from each can's spout](docs/images/watering-cans-filled.png)
+![MA's seven watering cans, from the basic one to Awakened Supremium, empty and filled in inventory slots. In Mystical Agriculture a filled can looks empty. In MA: Expanded a filled can shows a blue line of water along the top of its body](docs/images/watering-cans-filled.png)
 
-- **Filled cans look filled**: water drips from the spout, in the inventory, the hotbar and the hand.
+- **Filled cans look filled**: water shows along the top of the can, in the inventory, the hotbar and the hand.
 - **Sparkles on ticked plants**: each plant a can gives a growth tick gets a few small sparkles, a smaller bone
   meal's in the pink of MA's Fertilized Essence, so you can see which plants it reaches.
 
-  ![A young and a grown Inferium crop on moist farmland, twice. In Mystical Agriculture nothing shows which one the can ticked. In MA: Expanded the young crop has two small pink sparkles on it and the grown one none](docs/images/watering-can-sparkles.png)
+  ![A young and a grown Inferium crop on moist farmland, watered, twice. In Mystical Agriculture nothing shows which crop grew. In MA: Expanded the young crop, the one that grew, has 2 small pink sparkles on it and the grown one none](docs/images/watering-can-sparkles.png)
 
 - **Softer sound**: half MA's volume, a little deeper, and fading in, for long watering sessions.
 - **Empty-can message**: using an empty can says to fill it at a water source first. MA says nothing.
 
-  ![The hotbar with an empty Watering Can selected, twice. In Mystical Agriculture nothing shows above it. In MA: Expanded "Fill the Watering Can at a water source first" shows above the hearts and food, where the game shows such messages](docs/images/watering-can-empty.png)
+  ![The hotbar with an empty Watering Can selected, after right-clicking a crop with it, twice. In Mystical Agriculture nothing happens. In MA: Expanded it says what to do: "Fill the Watering Can at a water source first" shows above the hearts and food, where the game shows such messages](docs/images/watering-can-empty.png)
 
 ## [Bug fixes](docs/performance-and-behavior-changes.md#bug-fixes)
 
@@ -332,7 +332,7 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 
 [WateringCans]
 	enabled = true                    # all changes on/off
-	showFilled = true                 # filled cans drip from the spout
+	showFilled = true                 # filled cans show their water
 	growthParticles = true            # sparkles on the plants a can ticks
 	particlesOnlyOnGrowingPlants = true
 	particlesPerPlant = 2
