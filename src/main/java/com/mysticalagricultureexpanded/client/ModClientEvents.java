@@ -26,6 +26,16 @@ public final class ModClientEvents {
     }
 
     @SubscribeEvent
+    public void onRegisterLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(ShoulderPlates.LAYER, ShoulderPlates::createLayer);
+    }
+
+    @SubscribeEvent
+    public void onAddLayers(EntityRenderersEvent.AddLayers event) {
+        ShoulderPlateLayer.addTo(event);
+    }
+
+    @SubscribeEvent
     public void onRegisterPictureInPictureRenderers(RegisterPictureInPictureRenderersEvent event) {
         event.register(SpinningItemRenderState.class, SpinningItemRenderer::new);
         event.register(WornArmorRenderState.class, WornArmorRenderer::new);

@@ -29,6 +29,8 @@
     "client.AbstractContainerScreenAccessor",
     "client.AbstractContainerScreenMixin",
     "client.BaseContainerScreenMixin",
+    "client.HumanoidArmorLayerAccessor",
+    "client.LivingEntityRendererAccessor",
     "client.MachineScreenMixin",
     "client.MachineScreenProgressMixin",
     "client.ProgressArrowWidgetMixin",

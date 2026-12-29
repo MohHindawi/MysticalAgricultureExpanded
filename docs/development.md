@@ -72,7 +72,7 @@ in `src/test/.../testing`:
 | `TestModels` | Block models with a texture named after each state and face, so a test can tell which face was drawn |
 | `TestConfig` | Runs a test with a config value changed, and changes it back afterwards |
 | `DocCanvas` | Draws docs pictures: what `TestGui` drew, text in the game's font, tooltips, a framed panel, and `comparison`: the red and green before and after cards the README's pictures use |
-| `DocModels` | Draws block models (following their parents and element rotations) and flat items in 3D, with no GPU, for docs pictures |
+| `DocModels` | Draws block models (following their parents and element rotations) and flat items in 3D, and baked entity models such as the player's and armor's, with no GPU, for docs pictures |
 
 `MachineScreenLayoutTest` also saves a picture of each rearranged machine screen to `build/test-screens`, with its
 slots outlined.
@@ -80,6 +80,12 @@ slots outlined.
 `AugmentingTableImages` draws the Augmenting Table, augment stacking and higher augment pictures in `docs/images` from the screen's
 own layout and the block's own model. It only runs when asked, since the pictures are checked in:
 `DOC_IMAGES=true ./gradlew test --tests '*AugmentingTableImages' --rerun`.
+
+`WateringCanImages` and `WornArmorImages` draw the watering can and worn armor pictures the same way.
+
+`ShoulderPlateTextureTest` checks that the shoulder plates' texture is the one `ShoulderPlateTexture` paints for the
+model's boxes. After changing the plates' shape, repaint it with
+`TEXTURES=true ./gradlew test --tests '*ShoulderPlateTextureTest' --rerun`.
 
 Limits of the unit tests:
 

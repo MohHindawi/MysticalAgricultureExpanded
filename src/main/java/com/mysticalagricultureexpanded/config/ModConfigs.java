@@ -86,6 +86,8 @@ public final class ModConfigs {
     public static final ModConfigSpec.DoubleValue WATERING_CAN_SOUND_PITCH;
     public static final ModConfigSpec.IntValue WATERING_CAN_SOUND_FADE_IN_TICKS;
     public static final ModConfigSpec.BooleanValue WATERING_CAN_EMPTY_MESSAGE;
+    public static final ModConfigSpec.BooleanValue WORN_ARMOR_CHANGES_ENABLED;
+    public static final ModConfigSpec.BooleanValue WORN_ARMOR_SHOULDER_PLATES;
 
     /** Config values of one Dense Growth Accelerator tier. */
     public record DenseAcceleratorTierConfig(ModConfigSpec.BooleanValue enabled, ModConfigSpec.IntValue range) { }
@@ -370,6 +372,18 @@ public final class ModConfigs {
                 .define("emptyCanMessage", true);
         common.pop();
 
+        common.comment("Changes to how Mystical Agriculture's armor looks when worn. They only change how armor looks, so each",
+                        "player's config decides.")
+                .push("WornArmor");
+        WORN_ARMOR_CHANGES_ENABLED = common
+                .comment("Turns all of these changes on or off. When off, worn armor looks exactly as in MA.")
+                .define("enabled", true);
+        WORN_ARMOR_SHOULDER_PLATES = common
+                .comment("Gives the Awakened Supremium chestplate raised, layered shoulder plates, as on its item, on players,",
+                        "mannequins, armor stands and mobs. Not on babies or small armor stands. When off, it looks as in MA.")
+                .define("awakenedSupremiumShoulderPlates", true);
+        common.pop();
+
         COMMON = common.build();
     }
 
@@ -639,6 +653,11 @@ public final class ModConfigs {
     /** Whether using an empty watering can says to fill it first (see {@code EmptyWateringCanMessage}). */
     public static boolean wateringCansShowEmptyMessage() {
         return WATERING_CAN_CHANGES_ENABLED.get() && WATERING_CAN_EMPTY_MESSAGE.get();
+    }
+
+    /** Whether the worn Awakened Supremium chestplate has shoulder plates (see {@code ShoulderPlateLayer}). */
+    public static boolean awakenedSupremiumShoulderPlates() {
+        return WORN_ARMOR_CHANGES_ENABLED.get() && WORN_ARMOR_SHOULDER_PLATES.get();
     }
 
     public static boolean isAgradditionsInstalled() {

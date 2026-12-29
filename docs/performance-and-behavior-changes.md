@@ -27,9 +27,10 @@ grow or are harvested.
 | Augment stacking | Behavior | MA's augments | `AugmentStacking.enabled` | [Below](#augment-stacking) |
 | Higher augment works | Behavior | MA's Strength and Absorption augments | `AugmentStacking.highestWins` | [Below](#higher-augment-works) |
 | Watering cans | Behavior | MA's seven watering cans | `WateringCans.enabled`, `showFilled`, `growthParticles`, `particlesOnlyOnGrowingPlants`, `particlesPerPlant`, `particleSize`, `particleColor`, `softerSound`, `soundVolume`, `soundPitch`, `soundFadeInTicks`, `emptyCanMessage` | [Below](#watering-cans) |
+| Worn armor | Behavior | MA's Awakened Supremium chestplate, worn | `WornArmor.enabled`, `awakenedSupremiumShoulderPlates` | [Below](#worn-armor) |
 
 The `GrowthAccelerators` options sit under one master switch, `GrowthAccelerators.enabled`, and the `Machines` ones
-under `Machines.enabled`, the `TinkeringTable` ones under `TinkeringTable.enabled`, and the `WateringCans` ones under `WateringCans.enabled`. See [Configuration](configuration.md) for every option and its range.
+under `Machines.enabled`, the `TinkeringTable` ones under `TinkeringTable.enabled`, the `WateringCans` ones under `WateringCans.enabled`, and the `WornArmor` ones under `WornArmor.enabled`. See [Configuration](configuration.md) for every option and its range.
 
 ## Performance optimizations
 
@@ -466,6 +467,23 @@ filled, so nothing changes there.
 Options: `WateringCans.enabled`, `showFilled`, `growthParticles`, `particlesOnlyOnGrowingPlants`,
 `particlesPerPlant`, `particleSize`, `particleColor`, `softerSound`, `soundVolume`, `soundPitch`,
 `soundFadeInTicks`, `emptyCanMessage`.
+
+### Worn armor
+
+![An Awakened Supremium chestplate worn by Steve, from the front and from below. In Mystical Agriculture its shoulders are plain, as on any armor. In MA: Expanded layered orange plates rise over each shoulder, curving down the outside of the arm, as on the chestplate's item](images/awakened-supremium-shoulder-plates.png)
+
+MA's armor items each have a look of their own, but worn they look like any vanilla armor, the Awakened Supremium
+chestplate's raised shoulders included. Now the worn chestplate has them too: layered plates over each shoulder, each
+strip curving down the outside of the arm, in the shades of MA's own armor texture. They follow the arms, so they swing
+with a player's arms, rise with a zombie's and take an armor stand's pose, and they shine with the chestplate's
+enchantment glint. They also show on the armor stand in the Augmenting Table.
+
+They're drawn on every entity that wears armor the vanilla way: players, mannequins, armor stands, zombies, skeletons,
+piglins and the like, and other mods' mobs that use the vanilla armor layer. Not on babies or small armor stands, whose
+armor is drawn smaller, and armor trims don't reach them. Only the look changes, so each player's config decides.
+The plates' texture is `textures/entity/awakened_supremium_shoulder_plates.png`, which a resource pack can replace.
+
+Options: `WornArmor.enabled`, `awakenedSupremiumShoulderPlates`.
 
 ### Light when active
 

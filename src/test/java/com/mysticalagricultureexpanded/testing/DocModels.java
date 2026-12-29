@@ -4,6 +4,8 @@ import com.blakebr0.mysticalagriculture.api.tinkering.IAugmentProvider;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -132,6 +134,52 @@ public final class DocModels {
         return this;
     }
 
+    /**
+     * Adds a baked entity model part and its children as the game draws them, each cube face by face: the model's
+     * coordinates, in pixels, moved into the scene by {@code transform}, textured from {@code texture}, the size the
+     * part was baked for.
+     */
+    public DocModels part(ModelPart part, Matrix4fc transform, BufferedImage texture) {
+        part.visit(new PoseStack(), (pose, path, index, cube) -> {
+            for (var polygon : cube.polygons) {
+                var vertices = polygon.vertices();
+                var points = new Vector3f[4];
+                float[] u = new float[4], v = new float[4];
+                for (int i = 0; i < 4; i++) {
+                    var vertex = vertices[i];
+                    var at = pose.pose().transformPosition(vertex.x() / 16, vertex.y() / 16, vertex.z() / 16, new Vector3f()).mul(16);
+                    points[i] = transform.transformPosition(at);
+                    u[i] = vertex.u() * texture.getWidth();
+                    v[i] = vertex.v() * texture.getHeight();
+                }
+                var facing = transform.transformDirection(pose.transformNormal(polygon.normal(), new Vector3f()));
+                var normal = new Vector3f(points[3]).sub(points[0]).cross(new Vector3f(points[1]).sub(points[0]));
+                if (normal.lengthSquared() < 1e-12F)
+                    continue;
+                // render() takes a face's normal from its corners' winding: wind them the way the face faces
+                if (normal.dot(facing) < 0) {
+                    swap(points, 1, 3);
+                    swap(u, 1, 3);
+                    swap(v, 1, 3);
+                }
+                this.quads.add(new Quad(points, u, v, texture, true));
+            }
+        });
+        return this;
+    }
+
+    private static void swap(Object[] values, int a, int b) {
+        var value = values[a];
+        values[a] = values[b];
+        values[b] = value;
+    }
+
+    private static void swap(float[] values, int a, int b) {
+        float value = values[a];
+        values[a] = values[b];
+        values[b] = value;
+    }
+
     /** A face of a box from {@code from} to {@code to}, its corners matched to the uv rectangle as the game does. */
     private void face(String side, float[] f, float[] t, float[] uv, BufferedImage texture, Matrix4fc transform, boolean shaded) {
         float x0 = f[0], y0 = f[1], z0 = f[2], x1 = t[0], y1 = t[1], z1 = t[2];
@@ -188,10 +236,19 @@ public final class DocModels {
         /** A block in the GUI, shaded as in the world but by the way its faces face before the GUI turns it. */
         GUI_BLOCK,
         /** An item turned in the GUI: brightest where it faces the viewer, the edges darker. */
-        GUI_ITEM;
+        GUI_ITEM,
+        /** An entity in the world, lit as the game lights one: by two lights from above, one in front and one behind. */
+        ENTITY;
+
+        private static final Vector3f LIGHT_0 = new Vector3f(0.2F, 1.0F, -0.7F).normalize();
+        private static final Vector3f LIGHT_1 = new Vector3f(-0.2F, 1.0F, 0.7F).normalize();
 
         float shade(Vector3f scene, Vector3f view) {
-            return this == GUI_ITEM ? 0.6F + 0.4F * Math.abs(view.z) : block(scene);
+            return switch (this) {
+                case GUI_ITEM -> 0.6F + 0.4F * Math.abs(view.z);
+                case ENTITY -> Math.min(1F, 0.4F + 0.6F * (Math.max(0, scene.dot(LIGHT_0)) + Math.max(0, scene.dot(LIGHT_1))));
+                default -> block(scene);
+            };
         }
     }
 
