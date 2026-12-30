@@ -4,6 +4,7 @@ import com.blakebr0.mysticalagriculture.init.ModItems;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mysticalagricultureexpanded.client.ArmorPieceSubmits.Submit;
 import com.mysticalagricultureexpanded.config.ModConfigs;
+import com.mysticalagricultureexpanded.testing.DetailedArmorOn;
 import com.mysticalagricultureexpanded.testing.TestConfig;
 import com.mysticalagricultureexpanded.testing.TestItems;
 import net.minecraft.client.model.HumanoidModel;
@@ -19,6 +20,7 @@ import net.minecraft.world.item.Items;
 import org.joml.Matrix4f;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.List;
 
@@ -31,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * What the reshaped leggings' layer draws, and where: on the worn Awakened Supremium leggings only, following the body
  * and legs, the waist left out under the reshaped chestplate.
  */
+@ExtendWith(DetailedArmorOn.class)
 class PlatedLeggingsLayerTest {
     private static final int OUTLINE = 0x123456;
 
@@ -63,7 +66,7 @@ class PlatedLeggingsLayerTest {
         // its hem covers the hips
         assertEquals(legs, layer.submit(reshaped).stream().map(Submit::part).toList());
         // MA's chestplate, or the reshaped one turned off, is drawn as in MA, the waist inside it
-        TestConfig.with(ModConfigs.WORN_ARMOR_CHAINMAIL_CHESTPLATE, false, () -> assertEquals(3, layer.submit(reshaped).size()));
+        TestConfig.with(ModConfigs.DETAILED_ARMOR_CHAINMAIL_CHESTPLATE, false, () -> assertEquals(3, layer.submit(reshaped).size()));
         assertEquals(3, layer.submit(state(leggings(), new ItemStack(ModItems.SUPREMIUM_CHESTPLATE.get()))).size());
         assertEquals(3, layer.submit(state(leggings(), new ItemStack(Items.DIAMOND_CHESTPLATE))).size());
     }
@@ -81,18 +84,18 @@ class PlatedLeggingsLayerTest {
             assertEquals(RenderTypes.armorEntityGlint(), submits.get(i + 1).type());
             assertSame(submits.get(i).part(), submits.get(i + 1).part());
         }
-        TestConfig.with(ModConfigs.WORN_ARMOR_CHAINMAIL_CHESTPLATE, false,
+        TestConfig.with(ModConfigs.DETAILED_ARMOR_CHAINMAIL_CHESTPLATE, false,
                 () -> assertEquals(List.of(1, 1, 1), new Layer().submit(state(leggings(), chest)).stream().map(Submit::order).toList()));
     }
 
     @Test
     void drawsNothingWhenTurnedOff() {
-        TestConfig.with(ModConfigs.WORN_ARMOR_CHANGES_ENABLED, false, () -> assertEquals(0, new Layer().submit(state(leggings(), ItemStack.EMPTY)).size()));
-        TestConfig.with(ModConfigs.WORN_ARMOR_PLATED_LEGGINGS, false, () -> assertEquals(0, new Layer().submit(state(leggings(), ItemStack.EMPTY)).size()));
-        for (var other : List.of(ModConfigs.WORN_ARMOR_HORNS, ModConfigs.WORN_ARMOR_SHOULDER_PLATES, ModConfigs.WORN_ARMOR_RINGED_HELMET,
-                ModConfigs.WORN_ARMOR_CHAINMAIL_CHESTPLATE, ModConfigs.WORN_ARMOR_RINGED_BOOTS))
+        TestConfig.with(ModConfigs.DETAILED_ARMOR_ENABLED, false, () -> assertEquals(0, new Layer().submit(state(leggings(), ItemStack.EMPTY)).size()));
+        TestConfig.with(ModConfigs.DETAILED_ARMOR_PLATED_LEGGINGS, false, () -> assertEquals(0, new Layer().submit(state(leggings(), ItemStack.EMPTY)).size()));
+        for (var other : List.of(ModConfigs.DETAILED_ARMOR_HORNS, ModConfigs.DETAILED_ARMOR_SHOULDER_PLATES, ModConfigs.DETAILED_ARMOR_RINGED_HELMET,
+                ModConfigs.DETAILED_ARMOR_CHAINMAIL_CHESTPLATE, ModConfigs.DETAILED_ARMOR_RINGED_BOOTS))
             TestConfig.with(other, false, () -> assertEquals(3, new Layer().submit(state(leggings(), ItemStack.EMPTY)).size()));
-        TestConfig.with(ModConfigs.WORN_ARMOR_PLATED_LEGGINGS, false, () -> assertTrue(ModConfigs.awakenedSupremiumHorns()
+        TestConfig.with(ModConfigs.DETAILED_ARMOR_PLATED_LEGGINGS, false, () -> assertTrue(ModConfigs.awakenedSupremiumHorns()
                 && ModConfigs.awakenedSupremiumShoulderPlates() && ModConfigs.awakenedSupremiumRingedHelmet()
                 && ModConfigs.awakenedSupremiumChainmailChestplate() && ModConfigs.awakenedSupremiumRingedBoots()));
     }

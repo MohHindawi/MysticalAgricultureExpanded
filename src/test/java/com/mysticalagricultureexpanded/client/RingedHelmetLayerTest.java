@@ -4,6 +4,7 @@ import com.blakebr0.mysticalagriculture.init.ModItems;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mysticalagricultureexpanded.client.ArmorPieceSubmits.Submit;
 import com.mysticalagricultureexpanded.config.ModConfigs;
+import com.mysticalagricultureexpanded.testing.DetailedArmorOn;
 import com.mysticalagricultureexpanded.testing.TestConfig;
 import com.mysticalagricultureexpanded.testing.TestItems;
 import net.minecraft.client.model.HumanoidModel;
@@ -19,6 +20,7 @@ import net.minecraft.world.item.Items;
 import org.joml.Matrix4f;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.List;
 
@@ -28,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** What the reshaped helmet's layer draws, and where: on the worn Awakened Supremium helmet only, following the head. */
+@ExtendWith(DetailedArmorOn.class)
 class RingedHelmetLayerTest {
     private static final int OUTLINE = 0x123456;
 
@@ -63,13 +66,13 @@ class RingedHelmetLayerTest {
 
     @Test
     void drawsNothingWhenTurnedOff() {
-        TestConfig.with(ModConfigs.WORN_ARMOR_CHANGES_ENABLED, false, () -> assertEquals(0, new Layer().submit(state(helmet())).size()));
-        TestConfig.with(ModConfigs.WORN_ARMOR_RINGED_HELMET, false, () -> assertEquals(0, new Layer().submit(state(helmet())).size()));
+        TestConfig.with(ModConfigs.DETAILED_ARMOR_ENABLED, false, () -> assertEquals(0, new Layer().submit(state(helmet())).size()));
+        TestConfig.with(ModConfigs.DETAILED_ARMOR_RINGED_HELMET, false, () -> assertEquals(0, new Layer().submit(state(helmet())).size()));
         // and each of the other switches leaves it alone, as its switch leaves them
-        for (var other : List.of(ModConfigs.WORN_ARMOR_HORNS, ModConfigs.WORN_ARMOR_SHOULDER_PLATES, ModConfigs.WORN_ARMOR_CHAINMAIL_CHESTPLATE,
-                ModConfigs.WORN_ARMOR_PLATED_LEGGINGS, ModConfigs.WORN_ARMOR_RINGED_BOOTS))
+        for (var other : List.of(ModConfigs.DETAILED_ARMOR_HORNS, ModConfigs.DETAILED_ARMOR_SHOULDER_PLATES, ModConfigs.DETAILED_ARMOR_CHAINMAIL_CHESTPLATE,
+                ModConfigs.DETAILED_ARMOR_PLATED_LEGGINGS, ModConfigs.DETAILED_ARMOR_RINGED_BOOTS))
             TestConfig.with(other, false, () -> assertEquals(1, new Layer().submit(state(helmet())).size()));
-        TestConfig.with(ModConfigs.WORN_ARMOR_RINGED_HELMET, false, () -> assertTrue(ModConfigs.awakenedSupremiumHorns()
+        TestConfig.with(ModConfigs.DETAILED_ARMOR_RINGED_HELMET, false, () -> assertTrue(ModConfigs.awakenedSupremiumHorns()
                 && ModConfigs.awakenedSupremiumShoulderPlates() && ModConfigs.awakenedSupremiumChainmailChestplate()
                 && ModConfigs.awakenedSupremiumPlatedLeggings() && ModConfigs.awakenedSupremiumRingedBoots()));
     }

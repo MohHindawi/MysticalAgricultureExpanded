@@ -4,6 +4,7 @@ import com.blakebr0.mysticalagriculture.init.ModItems;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mysticalagricultureexpanded.client.ArmorPieceSubmits.Submit;
 import com.mysticalagricultureexpanded.config.ModConfigs;
+import com.mysticalagricultureexpanded.testing.DetailedArmorOn;
 import com.mysticalagricultureexpanded.testing.TestConfig;
 import com.mysticalagricultureexpanded.testing.TestItems;
 import net.minecraft.client.model.HumanoidModel;
@@ -23,6 +24,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.List;
 
@@ -32,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** What the shoulder plate layer draws, and where: on the worn Awakened Supremium chestplate only, following the arms. */
+@ExtendWith(DetailedArmorOn.class)
 class ShoulderPlateLayerTest {
     private static final int OUTLINE = 0x123456;
 
@@ -70,8 +73,8 @@ class ShoulderPlateLayerTest {
 
     @Test
     void drawsNothingWhenTurnedOff() {
-        TestConfig.with(ModConfigs.WORN_ARMOR_CHANGES_ENABLED, false, () -> assertEquals(0, new Layer().submit(state(chestplate())).size()));
-        TestConfig.with(ModConfigs.WORN_ARMOR_SHOULDER_PLATES, false, () -> assertEquals(0, new Layer().submit(state(chestplate())).size()));
+        TestConfig.with(ModConfigs.DETAILED_ARMOR_ENABLED, false, () -> assertEquals(0, new Layer().submit(state(chestplate())).size()));
+        TestConfig.with(ModConfigs.DETAILED_ARMOR_SHOULDER_PLATES, false, () -> assertEquals(0, new Layer().submit(state(chestplate())).size()));
     }
 
     @Test

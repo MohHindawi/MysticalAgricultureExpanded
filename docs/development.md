@@ -81,7 +81,7 @@ slots outlined.
 own layout and the block's own model. It only runs when asked, since the pictures are checked in:
 `DOC_IMAGES=true ./gradlew test --tests '*AugmentingTableImages' --rerun`.
 
-`WateringCanImages` and `WornArmorImages` draw the watering can and worn armor pictures the same way.
+`WateringCanImages` and `WornArmorImages` draw the watering can and detailed armor pictures the same way.
 
 `ArmorPieceTextureTest` checks that the reshaped chestplate's, helmet's, leggings' and boots', the shoulder plates'
 and the helmet horns' textures are the ones `ArmorPieceTexture` paints for their models' boxes. The chestplate's is painted at

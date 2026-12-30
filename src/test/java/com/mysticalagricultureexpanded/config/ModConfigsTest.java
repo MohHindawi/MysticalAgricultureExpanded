@@ -18,7 +18,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Each feature is on by default, and off once its section's switch or any option it hangs on is off. */
+/**
+ * Each feature is on by default (detailed armor's are off until its switch is on), and off once its section's switch or
+ * any option it hangs on is off.
+ */
 class ModConfigsTest {
     private record Feature(String name, BooleanSupplier on, List<ModConfigSpec.BooleanValue> switches) {
         @Override
@@ -72,6 +75,29 @@ class ModConfigsTest {
     void isOffWithAnyOfItsSwitchesOff(Feature feature) {
         for (var value : feature.switches)
             with(value, false, () -> assertFalse(feature.on.getAsBoolean(), feature + " with " + value.getPath() + " off"));
+    }
+
+    static Stream<Arguments> detailedArmor() {
+        var armor = ModConfigs.DETAILED_ARMOR_ENABLED;
+        return Stream.of(
+                feature("shoulder plates", ModConfigs::awakenedSupremiumShoulderPlates, armor, ModConfigs.DETAILED_ARMOR_SHOULDER_PLATES),
+                feature("horns", ModConfigs::awakenedSupremiumHorns, armor, ModConfigs.DETAILED_ARMOR_HORNS),
+                feature("ringed helmet", ModConfigs::awakenedSupremiumRingedHelmet, armor, ModConfigs.DETAILED_ARMOR_RINGED_HELMET),
+                feature("chainmail chestplate", ModConfigs::awakenedSupremiumChainmailChestplate, armor, ModConfigs.DETAILED_ARMOR_CHAINMAIL_CHESTPLATE),
+                feature("plated leggings", ModConfigs::awakenedSupremiumPlatedLeggings, armor, ModConfigs.DETAILED_ARMOR_PLATED_LEGGINGS),
+                feature("ringed boots", ModConfigs::awakenedSupremiumRingedBoots, armor, ModConfigs.DETAILED_ARMOR_RINGED_BOOTS));
+    }
+
+    @ParameterizedTest
+    @MethodSource("detailedArmor")
+    void isOffByDefaultAndOnWithDetailedArmorOn(Feature feature) {
+        assertFalse(ModConfigs.DETAILED_ARMOR_ENABLED.getDefault());
+        assertFalse(feature.on.getAsBoolean(), "MA's armor looks as in MA by default");
+        with(ModConfigs.DETAILED_ARMOR_ENABLED, true, () -> {
+            assertTrue(feature.on.getAsBoolean());
+            for (var value : feature.switches)
+                with(value, false, () -> assertFalse(feature.on.getAsBoolean(), feature + " with " + value.getPath() + " off"));
+        });
     }
 
     @Test

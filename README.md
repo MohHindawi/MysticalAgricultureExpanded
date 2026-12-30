@@ -67,7 +67,7 @@ Changes to existing blocks of Mystical Agriculture and Mystical Automation. Each
 | [Augment stacking](#augment-stacking) | Behavior | MA's augments |
 | [Higher augment works](#higher-augment-works) | Behavior | MA's Strength and Absorption augments |
 | [Watering cans](#watering-cans) | Behavior | MA's watering cans |
-| [Worn armor](#worn-armor) | Behavior | MA's Awakened Supremium chestplate |
+| [Detailed armor](#detailed-armor) | Behavior (off by default) | MA's Awakened Supremium chestplate |
 
 ### [Growth Accelerators](docs/growth-accelerator-changes.md)
 
@@ -245,7 +245,7 @@ first armor piece), even if it's the lower. Now the higher one works, wherever i
 
   ![The hotbar with an empty Watering Can selected, after right-clicking a crop with it, twice. In Mystical Agriculture nothing happens. In MA: Expanded it says what to do: "Fill the Watering Can at a water source first" shows above the hearts and food, where the game shows such messages](docs/images/watering-can-empty.png)
 
-### [Worn armor](docs/performance-and-behavior-changes.md#worn-armor)
+### [Detailed armor](docs/performance-and-behavior-changes.md#detailed-armor)
 
 ![An Awakened Supremium chestplate worn by Steve, from the front and from below. In Mystical Agriculture it is plain boxes, as on any armor. In MA: Expanded it is an orange mail shirt, rows of links over the torso and arms, with a raised collar, a belt, a ringed hem, a ridged keel down the front, elbow rings and flared cuffs, under the shoulder plates](docs/images/awakened-supremium-chestplate.png)
 
@@ -257,7 +257,7 @@ first armor piece), even if it's the lower. Now the higher one works, wherever i
 
 Worn, MA's armor looks like vanilla's. The Awakened Supremium chestplate is now a mail shirt with the raised shoulder
 plates its item shows, the helmet a ringed helm with its twisted horns, the leggings plate with lames and knee and
-shin plates, and the boots ringed, with a flared cuff and a toe cap, on players, mobs and armor stands. Only the look changes.
+shin plates, and the boots ringed, with a flared cuff and a toe cap, on players, mobs and armor stands. Only the look changes. Off by default: turn it on with `DetailedArmor.enabled`.
 
 ## [Bug fixes](docs/performance-and-behavior-changes.md#bug-fixes)
 
@@ -359,8 +359,8 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 	soundFadeInTicks = 10
 	emptyCanMessage = true            # "fill it first" when an empty can is used
 
-[WornArmor]
-	enabled = true                    # all changes on/off
+[DetailedArmor]
+	enabled = false                   # all changes on/off; off by default
 	awakenedSupremiumShoulderPlates = true
 	awakenedSupremiumHorns = true
 	awakenedSupremiumRingedHelmet = true

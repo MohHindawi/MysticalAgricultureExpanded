@@ -86,13 +86,13 @@ public final class ModConfigs {
     public static final ModConfigSpec.DoubleValue WATERING_CAN_SOUND_PITCH;
     public static final ModConfigSpec.IntValue WATERING_CAN_SOUND_FADE_IN_TICKS;
     public static final ModConfigSpec.BooleanValue WATERING_CAN_EMPTY_MESSAGE;
-    public static final ModConfigSpec.BooleanValue WORN_ARMOR_CHANGES_ENABLED;
-    public static final ModConfigSpec.BooleanValue WORN_ARMOR_SHOULDER_PLATES;
-    public static final ModConfigSpec.BooleanValue WORN_ARMOR_HORNS;
-    public static final ModConfigSpec.BooleanValue WORN_ARMOR_RINGED_HELMET;
-    public static final ModConfigSpec.BooleanValue WORN_ARMOR_CHAINMAIL_CHESTPLATE;
-    public static final ModConfigSpec.BooleanValue WORN_ARMOR_PLATED_LEGGINGS;
-    public static final ModConfigSpec.BooleanValue WORN_ARMOR_RINGED_BOOTS;
+    public static final ModConfigSpec.BooleanValue DETAILED_ARMOR_ENABLED;
+    public static final ModConfigSpec.BooleanValue DETAILED_ARMOR_SHOULDER_PLATES;
+    public static final ModConfigSpec.BooleanValue DETAILED_ARMOR_HORNS;
+    public static final ModConfigSpec.BooleanValue DETAILED_ARMOR_RINGED_HELMET;
+    public static final ModConfigSpec.BooleanValue DETAILED_ARMOR_CHAINMAIL_CHESTPLATE;
+    public static final ModConfigSpec.BooleanValue DETAILED_ARMOR_PLATED_LEGGINGS;
+    public static final ModConfigSpec.BooleanValue DETAILED_ARMOR_RINGED_BOOTS;
 
     /** Config values of one Dense Growth Accelerator tier. */
     public record DenseAcceleratorTierConfig(ModConfigSpec.BooleanValue enabled, ModConfigSpec.IntValue range) { }
@@ -377,39 +377,40 @@ public final class ModConfigs {
                 .define("emptyCanMessage", true);
         common.pop();
 
-        common.comment("Changes to how Mystical Agriculture's armor looks when worn. They only change how armor looks, so each",
-                        "player's config decides.")
-                .push("WornArmor");
-        WORN_ARMOR_CHANGES_ENABLED = common
-                .comment("Turns all of these changes on or off. When off, worn armor looks exactly as in MA.")
-                .define("enabled", true);
-        WORN_ARMOR_SHOULDER_PLATES = common
+        common.comment("Detailed armor: more detailed models for Mystical Agriculture's armor as worn. They only change how armor",
+                        "looks, so each player's config decides. Off by default.")
+                .push("DetailedArmor");
+        DETAILED_ARMOR_ENABLED = common
+                .comment("Turns all of these changes on or off. Off by default: then worn armor looks exactly as in MA. When on,",
+                        "each change below is on unless turned off.")
+                .define("enabled", false);
+        DETAILED_ARMOR_SHOULDER_PLATES = common
                 .comment("Gives the Awakened Supremium chestplate raised, layered shoulder plates, as on its item, on players,",
                         "mannequins, armor stands and mobs. Not on babies or small armor stands. When off, it looks as in MA.")
                 .define("awakenedSupremiumShoulderPlates", true);
-        WORN_ARMOR_HORNS = common
+        DETAILED_ARMOR_HORNS = common
                 .comment("Gives the Awakened Supremium helmet a pair of twisted, ringed horns rising from its temples, as on its",
                         "item, each with a smaller horn branching back from under it, on players, mannequins, armor stands and",
                         "mobs. Not on babies or small armor stands. When off, it looks as in MA.")
                 .define("awakenedSupremiumHorns", true);
-        WORN_ARMOR_RINGED_HELMET = common
+        DETAILED_ARMOR_RINGED_HELMET = common
                 .comment("Reshapes the Awakened Supremium helmet from small parts, as its horns are: walls with cut corners under a",
                         "stepped top, raised rings at the brow, middle and top, a ridged crest, a nose guard, cheek guards and a banded",
                         "neck guard. On players, mannequins, armor stands and mobs; not on babies or small armor stands. Its trims",
                         "don't show. When off, it looks as in MA.")
                 .define("awakenedSupremiumRingedHelmet", true);
-        WORN_ARMOR_CHAINMAIL_CHESTPLATE = common
+        DETAILED_ARMOR_CHAINMAIL_CHESTPLATE = common
                 .comment("Reshapes the Awakened Supremium chestplate into a mail shirt over the torso and arms, with a raised collar,",
                         "belt and hem, a ridged keel down the front and back, elbow rings and flared cuffs. On players, mannequins,",
                         "armor stands and mobs; not on babies or small armor stands. Its trims don't show. When off, it looks as in MA.")
                 .define("awakenedSupremiumChainmailChestplate", true);
-        WORN_ARMOR_PLATED_LEGGINGS = common
+        DETAILED_ARMOR_PLATED_LEGGINGS = common
                 .comment("Reshapes the Awakened Supremium leggings into plate over the legs: three lames round each thigh, a raised",
                         "knee ring with a ridged plate and a fan, a ridged shin plate and a hem inside the boots, and a belted waist",
                         "that the reshaped chestplate's hem covers. On players, mannequins, armor stands and mobs; not on babies or",
                         "small armor stands. Its trims don't show. When off, it looks as in MA.")
                 .define("awakenedSupremiumPlatedLeggings", true);
-        WORN_ARMOR_RINGED_BOOTS = common
+        DETAILED_ARMOR_RINGED_BOOTS = common
                 .comment("Reshapes the Awakened Supremium boots from small parts: walls with cut corners under a flared cuff, two",
                         "raised rings down the shin, a fan with a boss over the ankle, a ridged toe cap, a sole standing out round",
                         "the foot and a heel. On players, mannequins, armor stands and mobs; not on babies or small armor stands. Its",
@@ -690,32 +691,32 @@ public final class ModConfigs {
 
     /** Whether the worn Awakened Supremium chestplate has shoulder plates (see {@code ShoulderPlateLayer}). */
     public static boolean awakenedSupremiumShoulderPlates() {
-        return WORN_ARMOR_CHANGES_ENABLED.get() && WORN_ARMOR_SHOULDER_PLATES.get();
+        return DETAILED_ARMOR_ENABLED.get() && DETAILED_ARMOR_SHOULDER_PLATES.get();
     }
 
     /** Whether the worn Awakened Supremium helmet is drawn reshaped (see {@code RingedHelmetLayer}). */
     public static boolean awakenedSupremiumRingedHelmet() {
-        return WORN_ARMOR_CHANGES_ENABLED.get() && WORN_ARMOR_RINGED_HELMET.get();
+        return DETAILED_ARMOR_ENABLED.get() && DETAILED_ARMOR_RINGED_HELMET.get();
     }
 
     /** Whether the worn Awakened Supremium chestplate is drawn reshaped (see {@code ChainmailChestplateLayer}). */
     public static boolean awakenedSupremiumChainmailChestplate() {
-        return WORN_ARMOR_CHANGES_ENABLED.get() && WORN_ARMOR_CHAINMAIL_CHESTPLATE.get();
+        return DETAILED_ARMOR_ENABLED.get() && DETAILED_ARMOR_CHAINMAIL_CHESTPLATE.get();
     }
 
     /** Whether the worn Awakened Supremium leggings are drawn reshaped (see {@code PlatedLeggingsLayer}). */
     public static boolean awakenedSupremiumPlatedLeggings() {
-        return WORN_ARMOR_CHANGES_ENABLED.get() && WORN_ARMOR_PLATED_LEGGINGS.get();
+        return DETAILED_ARMOR_ENABLED.get() && DETAILED_ARMOR_PLATED_LEGGINGS.get();
     }
 
     /** Whether the worn Awakened Supremium boots are drawn reshaped (see {@code RingedBootsLayer}). */
     public static boolean awakenedSupremiumRingedBoots() {
-        return WORN_ARMOR_CHANGES_ENABLED.get() && WORN_ARMOR_RINGED_BOOTS.get();
+        return DETAILED_ARMOR_ENABLED.get() && DETAILED_ARMOR_RINGED_BOOTS.get();
     }
 
     /** Whether the worn Awakened Supremium helmet has horns (see {@code HelmetHornLayer}). */
     public static boolean awakenedSupremiumHorns() {
-        return WORN_ARMOR_CHANGES_ENABLED.get() && WORN_ARMOR_HORNS.get();
+        return DETAILED_ARMOR_ENABLED.get() && DETAILED_ARMOR_HORNS.get();
     }
 
     public static boolean isAgradditionsInstalled() {

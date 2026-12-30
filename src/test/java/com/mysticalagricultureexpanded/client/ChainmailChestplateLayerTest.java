@@ -4,6 +4,7 @@ import com.blakebr0.mysticalagriculture.init.ModItems;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mysticalagricultureexpanded.client.ArmorPieceSubmits.Submit;
 import com.mysticalagricultureexpanded.config.ModConfigs;
+import com.mysticalagricultureexpanded.testing.DetailedArmorOn;
 import com.mysticalagricultureexpanded.testing.TestConfig;
 import com.mysticalagricultureexpanded.testing.TestItems;
 import net.minecraft.client.model.HumanoidModel;
@@ -19,6 +20,7 @@ import net.minecraft.world.item.Items;
 import org.joml.Matrix4f;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.List;
 
@@ -28,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** What the reshaped chestplate's layer draws, and where: on the worn Awakened Supremium chestplate only, following the body and arms. */
+@ExtendWith(DetailedArmorOn.class)
 class ChainmailChestplateLayerTest {
     private static final int OUTLINE = 0x123456;
 
@@ -66,12 +69,12 @@ class ChainmailChestplateLayerTest {
 
     @Test
     void drawsNothingWhenTurnedOff() {
-        TestConfig.with(ModConfigs.WORN_ARMOR_CHANGES_ENABLED, false, () -> assertEquals(0, new Layer().submit(state(chestplate())).size()));
-        TestConfig.with(ModConfigs.WORN_ARMOR_CHAINMAIL_CHESTPLATE, false, () -> assertEquals(0, new Layer().submit(state(chestplate())).size()));
-        for (var other : List.of(ModConfigs.WORN_ARMOR_HORNS, ModConfigs.WORN_ARMOR_SHOULDER_PLATES, ModConfigs.WORN_ARMOR_RINGED_HELMET,
-                ModConfigs.WORN_ARMOR_PLATED_LEGGINGS, ModConfigs.WORN_ARMOR_RINGED_BOOTS))
+        TestConfig.with(ModConfigs.DETAILED_ARMOR_ENABLED, false, () -> assertEquals(0, new Layer().submit(state(chestplate())).size()));
+        TestConfig.with(ModConfigs.DETAILED_ARMOR_CHAINMAIL_CHESTPLATE, false, () -> assertEquals(0, new Layer().submit(state(chestplate())).size()));
+        for (var other : List.of(ModConfigs.DETAILED_ARMOR_HORNS, ModConfigs.DETAILED_ARMOR_SHOULDER_PLATES, ModConfigs.DETAILED_ARMOR_RINGED_HELMET,
+                ModConfigs.DETAILED_ARMOR_PLATED_LEGGINGS, ModConfigs.DETAILED_ARMOR_RINGED_BOOTS))
             TestConfig.with(other, false, () -> assertEquals(3, new Layer().submit(state(chestplate())).size()));
-        TestConfig.with(ModConfigs.WORN_ARMOR_CHAINMAIL_CHESTPLATE, false, () -> assertTrue(ModConfigs.awakenedSupremiumHorns()
+        TestConfig.with(ModConfigs.DETAILED_ARMOR_CHAINMAIL_CHESTPLATE, false, () -> assertTrue(ModConfigs.awakenedSupremiumHorns()
                 && ModConfigs.awakenedSupremiumShoulderPlates() && ModConfigs.awakenedSupremiumRingedHelmet()
                 && ModConfigs.awakenedSupremiumPlatedLeggings() && ModConfigs.awakenedSupremiumRingedBoots()));
     }

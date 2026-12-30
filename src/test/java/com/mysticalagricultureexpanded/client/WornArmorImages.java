@@ -1,6 +1,7 @@
 package com.mysticalagricultureexpanded.client;
 
 import com.blakebr0.mysticalagriculture.init.ModItems;
+import com.mysticalagricultureexpanded.testing.DetailedArmorOn;
 import com.mysticalagricultureexpanded.testing.DocCanvas;
 import com.mysticalagricultureexpanded.testing.DocModels;
 import com.mysticalagricultureexpanded.testing.TestGui;
@@ -18,6 +19,7 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 
 import java.awt.image.BufferedImage;
@@ -33,6 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * models, MA's armor texture and this mod's reshaped helmet, chestplate, leggings and boots, shoulder plates and horns. Only run when asked, with
  * {@code DOC_IMAGES=true ./gradlew test --tests '*WornArmorImages' --rerun}, since the pictures are checked in.
  */
+@ExtendWith(DetailedArmorOn.class)
 @EnabledIfEnvironmentVariable(named = "DOC_IMAGES", matches = "true")
 class WornArmorImages {
     /** A view's size, in GUI pixels, and how many picture pixels a model pixel takes: more for the leggings and boots, which are shorter. */
@@ -64,7 +67,7 @@ class WornArmorImages {
     void shoulderPlates() {
         var state = new HumanoidRenderState();
         state.chestEquipment = new ItemStack(ModItems.AWAKENED_SUPREMIUM_CHESTPLATE.get());
-        assertTrue(ShoulderPlateLayer.shows(state), "the plates show on the chestplate by default");
+        assertTrue(ShoulderPlateLayer.shows(state), "the plates show on the chestplate with detailed armor on");
         draw("awakened-supremium-shoulder-plates.png", "Awakened Supremium chestplate", "Worn, it gets the raised shoulder plates its item shows",
                 "Plain shoulders, as on any armor", "Layered plates over each shoulder", VIEWS, Worn.CHESTPLATE);
     }
@@ -73,7 +76,7 @@ class WornArmorImages {
     void horns() {
         var state = new HumanoidRenderState();
         state.headEquipment = new ItemStack(ModItems.AWAKENED_SUPREMIUM_HELMET.get());
-        assertTrue(HelmetHornLayer.shows(state), "the horns show on the helmet by default");
+        assertTrue(HelmetHornLayer.shows(state), "the horns show on the helmet with detailed armor on");
         draw("awakened-supremium-horns.png", "Awakened Supremium helmet", "Worn, it gets the twisted horns its item shows",
                 "A plain helmet, as on any armor", "Ringed horns, a smaller one under each", HORN_VIEWS, Worn.HELMET);
     }
@@ -82,7 +85,7 @@ class WornArmorImages {
     void reshapedChestplate() {
         var state = new HumanoidRenderState();
         state.chestEquipment = new ItemStack(ModItems.AWAKENED_SUPREMIUM_CHESTPLATE.get());
-        assertTrue(ChainmailChestplateLayer.shows(state) && ShoulderPlateLayer.shows(state), "reshaped, with its plates, by default");
+        assertTrue(ChainmailChestplateLayer.shows(state) && ShoulderPlateLayer.shows(state), "reshaped, with its plates, with detailed armor on");
         assertTrue(ReshapedArmor.replaces(state, EquipmentSlot.CHEST), "in place of MA's");
         draw("awakened-supremium-chestplate.png", "Awakened Supremium chestplate", "Worn, it's a mail shirt instead of MA's plain boxes",
                 "Plain boxes, as on any armor", "Mail, a belt, a ringed hem and cuffs", VIEWS, Worn.CHAINMAIL_CHESTPLATE);
@@ -92,7 +95,7 @@ class WornArmorImages {
     void reshapedHelmet() {
         var state = new HumanoidRenderState();
         state.headEquipment = new ItemStack(ModItems.AWAKENED_SUPREMIUM_HELMET.get());
-        assertTrue(RingedHelmetLayer.shows(state) && HelmetHornLayer.shows(state), "reshaped, with its horns, by default");
+        assertTrue(RingedHelmetLayer.shows(state) && HelmetHornLayer.shows(state), "reshaped, with its horns, with detailed armor on");
         assertTrue(ReshapedArmor.replaces(state, EquipmentSlot.HEAD), "in place of MA's");
         draw("awakened-supremium-helmet.png", "Awakened Supremium helmet", "Worn, it's a ringed helm instead of MA's plain box",
                 "A plain box, as on any armor", "Rings, a crest, nose, cheek and neck guards", HORN_VIEWS, Worn.RINGED_HELMET);
@@ -102,7 +105,7 @@ class WornArmorImages {
     void reshapedLeggings() {
         var state = new HumanoidRenderState();
         state.legsEquipment = new ItemStack(ModItems.AWAKENED_SUPREMIUM_LEGGINGS.get());
-        assertTrue(PlatedLeggingsLayer.shows(state), "reshaped by default");
+        assertTrue(PlatedLeggingsLayer.shows(state), "reshaped with detailed armor on");
         assertTrue(ReshapedArmor.replaces(state, EquipmentSlot.LEGS), "in place of MA's");
         draw("awakened-supremium-leggings.png", "Awakened Supremium leggings", "Worn, they're plated instead of MA's plain boxes",
                 "Plain boxes, as on any armor", "Lames, knee and shin plates, a belt", LEG_VIEWS, Worn.PLATED_LEGGINGS);
@@ -112,7 +115,7 @@ class WornArmorImages {
     void reshapedBoots() {
         var state = new HumanoidRenderState();
         state.feetEquipment = new ItemStack(ModItems.AWAKENED_SUPREMIUM_BOOTS.get());
-        assertTrue(RingedBootsLayer.shows(state), "reshaped by default");
+        assertTrue(RingedBootsLayer.shows(state), "reshaped with detailed armor on");
         assertTrue(ReshapedArmor.replaces(state, EquipmentSlot.FEET), "in place of MA's");
         draw("awakened-supremium-boots.png", "Awakened Supremium boots", "Worn, they're ringed boots instead of MA's plain boxes",
                 "Plain boxes, as on any armor", "A cuff, rings, an ankle fan, a toe cap", FEET_VIEWS, Worn.RINGED_BOOTS);

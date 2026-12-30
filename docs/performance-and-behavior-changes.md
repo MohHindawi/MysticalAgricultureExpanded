@@ -27,10 +27,10 @@ grow or are harvested.
 | Augment stacking | Behavior | MA's augments | `AugmentStacking.enabled` | [Below](#augment-stacking) |
 | Higher augment works | Behavior | MA's Strength and Absorption augments | `AugmentStacking.highestWins` | [Below](#higher-augment-works) |
 | Watering cans | Behavior | MA's seven watering cans | `WateringCans.enabled`, `showFilled`, `growthParticles`, `particlesOnlyOnGrowingPlants`, `particlesPerPlant`, `particleSize`, `particleColor`, `softerSound`, `soundVolume`, `soundPitch`, `soundFadeInTicks`, `emptyCanMessage` | [Below](#watering-cans) |
-| Worn armor | Behavior | MA's Awakened Supremium chestplate, helmet, leggings and boots, worn | `WornArmor.enabled`, `awakenedSupremiumChainmailChestplate`, `awakenedSupremiumRingedHelmet`, `awakenedSupremiumPlatedLeggings`, `awakenedSupremiumRingedBoots`, `awakenedSupremiumShoulderPlates`, `awakenedSupremiumHorns` | [Below](#worn-armor) |
+| Detailed armor | Behavior (off by default) | MA's Awakened Supremium chestplate, helmet, leggings and boots, worn | `DetailedArmor.enabled`, `awakenedSupremiumChainmailChestplate`, `awakenedSupremiumRingedHelmet`, `awakenedSupremiumPlatedLeggings`, `awakenedSupremiumRingedBoots`, `awakenedSupremiumShoulderPlates`, `awakenedSupremiumHorns` | [Below](#detailed-armor) |
 
 The `GrowthAccelerators` options sit under one master switch, `GrowthAccelerators.enabled`, and the `Machines` ones
-under `Machines.enabled`, the `TinkeringTable` ones under `TinkeringTable.enabled`, the `WateringCans` ones under `WateringCans.enabled`, and the `WornArmor` ones under `WornArmor.enabled`. See [Configuration](configuration.md) for every option and its range.
+under `Machines.enabled`, the `TinkeringTable` ones under `TinkeringTable.enabled`, the `WateringCans` ones under `WateringCans.enabled`, and the `DetailedArmor` ones under `DetailedArmor.enabled`, which is off by default. See [Configuration](configuration.md) for every option and its range.
 
 ## Performance optimizations
 
@@ -468,7 +468,7 @@ Options: `WateringCans.enabled`, `showFilled`, `growthParticles`, `particlesOnly
 `particlesPerPlant`, `particleSize`, `particleColor`, `softerSound`, `soundVolume`, `soundPitch`,
 `soundFadeInTicks`, `emptyCanMessage`.
 
-### Worn armor
+### Detailed armor
 
 ![An Awakened Supremium chestplate worn by Steve, from the front and from below. In Mystical Agriculture it is plain boxes, as on any armor. In MA: Expanded it is an orange mail shirt, rows of links over the torso and arms, with a raised collar, a belt, a ringed hem, a ridged keel down the front, elbow rings and flared cuffs, under the shoulder plates](images/awakened-supremium-chestplate.png)
 
@@ -482,7 +482,7 @@ Options: `WateringCans.enabled`, `showFilled`, `growthParticles`, `particlesOnly
 
 ![An Awakened Supremium helmet worn by Steve, from the front, the side and behind. In Mystical Agriculture it is a plain helmet, as on any armor. In MA: Expanded a twisted, ringed orange horn rises from each temple and sweeps back, a smaller horn branching back from under each, as on the helmet's item](images/awakened-supremium-horns.png)
 
-MA's armor items each have a look of their own, but worn they look like any vanilla armor, the Awakened Supremium
+Detailed armor is off by default; turn it on with `DetailedArmor.enabled`. MA's armor items each have a look of their own, but worn they look like any vanilla armor, the Awakened Supremium
 chestplate's raised shoulders included. Now the worn chestplate has them too: layered plates over each shoulder, each
 strip curving down the outside of the arm, in the shades of MA's own armor texture. They follow the arms, so they swing
 with a player's arms, rise with a zombie's and take an armor stand's pose, and they shine with the chestplate's
@@ -516,7 +516,7 @@ player's config decides. The textures are `textures/entity/awakened_supremium_ch
 `awakened_supremium_helmet.png`, `awakened_supremium_leggings.png`, `awakened_supremium_boots.png`,
 `awakened_supremium_shoulder_plates.png` and `awakened_supremium_horns.png`, which a resource pack can replace.
 
-Options: `WornArmor.enabled`, `awakenedSupremiumChainmailChestplate`, `awakenedSupremiumRingedHelmet`,
+Options: `DetailedArmor.enabled` (off by default), `awakenedSupremiumChainmailChestplate`, `awakenedSupremiumRingedHelmet`,
 `awakenedSupremiumPlatedLeggings`, `awakenedSupremiumRingedBoots`, `awakenedSupremiumShoulderPlates`,
 `awakenedSupremiumHorns`.
 
