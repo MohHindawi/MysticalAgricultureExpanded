@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 import static com.mysticalagricultureexpanded.client.ArmorPieceGeometry.corners;
 import static com.mysticalagricultureexpanded.client.ArmorPieceGeometry.cubes;
@@ -19,8 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class HelmetHornShapeTest {
     /** Boxes per side in the approved design: the big horn's and the small one's. */
     private static final int BOXES = 232;
-    /** The head with its hat layer, in the head's space (pixels, +y down, the face towards -z). */
-    private static final double[] HEAD = { -4.5, -8.5, -4.5, 4.5, 0.5, 4.5 };
+    /** The head with its hat layer, in the head's space (pixels, +y down, the face towards -z), and the helmet on it. */
+    private static final double[] HEAD = { -4.5, -8.5, -4.5, 4.5, 0.5, 4.5 }, HELMET = { -5, -9, -5, 5, 1, 5 };
 
     @Test
     void eachSideHasTheDesignsBoxes() {
@@ -34,6 +35,11 @@ class HelmetHornShapeTest {
     void hornsStayClearOfTheHead() {
         for (var point : surface(horns()))
             assertTrue(!inside(point, HEAD), point + " inside " + Arrays.toString(HEAD));
+    }
+
+    @Test
+    void noTwoFacesAreInOnePlaneToFlicker() {
+        assertEquals(List.of(), ArmorPieceGeometry.flickering(horns(), HEAD, HELMET));
     }
 
     @Test

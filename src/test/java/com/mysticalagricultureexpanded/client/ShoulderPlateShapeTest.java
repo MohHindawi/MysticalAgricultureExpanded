@@ -4,6 +4,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
+import java.util.List;
 
 import static com.mysticalagricultureexpanded.client.ArmorPieceGeometry.corners;
 import static com.mysticalagricultureexpanded.client.ArmorPieceGeometry.cubes;
@@ -15,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The shoulder plates' model: the approved design's pieces, clear of the wearer and its armor, mirrored. */
 class ShoulderPlateShapeTest {
     /** Boxes per shoulder in the approved design. */
-    private static final int BOXES = 73;
+    private static final int BOXES = 69;
     /**
      * What a plate must stay out of, in its arm's space (pixels, +y down, the arm's outside at -x): the armored arm, the
      * armored body, the head with its hat layer, and a helmet.
@@ -40,6 +41,11 @@ class ShoulderPlateShapeTest {
         for (var point : surface(plate(ShoulderPlates.RIGHT)))
             for (var box : WEARER)
                 assertTrue(!inside(point, box), point + " inside " + Arrays.toString(box));
+    }
+
+    @Test
+    void noTwoFacesAreInOnePlaneToFlicker() {
+        assertEquals(List.of(), ArmorPieceGeometry.flickering(plate(ShoulderPlates.RIGHT), WEARER));
     }
 
     @Test

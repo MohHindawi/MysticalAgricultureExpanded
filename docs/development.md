@@ -87,6 +87,10 @@ own layout and the block's own model. It only runs when asked, since the picture
 paints for their models' boxes. After changing a shape, repaint them with
 `TEXTURES=true ./gradlew test --tests '*ArmorPieceTextureTest' --rerun`.
 
+The shape tests also fail when two faces of the pieces, or of a piece and the wearer, lie in one plane over the same
+patch: the depth buffer can't tell which is in front, so they flicker in game. Keep such faces at least 0.02 px apart,
+or turned off parallel.
+
 Limits of the unit tests:
 
 - They run as a dedicated server (FML's JUnit support), so client mixins aren't applied and client event handlers

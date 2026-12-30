@@ -41,10 +41,19 @@ public final class ShoulderPlateShape implements ArmorPieces.Shape {
             new Strip(8, 0, 0.6, 3.6, 0.8, 0, 0, 4.15, true)};
     private static final double START_X = -0.4, START_Y = -3.7, START_TILT = 8;
     private static final double LIP_SHADE = 4.9, ROLL_SHADE = 5.7, SIDE_SHADE = 4.3;
-    /** The side plates sit just outside the armored arm's front and back faces, z = ±3. */
-    private static final double SIDE_IN = 3.0, SIDE_OUT = 3.5;
-    /** The rolled edges along the side plates: their height, and how far they stand out from the plate. */
-    private static final double EDGE = 0.5, PROUD = 0.2;
+    /**
+     * The side plates sit just outside the armored arm's front and back faces, z = ±3, their outsides just inside the
+     * plates' ends, z = ±3.5, so no two faces lie in one plane: the game can't tell which of those is in front, and they
+     * flicker.
+     */
+    private static final double SIDE_IN = 3.0, SIDE_OUT = 3.42;
+    /** How far the rolled edges of the profile reach past their strips' ends, and the fillers stop short of them. */
+    private static final double ROLL_OVER = 0.08, FILLER_SHORT = 0.04;
+    /**
+     * The rolled edges along the side plates: their height, how far they stand out from the plate, how far in from its
+     * inside they start, and how far past its inner end and bottom they reach, so they share no face with it.
+     */
+    private static final double EDGE = 0.5, PROUD = 0.3, EDGE_IN = 0.05, EDGE_OVER = 0.05;
     /** The outside face of the armored arm. */
     private static final double ARM_OUTSIDE = -4;
     /** The side plates are built of boxes this wide (or tall), stepped to follow the profile. */
@@ -113,14 +122,14 @@ public final class ShoulderPlateShape implements ArmorPieces.Shape {
             if (i > 0 && strip.back() == 0) {
                 // fills the wedge a bend opens on its outer side: a block on the joint, square to the bisector
                 var before = PROFILE[i - 1];
-                double tf = Math.min(t, before.thick() / 2), hf = Math.min(strip.half(), before.half());
+                double tf = Math.min(t, before.thick() / 2), hf = Math.min(strip.half(), before.half()) - FILLER_SHORT;
                 var filler = piece(0, 0, 0, 0, 0, -strip.bend() / 2);
                 filler.boxes().add(builder.box(-tf, -tf, -hf, tf, tf, hf, (strip.shade() + before.shade()) / 2));
                 here.children().add(filler);
             }
             if (strip.rolled())
-                here.boxes().add(builder.box(-strip.width() - 0.4, -t - 0.35, -strip.half() - 0.05, -strip.width() + 0.4, t + 0.05,
-                        strip.half() + 0.05, ROLL_SHADE));
+                here.boxes().add(builder.box(-strip.width() - 0.4, -t - 0.35, -strip.half() - ROLL_OVER, -strip.width() + 0.4, t + 0.05,
+                        strip.half() + ROLL_OVER, ROLL_SHADE));
             if (strip.lipLength() > 0)
                 for (int side = -1; side <= 1; side += 2) {
                     // one lip per strip and side, overlapping the next strip's lip a little so the joint closes
@@ -150,36 +159,42 @@ public final class ShoulderPlateShape implements ArmorPieces.Shape {
         // the cap's side plate: columns from the neck out to the arm's side, under the top plates
         for (double x = x0; x > ARM_OUTSIDE + 1e-6; x -= STEP) {
             double xa = Math.max(x - STEP, ARM_OUTSIDE);
-            side(sides, builder, xa, lowestY(top, (x + xa) / 2), x, capBottom, SIDE_SHADE, 0);
+            side(sides, builder, xa, lowestY(top, (x + xa) / 2), x, capBottom, SIDE_SHADE, 0, 0);
         }
         // and rows beside the arm, out to the plate going down it
         for (double y = lowestY(top, ARM_OUTSIDE) - 0.3; y < capBottom - 1e-6; y += STEP) {
             double yb = Math.min(y + STEP, capBottom), inside = innerX(drop, (y + yb) / 2);
             if (inside > -100)
-                side(sides, builder, inside, y, ARM_OUTSIDE + 0.01, yb, SIDE_SHADE, 0);
+                side(sides, builder, inside, y, ARM_OUTSIDE, yb, SIDE_SHADE, 0, 0);
         }
-        side(sides, builder, x0, capBottom - EDGE, end(frames, 3)[0], capBottom, ROLL_SHADE, PROUD);
-        // the lames, strips 4-5 and 6-7, each a band from its strip in to the plate's inner end
+        edge(sides, builder, x0, end(frames, 3)[0], capBottom);
+        // the lames, strips 4-5 and 6-7, each a band from its strip in to the plate's inner end, below the one above
         double above = capBottom;
         for (int lame = 0; lame < 2; lame++) {
             int first = 4 + 2 * lame;
             var line = centreLine(frames, first, first + 2);
             double bottom = end(frames, first + 1)[1], shade = PROFILE[first].shade();
-            for (double y = above - 0.3; y < bottom - 1e-6; y += STEP) {
+            for (double y = above; y < bottom - 1e-6; y += STEP) {
                 double yb = Math.min(y + STEP, bottom), inside = innerX(line, (y + yb) / 2);
                 if (inside > -100)
-                    side(sides, builder, inside, y, x0, yb, shade, 0);
+                    side(sides, builder, inside, y, x0, yb, shade, 0, 0);
             }
-            side(sides, builder, x0, bottom - EDGE, end(frames, first + 1)[0], bottom, ROLL_SHADE, PROUD);
+            edge(sides, builder, x0, end(frames, first + 1)[0], bottom);
             above = bottom;
         }
         return sides;
     }
 
-    /** A plate on both the front and the back, standing {@code proud} out beyond the side plates. */
-    private static void side(Piece sides, ArmorPieces.Packer builder, double xa, double ya, double xb, double yb, double shade, double proud) {
+    /** A rolled edge along a side plate's bottom, from its inner end x0 out to {@code out}. */
+    private static void edge(Piece sides, ArmorPieces.Packer builder, double x0, double out, double bottom) {
+        side(sides, builder, x0 + EDGE_OVER, bottom - EDGE, out, bottom + EDGE_OVER, ROLL_SHADE, EDGE_IN, PROUD);
+    }
+
+    /** A plate on both the front and the back, its inside {@code in} out from the side plates', standing {@code proud} out beyond them. */
+    private static void side(Piece sides, ArmorPieces.Packer builder, double xa, double ya, double xb, double yb, double shade, double in,
+                             double proud) {
         for (int side = -1; side <= 1; side += 2) {
-            double z0 = side < 0 ? -SIDE_OUT - proud : SIDE_IN, z1 = side < 0 ? -SIDE_IN : SIDE_OUT + proud;
+            double z0 = side < 0 ? -SIDE_OUT - proud : SIDE_IN + in, z1 = side < 0 ? -SIDE_IN - in : SIDE_OUT + proud;
             sides.boxes().add(builder.box(Math.min(xa, xb), Math.min(ya, yb), z0, Math.max(xa, xb), Math.max(ya, yb), z1, shade));
         }
     }
