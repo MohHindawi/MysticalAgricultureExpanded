@@ -5,8 +5,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 
 /**
  * Which of MA's worn armor pieces this mod draws reshaped, in their place, so the armor layer leaves them out: the
- * Awakened Supremium helmet when {@link RingedHelmetLayer} draws it, and the chestplate when
- * {@link ChainmailChestplateLayer} does. Their trims go with them.
+ * Awakened Supremium helmet when {@link RingedHelmetLayer} draws it, the chestplate when {@link ChainmailChestplateLayer}
+ * does, and the leggings when {@link PlatedLeggingsLayer} does. Their trims go with them.
  */
 public final class ReshapedArmor {
     private ReshapedArmor() { }
@@ -16,6 +16,7 @@ public final class ReshapedArmor {
         return switch (slot) {
             case HEAD -> RingedHelmetLayer.shows(state);
             case CHEST -> ChainmailChestplateLayer.shows(state);
+            case LEGS -> PlatedLeggingsLayer.shows(state);
             default -> false;
         };
     }

@@ -251,9 +251,11 @@ first armor piece), even if it's the lower. Now the higher one works, wherever i
 
 ![An Awakened Supremium helmet worn by Steve, from the front, the side and behind. In Mystical Agriculture it is a plain box, as on any armor. In MA: Expanded it is a ringed orange helm: walls with cut corners under a stepped top, raised rings, a ridged crest from brow to back, a nose guard, cheek guards and a banded neck guard, with the twisted horns rising from it](docs/images/awakened-supremium-helmet.png)
 
+![Awakened Supremium leggings worn by Steve, from the front and the side. In Mystical Agriculture they are plain boxes, as on any armor. In MA: Expanded they are orange plate: three lames round each thigh, each tucked under the one above, a raised knee ring with a ridged plate and a fan over its outside, a ridged shin plate, a hem, and a belted waist](docs/images/awakened-supremium-leggings.png)
+
 Worn, MA's armor looks like vanilla's. The Awakened Supremium chestplate is now a mail shirt with the raised shoulder
-plates its item shows, and the helmet a ringed helm with its twisted horns, on players, mobs and armor stands. Only the
-look changes.
+plates its item shows, the helmet a ringed helm with its twisted horns, and the leggings plate with lames and knee and
+shin plates, on players, mobs and armor stands. Only the look changes.
 
 ## [Bug fixes](docs/performance-and-behavior-changes.md#bug-fixes)
 
@@ -323,8 +325,6 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 
 [TinkeringTable]
 	enabled = true                    # all changes on/off
-	awakenedSupremiumChainmailChestplate = true
-	awakenedSupremiumRingedHelmet = true
 	lockedSlotsTakeNoEssence = true   # no shift-clicked essence in padlocked slots
 	rejectItemsWithoutSlots = true    # no items the table can do nothing with
 	hideTable = true                  # no recipe, not in the creative tab or JEI
@@ -361,6 +361,9 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 	enabled = true                    # all changes on/off
 	awakenedSupremiumShoulderPlates = true
 	awakenedSupremiumHorns = true
+	awakenedSupremiumRingedHelmet = true
+	awakenedSupremiumChainmailChestplate = true
+	awakenedSupremiumPlatedLeggings = true
 ```
 
 Disabled features lose their recipes and are hidden from the creative tab and JEI; placed blocks stay but stop

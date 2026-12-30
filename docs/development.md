@@ -83,9 +83,9 @@ own layout and the block's own model. It only runs when asked, since the picture
 
 `WateringCanImages` and `WornArmorImages` draw the watering can and worn armor pictures the same way.
 
-`ArmorPieceTextureTest` checks that the reshaped chestplate's and helmet's, the shoulder plates' and the helmet horns'
-textures are the ones `ArmorPieceTexture` paints for their models' boxes. The chestplate's is painted at 4 texels a
-pixel, so the gaps between its mail links can be a quarter of a pixel. After changing a shape, repaint them with
+`ArmorPieceTextureTest` checks that the reshaped chestplate's, helmet's and leggings', the shoulder plates' and the
+helmet horns' textures are the ones `ArmorPieceTexture` paints for their models' boxes. The chestplate's is painted at
+4 texels a pixel, so the gaps between its mail links can be a quarter of a pixel. After changing a shape, repaint them with
 `TEXTURES=true ./gradlew test --tests '*ArmorPieceTextureTest' --rerun`.
 
 The shape tests also fail when two faces of the pieces, or of a piece and the wearer, lie in one plane over the same

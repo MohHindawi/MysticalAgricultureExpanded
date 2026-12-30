@@ -91,6 +91,7 @@ public final class ModConfigs {
     public static final ModConfigSpec.BooleanValue WORN_ARMOR_HORNS;
     public static final ModConfigSpec.BooleanValue WORN_ARMOR_RINGED_HELMET;
     public static final ModConfigSpec.BooleanValue WORN_ARMOR_CHAINMAIL_CHESTPLATE;
+    public static final ModConfigSpec.BooleanValue WORN_ARMOR_PLATED_LEGGINGS;
 
     /** Config values of one Dense Growth Accelerator tier. */
     public record DenseAcceleratorTierConfig(ModConfigSpec.BooleanValue enabled, ModConfigSpec.IntValue range) { }
@@ -401,6 +402,12 @@ public final class ModConfigs {
                         "belt and hem, a ridged keel down the front and back, elbow rings and flared cuffs. On players, mannequins,",
                         "armor stands and mobs; not on babies or small armor stands. Its trims don't show. When off, it looks as in MA.")
                 .define("awakenedSupremiumChainmailChestplate", true);
+        WORN_ARMOR_PLATED_LEGGINGS = common
+                .comment("Reshapes the Awakened Supremium leggings into plate over the legs: three lames round each thigh, a raised",
+                        "knee ring with a ridged plate and a fan, a ridged shin plate and a hem inside the boots, and a belted waist",
+                        "that the reshaped chestplate's hem covers. On players, mannequins, armor stands and mobs; not on babies or",
+                        "small armor stands. Its trims don't show. When off, it looks as in MA.")
+                .define("awakenedSupremiumPlatedLeggings", true);
         common.pop();
 
         COMMON = common.build();
@@ -687,6 +694,11 @@ public final class ModConfigs {
     /** Whether the worn Awakened Supremium chestplate is drawn reshaped (see {@code ChainmailChestplateLayer}). */
     public static boolean awakenedSupremiumChainmailChestplate() {
         return WORN_ARMOR_CHANGES_ENABLED.get() && WORN_ARMOR_CHAINMAIL_CHESTPLATE.get();
+    }
+
+    /** Whether the worn Awakened Supremium leggings are drawn reshaped (see {@code PlatedLeggingsLayer}). */
+    public static boolean awakenedSupremiumPlatedLeggings() {
+        return WORN_ARMOR_CHANGES_ENABLED.get() && WORN_ARMOR_PLATED_LEGGINGS.get();
     }
 
     /** Whether the worn Awakened Supremium helmet has horns (see {@code HelmetHornLayer}). */

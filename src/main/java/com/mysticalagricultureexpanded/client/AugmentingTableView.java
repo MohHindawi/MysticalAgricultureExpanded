@@ -265,14 +265,15 @@ public final class AugmentingTableView {
     /**
      * How {@code stack}, worn in {@code slot}, is framed: its middle in the middle, and as large as fits. A helmet with
      * horns is framed lower and smaller, so they fit too, and the reshaped helmet a little smaller, for its neck guard; a
-     * chestplate with shoulder plates higher and smaller, so they fit as it turns.
+     * chestplate with shoulder plates higher and smaller, so they fit as it turns; the reshaped leggings larger, as they
+     * stop above the feet.
      */
     static WornFraming framing(ItemStack stack, EquipmentSlot slot) {
         return switch (slot) {
             case HEAD -> HelmetHornLayer.shows(stack) ? new WornFraming(1.875F, 46.0F)
                     : RingedHelmetLayer.shows(stack) ? new WornFraming(1.8125F, 47.0F) : new WornFraming(1.75F, 52.0F);
             case CHEST -> ShoulderPlateLayer.shows(stack) ? new WornFraming(1.22F, 33.0F) : new WornFraming(1.125F, 40.0F);
-            case LEGS -> new WornFraming(0.5F, 44.0F);
+            case LEGS -> PlatedLeggingsLayer.shows(stack) ? new WornFraming(0.5F, 58.0F) : new WornFraming(0.5F, 44.0F);
             default -> new WornFraming(0.19F, 60.0F);
         };
     }
