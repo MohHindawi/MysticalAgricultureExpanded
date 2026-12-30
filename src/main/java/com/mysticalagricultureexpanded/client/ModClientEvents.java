@@ -29,11 +29,15 @@ public final class ModClientEvents {
     public void onRegisterLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(ShoulderPlates.LAYER, ShoulderPlates::createLayer);
         event.registerLayerDefinition(HelmetHorns.LAYER, HelmetHorns::createLayer);
+        event.registerLayerDefinition(RingedHelmet.LAYER, RingedHelmet::createLayer);
+        event.registerLayerDefinition(ChainmailChestplate.LAYER, ChainmailChestplate::createLayer);
     }
 
     @SubscribeEvent
     public void onAddLayers(EntityRenderersEvent.AddLayers event) {
         ShoulderPlateLayer.addTo(event);
+        RingedHelmetLayer.addTo(event);
+        ChainmailChestplateLayer.addTo(event);
         HelmetHornLayer.addTo(event);
     }
 

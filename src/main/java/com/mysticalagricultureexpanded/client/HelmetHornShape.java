@@ -5,6 +5,8 @@ import com.mysticalagricultureexpanded.client.ArmorPieces.Piece;
 
 import java.util.List;
 
+import static com.mysticalagricultureexpanded.client.ArmorPieces.contrast;
+
 /**
  * The shape of the Awakened Supremium helmet's horns, in the head's model space: pixels, +y down, the face towards -z,
  * the wearer's right at -x. The helmet spans x -5..5, y -9..1, z -5..5 there. The left horns are the mirror image.
@@ -170,11 +172,6 @@ public final class HelmetHornShape implements ArmorPieces.Shape {
     private static double offSquare(double degrees) {
         double off = Math.floorMod(Math.round(degrees * 1000), 90_000) / 1000.0;
         return off < OFF_SQUARE ? degrees + OFF_SQUARE - off : off > 90 - OFF_SQUARE ? degrees - (off - (90 - OFF_SQUARE)) : degrees;
-    }
-
-    /** A shade spread out from 4.4, so the horn's shading reads against the helmet, but never darker than 1.8; highlights kept. */
-    private static double contrast(double shade) {
-        return shade >= 5.6 ? shade : Math.max(1.8, 1.5 * shade - 2.8);
     }
 
     private static double bezier(double[][] path, int axis, double u) {

@@ -247,12 +247,13 @@ first armor piece), even if it's the lower. Now the higher one works, wherever i
 
 ### [Worn armor](docs/performance-and-behavior-changes.md#worn-armor)
 
-![An Awakened Supremium chestplate worn by Steve, from the front and from below. In Mystical Agriculture its shoulders are plain, as on any armor. In MA: Expanded layered orange plates rise over each shoulder, curving down the outside of the arm, as on the chestplate's item](docs/images/awakened-supremium-shoulder-plates.png)
+![An Awakened Supremium chestplate worn by Steve, from the front and from below. In Mystical Agriculture it is plain boxes, as on any armor. In MA: Expanded it is an orange mail shirt, rows of links over the torso and arms, with a raised collar, a belt, a ringed hem, a ridged keel down the front, elbow rings and flared cuffs, under the shoulder plates](docs/images/awakened-supremium-chestplate.png)
 
-![An Awakened Supremium helmet worn by Steve, from the front, the side and behind. In Mystical Agriculture it is a plain helmet, as on any armor. In MA: Expanded a twisted, ringed orange horn rises from each temple and sweeps back, a smaller horn branching back from under each, as on the helmet's item](docs/images/awakened-supremium-horns.png)
+![An Awakened Supremium helmet worn by Steve, from the front, the side and behind. In Mystical Agriculture it is a plain box, as on any armor. In MA: Expanded it is a ringed orange helm: walls with cut corners under a stepped top, raised rings, a ridged crest from brow to back, a nose guard, cheek guards and a banded neck guard, with the twisted horns rising from it](docs/images/awakened-supremium-helmet.png)
 
-Worn, MA's armor looks like vanilla's. The Awakened Supremium chestplate now gets the raised shoulder plates its item
-shows, and the helmet its twisted horns, on players, mobs and armor stands. Only the look changes.
+Worn, MA's armor looks like vanilla's. The Awakened Supremium chestplate is now a mail shirt with the raised shoulder
+plates its item shows, and the helmet a ringed helm with its twisted horns, on players, mobs and armor stands. Only the
+look changes.
 
 ## [Bug fixes](docs/performance-and-behavior-changes.md#bug-fixes)
 
@@ -322,6 +323,8 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 
 [TinkeringTable]
 	enabled = true                    # all changes on/off
+	awakenedSupremiumChainmailChestplate = true
+	awakenedSupremiumRingedHelmet = true
 	lockedSlotsTakeNoEssence = true   # no shift-clicked essence in padlocked slots
 	rejectItemsWithoutSlots = true    # no items the table can do nothing with
 	hideTable = true                  # no recipe, not in the creative tab or JEI

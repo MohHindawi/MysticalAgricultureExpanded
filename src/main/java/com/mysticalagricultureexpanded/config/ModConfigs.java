@@ -89,6 +89,8 @@ public final class ModConfigs {
     public static final ModConfigSpec.BooleanValue WORN_ARMOR_CHANGES_ENABLED;
     public static final ModConfigSpec.BooleanValue WORN_ARMOR_SHOULDER_PLATES;
     public static final ModConfigSpec.BooleanValue WORN_ARMOR_HORNS;
+    public static final ModConfigSpec.BooleanValue WORN_ARMOR_RINGED_HELMET;
+    public static final ModConfigSpec.BooleanValue WORN_ARMOR_CHAINMAIL_CHESTPLATE;
 
     /** Config values of one Dense Growth Accelerator tier. */
     public record DenseAcceleratorTierConfig(ModConfigSpec.BooleanValue enabled, ModConfigSpec.IntValue range) { }
@@ -388,6 +390,17 @@ public final class ModConfigs {
                         "item, each with a smaller horn branching back from under it, on players, mannequins, armor stands and",
                         "mobs. Not on babies or small armor stands. When off, it looks as in MA.")
                 .define("awakenedSupremiumHorns", true);
+        WORN_ARMOR_RINGED_HELMET = common
+                .comment("Reshapes the Awakened Supremium helmet from small parts, as its horns are: walls with cut corners under a",
+                        "stepped top, raised rings at the brow, middle and top, a ridged crest, a nose guard, cheek guards and a banded",
+                        "neck guard. On players, mannequins, armor stands and mobs; not on babies or small armor stands. Its trims",
+                        "don't show. When off, it looks as in MA.")
+                .define("awakenedSupremiumRingedHelmet", true);
+        WORN_ARMOR_CHAINMAIL_CHESTPLATE = common
+                .comment("Reshapes the Awakened Supremium chestplate into a mail shirt over the torso and arms, with a raised collar,",
+                        "belt and hem, a ridged keel down the front and back, elbow rings and flared cuffs. On players, mannequins,",
+                        "armor stands and mobs; not on babies or small armor stands. Its trims don't show. When off, it looks as in MA.")
+                .define("awakenedSupremiumChainmailChestplate", true);
         common.pop();
 
         COMMON = common.build();
@@ -664,6 +677,16 @@ public final class ModConfigs {
     /** Whether the worn Awakened Supremium chestplate has shoulder plates (see {@code ShoulderPlateLayer}). */
     public static boolean awakenedSupremiumShoulderPlates() {
         return WORN_ARMOR_CHANGES_ENABLED.get() && WORN_ARMOR_SHOULDER_PLATES.get();
+    }
+
+    /** Whether the worn Awakened Supremium helmet is drawn reshaped (see {@code RingedHelmetLayer}). */
+    public static boolean awakenedSupremiumRingedHelmet() {
+        return WORN_ARMOR_CHANGES_ENABLED.get() && WORN_ARMOR_RINGED_HELMET.get();
+    }
+
+    /** Whether the worn Awakened Supremium chestplate is drawn reshaped (see {@code ChainmailChestplateLayer}). */
+    public static boolean awakenedSupremiumChainmailChestplate() {
+        return WORN_ARMOR_CHANGES_ENABLED.get() && WORN_ARMOR_CHAINMAIL_CHESTPLATE.get();
     }
 
     /** Whether the worn Awakened Supremium helmet has horns (see {@code HelmetHornLayer}). */

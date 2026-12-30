@@ -16,7 +16,9 @@ import java.util.TreeSet;
  */
 enum ArmorPieceTexture {
     SHOULDER_PLATES(ShoulderPlateShape.get(), 61, "assets/mysticalagricultureexpanded/textures/entity/awakened_supremium_shoulder_plates.png"),
-    HORNS(HelmetHornShape.get(), 67, "assets/mysticalagricultureexpanded/textures/entity/awakened_supremium_horns.png");
+    HORNS(HelmetHornShape.get(), 67, "assets/mysticalagricultureexpanded/textures/entity/awakened_supremium_horns.png"),
+    HELMET(RingedHelmetShape.get(), 71, "assets/mysticalagricultureexpanded/textures/entity/awakened_supremium_helmet.png"),
+    CHESTPLATE(ChainmailChestplateShape.get(), 73, "assets/mysticalagricultureexpanded/textures/entity/awakened_supremium_chestplate.png");
 
     /** MA's worn Awakened Supremium armor, whose colours the pieces use. */
     static final Identifier ARMOR = Identifier.parse("mysticalagriculture:entity/equipment/humanoid/awakened_supremium");
@@ -37,21 +39,41 @@ enum ArmorPieceTexture {
 
     BufferedImage paint() {
         var ramp = ramp(DocCanvas.texture(ARMOR));
-        var image = new BufferedImage(this.shape.textureWidth(), this.shape.textureHeight(), BufferedImage.TYPE_INT_ARGB);
+        int scale = this.shape.texelsPerPixel();
+        var image = new BufferedImage(this.shape.textureWidth() * scale, this.shape.textureHeight() * scale, BufferedImage.TYPE_INT_ARGB);
         var boxes = this.shape.boxes();
         for (int k = 0; k < boxes.size(); k++) {
             var box = boxes.get(k);
             var random = new Random(this.seed + k);
+            Double shift = this.shape.linkRows().get(box);
             for (int j = 0; j < box.textureHeight(); j++)
                 for (int i = 0; i < box.textureWidth(); i++) {
                     double shade = box.shade() + (random.nextDouble() - 0.5) * NOISE;
                     // the top and bottom faces take the patch's first rows, the sides the rest
                     if (j + 0.5 >= box.depth() && random.nextDouble() < FLECKS)
                         shade += 1;
-                    image.setRGB(box.u() + i, box.v() + j, 0xFF000000 | ramp[(int) Math.max(0, Math.min(SHADES - 1, Math.round(shade)))]);
+                    for (int tj = 0; tj < scale; tj++)
+                        for (int ti = 0; ti < scale; ti++) {
+                            int x = i * scale + ti, y = j * scale + tj;
+                            double texel = shift == null ? shade : link(box, k, x, shift, scale);
+                            image.setRGB(box.u() * scale + x, box.v() * scale + y, 0xFF000000 | ramp[(int) Math.max(0, Math.min(SHADES - 1, Math.round(texel)))]);
+                        }
                 }
         }
         return image;
+    }
+
+    /**
+     * The shade at texel x along a mail row's patch: each link, a pixel long, in its own shade with noise and now and
+     * then a fleck, and its last texel the darkest, the gap before the next. The row's links are shifted {@code shift}
+     * links along.
+     */
+    private double link(ArmorPieces.Box box, int k, int x, double shift, int scale) {
+        int along = x + (int) Math.round(shift * scale), link = along / scale;
+        if (along % scale == scale - 1)
+            return 0;
+        var each = new Random(this.seed * 7919 + k * 104729L + link);
+        return box.shade() + (each.nextDouble() - 0.5) * NOISE + (each.nextDouble() < FLECKS ? 1 : 0);
     }
 
     /** {@value #SHADES} colours of a texture, darkest first, spread evenly over its distinct opaque ones. */

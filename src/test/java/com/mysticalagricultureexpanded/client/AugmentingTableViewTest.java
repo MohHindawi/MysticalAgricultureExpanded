@@ -284,35 +284,88 @@ class AugmentingTableViewTest {
 
     @Test
     void eachArmorPieceIsCentredInTheShowcaseAndStaysInsideItAsItTurns() {
-        // each piece's extent as worn, in blocks: how far it reaches from the upright axis it turns about, and its bottom and top
-        // the Awakened Supremium helmet's horns reach 14.25 px above the head's pivot and 7.84 px from its axis
-        record Extent(Item item, net.minecraft.world.entity.EquipmentSlot slot, float radius, float bottom, float top) { }
+        // the reshaped Awakened Supremium helmet and chestplate, with the horns and shoulder plates, measured off their models
         var pieces = List.of(
                 new Extent(net.minecraft.world.item.Items.DIAMOND_HELMET, net.minecraft.world.entity.EquipmentSlot.HEAD, (float) Math.hypot(5, 5) / 16, 23 / 16F, 33 / 16F),
-                new Extent(ModItems.AWAKENED_SUPREMIUM_HELMET.get(), net.minecraft.world.entity.EquipmentSlot.HEAD, 7.84F / 16, 23 / 16F, (24 + 14.25F) / 16),
-                new Extent(ModItems.AWAKENED_SUPREMIUM_CHESTPLATE.get(), net.minecraft.world.entity.EquipmentSlot.CHEST, (float) Math.hypot(9, 3) / 16, 11 / 16F, 25 / 16F),
+                reach(ModItems.AWAKENED_SUPREMIUM_HELMET.get(), net.minecraft.world.entity.EquipmentSlot.HEAD, helmetFaces(true)),
+                reach(ModItems.AWAKENED_SUPREMIUM_CHESTPLATE.get(), net.minecraft.world.entity.EquipmentSlot.CHEST, chestplateFaces(true)),
                 new Extent(ModItems.AWAKENED_SUPREMIUM_LEGGINGS.get(), net.minecraft.world.entity.EquipmentSlot.LEGS, (float) Math.hypot(4.5, 2.5) / 16, -0.5F / 16, 16 / 16F),
                 new Extent(ModItems.AWAKENED_SUPREMIUM_BOOTS.get(), net.minecraft.world.entity.EquipmentSlot.FEET, (float) Math.hypot(5, 3) / 16, -1 / 16F, 7 / 16F));
+        // and the reshaped helmet without its horns, and chestplate without its shoulder plates
+        TestConfig.with(ModConfigs.WORN_ARMOR_HORNS, false, () -> assertFits(reach(ModItems.AWAKENED_SUPREMIUM_HELMET.get(), net.minecraft.world.entity.EquipmentSlot.HEAD, helmetFaces(false))));
+        TestConfig.with(ModConfigs.WORN_ARMOR_SHOULDER_PLATES, false, () -> assertFits(reach(ModItems.AWAKENED_SUPREMIUM_CHESTPLATE.get(), net.minecraft.world.entity.EquipmentSlot.CHEST, chestplateFaces(false))));
+        // and MA's helmet with the horns, which reach 14.25 px above the head's pivot and 7.84 px from its axis
+        TestConfig.with(ModConfigs.WORN_ARMOR_RINGED_HELMET, false, () -> assertFits(new Extent(ModItems.AWAKENED_SUPREMIUM_HELMET.get(), net.minecraft.world.entity.EquipmentSlot.HEAD, 7.84F / 16, 23 / 16F, (24 + 14.25F) / 16)));
+        // and MA's chestplate, its arms reaching 9 px out and 3 px forward
+        TestConfig.with(ModConfigs.WORN_ARMOR_CHANGES_ENABLED, false, () -> assertFits(new Extent(ModItems.AWAKENED_SUPREMIUM_CHESTPLATE.get(), net.minecraft.world.entity.EquipmentSlot.CHEST, (float) Math.hypot(9, 3) / 16, 11 / 16F, 25 / 16F)));
+        pieces.forEach(AugmentingTableViewTest::assertFits);
+    }
+
+    /** A piece's extent as worn, in blocks: how far it reaches from the upright axis it turns about, and its bottom and top. */
+    private record Extent(Item item, net.minecraft.world.entity.EquipmentSlot slot, float radius, float bottom, float top) { }
+
+    private static void assertFits(Extent extent) {
         float half = AugmentingTableView.SHOWCASE_SIZE / 2.0F;
-        pieces.forEach(extent -> {
-            var piece = extent.item();
-            var framing = AugmentingTableView.framing(new ItemStack(extent.item()), extent.slot());
-            assertTrue(extent.radius() * framing.scale() <= half, piece + " fits across as it turns");
-            assertTrue((framing.focus() - extent.bottom()) * framing.scale() <= half, piece + " fits below");
-            assertTrue((extent.top() - framing.focus()) * framing.scale() <= half, piece + " fits above");
-            assertEquals((extent.bottom() + extent.top()) / 2, framing.focus(), 0.07F, piece + " is centred");
-            assertTrue((extent.top() - extent.bottom()) * framing.scale() >= half, piece + " fills at least half the showcase");
-        });
+        var piece = extent.item();
+        var framing = AugmentingTableView.framing(new ItemStack(extent.item()), extent.slot());
+        assertTrue(extent.radius() * framing.scale() <= half, piece + " fits across as it turns");
+        assertTrue((framing.focus() - extent.bottom()) * framing.scale() <= half, piece + " fits below");
+        assertTrue((extent.top() - framing.focus()) * framing.scale() <= half, piece + " fits above");
+        assertEquals((extent.bottom() + extent.top()) / 2, framing.focus(), 0.07F, piece + " is centred");
+        assertTrue((extent.top() - extent.bottom()) * framing.scale() >= half, piece + " fills at least half the showcase");
+    }
+
+    /** The extent of these faces, in the body's model space (pixels, +y down, the neck 24 px above the feet). */
+    private static Extent reach(Item item, net.minecraft.world.entity.EquipmentSlot slot, List<org.joml.Vector3f[]> faces) {
+        float radius = 0, bottom = Float.MAX_VALUE, top = -Float.MAX_VALUE;
+        for (var face : faces)
+            for (var v : face) {
+                radius = Math.max(radius, (float) Math.hypot(v.x, v.z));
+                bottom = Math.min(bottom, 24 - v.y);
+                top = Math.max(top, 24 - v.y);
+            }
+        return new Extent(item, slot, radius / 16, bottom / 16, top / 16);
+    }
+
+    /** The reshaped helmet, with its horns or without, on the head standing upright. */
+    private static List<org.joml.Vector3f[]> helmetFaces(boolean horns) {
+        var faces = new ArrayList<>(ArmorPieceGeometry.faces(RingedHelmet.createLayer().bakeRoot()));
+        if (horns)
+            faces.addAll(ArmorPieceGeometry.faces(HelmetHorns.createLayer().bakeRoot()));
+        return faces;
+    }
+
+    /** The reshaped chestplate, with the shoulder plates or without, on a body standing upright, its arms' joints at x -5 and 5, y 2. */
+    private static List<org.joml.Vector3f[]> chestplateFaces(boolean plates) {
+        var chestplate = ChainmailChestplate.createLayer().bakeRoot();
+        var faces = new ArrayList<>(ArmorPieceGeometry.faces(chestplate.getChild(ChainmailChestplate.BODY)));
+        faces.addAll(ArmorPieceGeometry.faces(chestplate.getChild(ChainmailChestplate.RIGHT_ARM), -5, 2, 0));
+        faces.addAll(ArmorPieceGeometry.faces(chestplate.getChild(ChainmailChestplate.LEFT_ARM), 5, 2, 0));
+        if (plates) {
+            var shoulders = ShoulderPlates.createLayer().bakeRoot();
+            faces.addAll(ArmorPieceGeometry.faces(shoulders.getChild(ShoulderPlates.RIGHT), -5, 2, 0));
+            faces.addAll(ArmorPieceGeometry.faces(shoulders.getChild(ShoulderPlates.LEFT), 5, 2, 0));
+        }
+        return faces;
     }
 
     @Test
-    void theAwakenedSupremiumHelmetIsFramedForItsHornsOnlyWhenTheyShow() {
+    void theAwakenedSupremiumHelmetIsFramedForItsHornsAndReshapeOnlyWhenTheyShow() {
         var helmet = new ItemStack(ModItems.AWAKENED_SUPREMIUM_HELMET.get());
         var plain = AugmentingTableView.framing(new ItemStack(net.minecraft.world.item.Items.DIAMOND_HELMET), net.minecraft.world.entity.EquipmentSlot.HEAD);
-        assertNotEquals(plain, AugmentingTableView.framing(helmet, net.minecraft.world.entity.EquipmentSlot.HEAD));
-        for (var option : List.of(ModConfigs.WORN_ARMOR_HORNS, ModConfigs.WORN_ARMOR_CHANGES_ENABLED))
-            TestConfig.with(option, false, () ->
-                    assertEquals(plain, AugmentingTableView.framing(helmet, net.minecraft.world.entity.EquipmentSlot.HEAD), "as any helmet with no horns"));
+        var horned = AugmentingTableView.framing(helmet, net.minecraft.world.entity.EquipmentSlot.HEAD);
+        assertNotEquals(plain, horned);
+        TestConfig.with(ModConfigs.WORN_ARMOR_HORNS, false, () -> {
+            var reshaped = AugmentingTableView.framing(helmet, net.minecraft.world.entity.EquipmentSlot.HEAD);
+            assertNotEquals(plain, reshaped, "the reshaped helmet without horns");
+            assertNotEquals(horned, reshaped);
+        });
+        TestConfig.with(ModConfigs.WORN_ARMOR_RINGED_HELMET, false, () ->
+                assertEquals(horned, AugmentingTableView.framing(helmet, net.minecraft.world.entity.EquipmentSlot.HEAD), "MA's helmet with horns"));
+        TestConfig.with(ModConfigs.WORN_ARMOR_CHANGES_ENABLED, false, () ->
+                assertEquals(plain, AugmentingTableView.framing(helmet, net.minecraft.world.entity.EquipmentSlot.HEAD), "as any helmet"));
+        TestConfig.with(ModConfigs.WORN_ARMOR_HORNS, false, () -> TestConfig.with(ModConfigs.WORN_ARMOR_RINGED_HELMET, false, () ->
+                assertEquals(plain, AugmentingTableView.framing(helmet, net.minecraft.world.entity.EquipmentSlot.HEAD), "as any helmet")));
         assertEquals(plain, AugmentingTableView.framing(new ItemStack(ModItems.SUPREMIUM_HELMET.get()), net.minecraft.world.entity.EquipmentSlot.HEAD));
     }
 

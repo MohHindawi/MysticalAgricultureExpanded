@@ -39,10 +39,13 @@ class ArmorPieceTextureTest {
     void everyBoxIsPaintedOpaqueInShadesOfMasArmor(ArmorPieceTexture texture) {
         var painted = texture.paint();
         var ramp = ArmorPieceTexture.ramp(DocCanvas.texture(ArmorPieceTexture.ARMOR));
+        int scale = texture.shape.texelsPerPixel();
+        assertEquals(texture.shape.textureWidth() * scale, painted.getWidth());
+        assertEquals(texture.shape.textureHeight() * scale, painted.getHeight());
         for (var box : texture.shape.boxes())
-            for (int j = 0; j < box.textureHeight(); j++)
-                for (int i = 0; i < box.textureWidth(); i++) {
-                    int argb = painted.getRGB(box.u() + i, box.v() + j);
+            for (int j = 0; j < box.textureHeight() * scale; j++)
+                for (int i = 0; i < box.textureWidth() * scale; i++) {
+                    int argb = painted.getRGB(box.u() * scale + i, box.v() * scale + j);
                     assertEquals(0xFF, argb >>> 24, box + " at " + i + ", " + j);
                     assertTrue(contains(ramp, argb & 0xFFFFFF), box + " at " + i + ", " + j);
                 }
@@ -65,6 +68,34 @@ class ArmorPieceTextureTest {
             }
         }
         assertEquals(Integer.highestOneBit(shape.textureHeight()), shape.textureHeight(), "a power of two");
+    }
+
+    @Test
+    void theChestplatesMailRowsArePaintedAsLinksWithDarkGaps() {
+        var texture = ArmorPieceTexture.CHESTPLATE;
+        var painted = texture.paint();
+        var dark = ArmorPieceTexture.ramp(DocCanvas.texture(ArmorPieceTexture.ARMOR))[0];
+        int scale = texture.shape.texelsPerPixel();
+        assertEquals(4, scale);
+        var rows = texture.shape.linkRows();
+        assertTrue(rows.size() > 100, "rows " + rows.size());
+        assertTrue(rows.containsValue(0.0) && rows.containsValue(0.5), "every other row shifted half a link");
+        rows.forEach((box, shift) -> {
+            int offset = (int) Math.round(shift * scale);
+            for (int j = 0; j < box.textureHeight() * scale; j++)
+                for (int i = 0; i < box.textureWidth() * scale; i++) {
+                    boolean gap = (i + offset) % scale == scale - 1;
+                    int rgb = painted.getRGB(box.u() * scale + i, box.v() * scale + j) & 0xFFFFFF;
+                    assertEquals(gap, rgb == dark, box + " at " + i + ", " + j);
+                }
+        });
+        // and the rest a pixel at a time, as the other pieces are
+        for (var box : texture.shape.boxes())
+            if (!rows.containsKey(box))
+                for (int j = 0; j < box.textureHeight() * scale; j++)
+                    for (int i = 0; i < box.textureWidth() * scale; i++)
+                        assertEquals(painted.getRGB(box.u() * scale + i / scale * scale, box.v() * scale + j / scale * scale),
+                                painted.getRGB(box.u() * scale + i, box.v() * scale + j), box + " at " + i + ", " + j);
     }
 
     @Test

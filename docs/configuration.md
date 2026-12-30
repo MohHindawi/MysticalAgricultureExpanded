@@ -1,3 +1,5 @@
+| `WornArmor.awakenedSupremiumChainmailChestplate` | `true` | The worn Awakened Supremium chestplate is reshaped into a mail shirt over the torso and arms, with a raised collar, a belt, a ringed hem, a ridged keel down the front and back, elbow rings and flared cuffs, in place of MA's boxes, on players, mannequins, armor stands and mobs. Not on babies or small armor stands. Its armor trim doesn't show. Off = it looks as in MA. Each player's config decides |
+| `WornArmor.awakenedSupremiumRingedHelmet` | `true` | The worn Awakened Supremium helmet is reshaped into a ringed helm, with a stepped top, raised rings, a ridged crest, a nose guard, cheek guards and a banded neck guard, in place of MA's box, on players, mannequins, armor stands and mobs. Not on babies or small armor stands. Its armor trim doesn't show. Off = it looks as in MA. Each player's config decides |
 # Configuration
 
 Everything is in `config/mysticalagricultureexpanded-common.toml`. It's a NeoForge STARTUP config: it's read once at

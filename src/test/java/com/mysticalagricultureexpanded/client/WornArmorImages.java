@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Draws the docs' pictures of worn Awakened Supremium armor into {@code docs/images}, from the game's player and armor
- * models, MA's armor texture and this mod's shoulder plates and horns. Only run when asked, with
+ * models, MA's armor texture and this mod's reshaped helmet and chestplate, shoulder plates and horns. Only run when asked, with
  * {@code DOC_IMAGES=true ./gradlew test --tests '*WornArmorImages' --rerun}, since the pictures are checked in.
  */
 @EnabledIfEnvironmentVariable(named = "DOC_IMAGES", matches = "true")
@@ -71,16 +71,50 @@ class WornArmorImages {
                 "A plain helmet, as on any armor", "Ringed horns, a smaller one under each", HORN_VIEWS, Worn.HELMET);
     }
 
-    /** What's worn in a picture: the armor piece and the pieces this mod adds to it. */
-    private enum Worn { CHESTPLATE, HELMET }
+    @Test
+    void reshapedChestplate() {
+        var state = new HumanoidRenderState();
+        state.chestEquipment = new ItemStack(ModItems.AWAKENED_SUPREMIUM_CHESTPLATE.get());
+        assertTrue(ChainmailChestplateLayer.shows(state) && ShoulderPlateLayer.shows(state), "reshaped, with its plates, by default");
+        assertTrue(ReshapedArmor.replaces(state, net.minecraft.world.entity.EquipmentSlot.CHEST), "in place of MA's");
+        draw("awakened-supremium-chestplate.png", "Awakened Supremium chestplate", "Worn, it's a mail shirt instead of MA's plain boxes",
+                "Plain boxes, as on any armor", "Mail, a belt, a ringed hem and cuffs", VIEWS, Worn.CHAINMAIL_CHESTPLATE);
+    }
+
+    @Test
+    void reshapedHelmet() {
+        var state = new HumanoidRenderState();
+        state.headEquipment = new ItemStack(ModItems.AWAKENED_SUPREMIUM_HELMET.get());
+        assertTrue(RingedHelmetLayer.shows(state) && HelmetHornLayer.shows(state), "reshaped, with its horns, by default");
+        assertTrue(ReshapedArmor.replaces(state, net.minecraft.world.entity.EquipmentSlot.HEAD), "in place of MA's");
+        draw("awakened-supremium-helmet.png", "Awakened Supremium helmet", "Worn, it's a ringed helm instead of MA's plain box",
+                "A plain box, as on any armor", "Rings, a crest, nose, cheek and neck guards", HORN_VIEWS, Worn.RINGED_HELMET);
+    }
+
+    /**
+     * What's worn in a picture: the armor piece and the pieces this mod adds to it, on MA's piece or on the reshaped one
+     * in its place.
+     */
+    private enum Worn {
+        CHESTPLATE(true, false), CHAINMAIL_CHESTPLATE(true, true), HELMET(false, false), RINGED_HELMET(false, true);
+
+        final boolean chest, reshaped;
+
+        Worn(boolean chest, boolean reshaped) {
+            this.chest = chest;
+            this.reshaped = reshaped;
+        }
+    }
 
     private static void draw(String file, String title, String subtitle, String before, String after, List<View> views, Worn worn) {
         var steve = DocCanvas.texture(Identifier.parse("minecraft:entity/player/wide/steve"));
         var armor = DocCanvas.texture(ArmorPieceTexture.ARMOR);
-        var added = DocCanvas.image((worn == Worn.CHESTPLATE ? ArmorPieceTexture.SHOULDER_PLATES : ArmorPieceTexture.HORNS).shipped);
+        var added = DocCanvas.image((worn.chest ? ArmorPieceTexture.SHOULDER_PLATES : ArmorPieceTexture.HORNS).shipped);
+        var reshaped = DocCanvas.image((worn.chest ? ArmorPieceTexture.CHESTPLATE : ArmorPieceTexture.HELMET).shipped);
         assertNotNull(steve);
         assertNotNull(armor);
         assertNotNull(added);
+        assertNotNull(reshaped);
 
         int w = views.size() * VIEW_W + (views.size() - 1) * GAP, h = LABEL + VIEW_H;
         var comparison = DocCanvas.comparison(title, subtitle, new DocCanvas.Card(DocCanvas.Side.BEFORE, "Mystical Agriculture", before),
@@ -91,7 +125,7 @@ class WornArmorImages {
                 var view = views.get(i);
                 int x = comparison.x(side) + i * (VIEW_W + GAP), y = comparison.y();
                 canvas.text(view.name(), x + (VIEW_W - DocCanvas.width(view.name())) / 2.0, y, 0xFFAAAAAA, true);
-                var picture = wearer(steve, armor, worn, side == 1 ? added : null)
+                var picture = wearer(steve, armor, worn, side == 1 ? new Textures(added, reshaped) : null)
                         .render(VIEW_W * SCALE, VIEW_H * SCALE, view(view), PER_PIXEL, DocModels.Shading.ENTITY);
                 assertTrue(drawnInside(picture), view.name() + " fits its view");
                 canvas.picture(picture, x, y + LABEL);
@@ -99,26 +133,40 @@ class WornArmorImages {
         canvas.save(output(file));
     }
 
-    /** Steve's upper body in the worn armor piece, with this mod's pieces on it if {@code added} (their texture) isn't null. */
-    private static DocModels wearer(BufferedImage steve, BufferedImage armor, Worn worn, BufferedImage added) {
+    /** This mod's textures for a picture: of the pieces it adds, and of the reshaped piece. */
+    private record Textures(BufferedImage added, BufferedImage reshaped) { }
+
+    /** Steve's upper body in the worn armor piece, as in MA if {@code expanded} is null, else as this mod draws it, with these textures. */
+    private static DocModels wearer(BufferedImage steve, BufferedImage armor, Worn worn, Textures expanded) {
         var models = new DocModels();
         // the model's pixels as the game turns an entity facing south: +y up, its front towards +z
         Matrix4fc model = new Matrix4f().scale(1, -1, -1);
         var player = LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, false), 64, 64).bakeRoot();
         var meshes = HumanoidModel.createArmorMeshSet(new CubeDeformation(0.5F), new CubeDeformation(1.0F));
-        var piece = new HumanoidModel<HumanoidRenderState>(LayerDefinition.create(worn == Worn.CHESTPLATE ? meshes.chest() : meshes.head(), 64, 32).bakeRoot());
+        var piece = new HumanoidModel<HumanoidRenderState>(LayerDefinition.create(worn.chest ? meshes.chest() : meshes.head(), 64, 32).bakeRoot());
         for (var part : UPPER_BODY) {
             models.part(player.getChild(part), model, steve);
-            models.part(piece.root().getChild(part), model, armor);
+            // the reshaped piece is drawn in place of MA's
+            if (expanded == null || !worn.reshaped)
+                models.part(piece.root().getChild(part), model, armor);
         }
-        if (added == null)
+        if (expanded == null)
             return models;
-        if (worn == Worn.CHESTPLATE) {
+        if (worn.chest) {
+            if (worn.reshaped) {
+                var mail = ChainmailChestplate.createLayer().bakeRoot();
+                models.part(mail.getChild(ChainmailChestplate.BODY), onPart(model, piece.body), expanded.reshaped());
+                models.part(mail.getChild(ChainmailChestplate.RIGHT_ARM), onPart(model, piece.rightArm), expanded.reshaped());
+                models.part(mail.getChild(ChainmailChestplate.LEFT_ARM), onPart(model, piece.leftArm), expanded.reshaped());
+            }
             var baked = ShoulderPlates.createLayer().bakeRoot();
-            models.part(baked.getChild(ShoulderPlates.RIGHT), onPart(model, piece.rightArm), added);
-            models.part(baked.getChild(ShoulderPlates.LEFT), onPart(model, piece.leftArm), added);
-        } else
-            models.part(HelmetHorns.createLayer().bakeRoot().getChild(HelmetHorns.HORNS), onPart(model, piece.head), added);
+            models.part(baked.getChild(ShoulderPlates.RIGHT), onPart(model, piece.rightArm), expanded.added());
+            models.part(baked.getChild(ShoulderPlates.LEFT), onPart(model, piece.leftArm), expanded.added());
+        } else {
+            if (worn.reshaped)
+                models.part(RingedHelmet.createLayer().bakeRoot().getChild(RingedHelmet.HELMET), onPart(model, piece.head), expanded.reshaped());
+            models.part(HelmetHorns.createLayer().bakeRoot().getChild(HelmetHorns.HORNS), onPart(model, piece.head), expanded.added());
+        }
         return models;
     }
 

@@ -6,6 +6,7 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * What this mod's additions to worn armor are built of: boxes in pixels, grouped in parts placed and turned as the game
@@ -16,13 +17,36 @@ import java.util.List;
 public final class ArmorPieces {
     private ArmorPieces() { }
 
-    /** A shape: its boxes, packed into a texture this wide and tall. */
+    /**
+     * A shape: its boxes, packed into a texture this wide and tall, in pixels. The texture is painted at
+     * {@link #texelsPerPixel()} texels a pixel, so details can be finer than a pixel.
+     */
     public interface Shape {
         List<Box> boxes();
 
         int textureWidth();
 
         int textureHeight();
+
+        default int texelsPerPixel() {
+            return 1;
+        }
+
+        /**
+         * Boxes painted as a row of mail links, a pixel long each with a dark gap at its end, rather than a pixel at a
+         * time; each with how far along, in links, its row is shifted.
+         */
+        default Map<Box, Double> linkRows() {
+            return Map.of();
+        }
+    }
+
+    /**
+     * A shade spread out from 4.4, so a piece's shading reads against MA's armor, but never darker than 1.8;
+     * highlights kept.
+     */
+    static double contrast(double shade) {
+        return shade >= 5.6 ? shade : Math.max(1.8, 1.5 * shade - 2.8);
     }
 
     /** A box, from (x0, y0, z0) to (x1, y1, z1), its texture patch at (u, v). */
@@ -123,6 +147,74 @@ public final class ArmorPieces {
             while (height < this.v + this.rowHeight)
                 height *= 2;
             return height;
+        }
+    }
+
+    /**
+     * Builds a shape on one texture: boxes in their shades (spread by {@link #contrast}), layers with cut corners and
+     * strips along paths.
+     */
+    static final class Builder {
+        /** How far the second box of a layer is inset top and bottom, so their tops and bottoms aren't in one plane. */
+        private static final double LAYER_INSET = 0.06;
+        /** How much narrower every other segment of a strip is, so where neighbours overlap their sides aren't in one plane. */
+        private static final double STRIP_NARROWER = 0.06;
+
+        private final Packer packer;
+
+        Builder(int textureWidth) {
+            this.packer = new Packer(textureWidth);
+        }
+
+        /** Adds a box to {@code piece}, and returns it. */
+        Box box(Piece piece, double x0, double y0, double z0, double x1, double y1, double z1, double shade) {
+            var box = this.packer.box(x0, y0, z0, x1, y1, z1, contrast(shade));
+            piece.boxes().add(box);
+            return box;
+        }
+
+        /**
+         * A layer round x = cx, from y0 to y1, half-widths rx across and rz front to back, its upright corners cut off
+         * by {@code cut}: two crossed boxes, the second a little darker.
+         */
+        void layer(Piece piece, double cx, double y0, double y1, double rx, double rz, double cut, double shade) {
+            this.box(piece, cx - rx, y0, -rz + cut, cx + rx, y1, rz - cut, shade);
+            this.box(piece, cx - rx + cut, y0 + LAYER_INSET, -rz, cx + rx - cut, y1 - LAYER_INSET, rz, shade - 0.15);
+        }
+
+        /**
+         * A raised strip at x along a path of {y, z} points, half-width hw, standing {@code proud} out of it, with a
+         * bright ridge along it when {@code ridged}. A segment per stretch, turned so its -y faces out: on a path
+         * running up the front of something, or down its back.
+         */
+        void strip(Piece parent, double x, double hw, double proud, double shade, List<double[]> path, boolean ridged) {
+            for (int i = 0; i + 1 < path.size(); i++) {
+                double[] a = path.get(i), b = path.get(i + 1);
+                double dy = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dy, dz);
+                if (length < 1e-6)
+                    continue;
+                var segment = Piece.at(x, a[0], a[1], Math.toDegrees(Math.atan2(-dy, dz)), 0, 0);
+                double w = i % 2 == 0 ? hw : hw - STRIP_NARROWER;
+                this.box(segment, -w, -proud, -0.12, w, 0.05, length + 0.12, shade);
+                if (ridged)
+                    this.box(segment, -w * 0.4, -proud - 0.2, -0.05, w * 0.4, -proud + 0.05, length + 0.05, shade + 1.0);
+                parent.children().add(segment);
+            }
+        }
+
+        /** A piece built on the right side and its mirror image on the left, both added to {@code parent}. */
+        static void both(Piece parent, Piece right) {
+            parent.children().add(right);
+            parent.children().add(right.mirrored());
+        }
+
+        /** The boxes made so far, in order. */
+        List<Box> boxes() {
+            return this.packer.boxes();
+        }
+
+        int textureHeight() {
+            return this.packer.textureHeight();
         }
     }
 }

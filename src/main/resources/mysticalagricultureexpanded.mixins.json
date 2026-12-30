@@ -30,6 +30,7 @@
     "client.AbstractContainerScreenMixin",
     "client.BaseContainerScreenMixin",
     "client.HumanoidArmorLayerAccessor",
+    "client.HumanoidArmorLayerMixin",
     "client.LivingEntityRendererAccessor",
     "client.MachineScreenMixin",
     "client.MachineScreenProgressMixin",

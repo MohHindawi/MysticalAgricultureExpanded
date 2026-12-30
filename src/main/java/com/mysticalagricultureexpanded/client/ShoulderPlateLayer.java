@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 /**
@@ -52,6 +53,11 @@ public final class ShoulderPlateLayer<S extends HumanoidRenderState, M extends E
 
     /** Whether the plates show on this wearer. */
     static boolean shows(HumanoidRenderState state) {
-        return ModConfigs.awakenedSupremiumShoulderPlates() && !state.isBaby && isAwakenedSupremium(state.chestEquipment, EquipmentSlot.CHEST);
+        return !state.isBaby && shows(state.chestEquipment);
+    }
+
+    /** Whether the plates show on a grown wearer with this on its chest. */
+    static boolean shows(ItemStack chestplate) {
+        return ModConfigs.awakenedSupremiumShoulderPlates() && isAwakenedSupremium(chestplate, EquipmentSlot.CHEST);
     }
 }
