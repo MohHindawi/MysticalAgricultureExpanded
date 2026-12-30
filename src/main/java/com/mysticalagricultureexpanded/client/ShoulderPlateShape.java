@@ -1,5 +1,8 @@
 package com.mysticalagricultureexpanded.client;
 
+import com.mysticalagricultureexpanded.client.ArmorPieces.Box;
+import com.mysticalagricultureexpanded.client.ArmorPieces.Piece;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -11,13 +14,10 @@ import java.util.List;
  * Seen from the front it's a profile of strips: two plates climbing from the neck to a rolled ridge, a plate down the
  * outside of the arm ending in a rolled flare, then two lames, each tucked under the one above. Seen from below, the
  * cap is closed at the front and back by side plates, and each lame is carried round the arm's front and back as a band
- * with a rolled lower edge, so the plates ring the arm instead of hanging off it.
- * <p>
- * Each box gets a patch of the texture to itself, {@link Box#textureWidth()} by {@link Box#textureHeight()}, packed in
- * rows in the order the boxes are made. Its {@link Box#shade()} is where it sits on the chestplate's colour ramp, darkest
- * 0 to brightest 6, which the texture is painted from.
+ * with a rolled lower edge, so the plates ring the arm instead of hanging off it. Its boxes and their shades are as
+ * {@link ArmorPieces} describes.
  */
-public final class ShoulderPlateShape {
+public final class ShoulderPlateShape implements ArmorPieces.Shape {
     public static final int TEXTURE_WIDTH = 64;
 
     /** A strip of the profile, running front to back. */
@@ -50,45 +50,6 @@ public final class ShoulderPlateShape {
     /** The side plates are built of boxes this wide (or tall), stepped to follow the profile. */
     private static final double STEP = 0.5;
 
-    /** A box, from (x0, y0, z0) to (x1, y1, z1), its texture patch at (u, v). */
-    public record Box(double x0, double y0, double z0, double x1, double y1, double z1, double shade, int u, int v) {
-        public double width() { return this.x1 - this.x0; }
-
-        public double height() { return this.y1 - this.y0; }
-
-        public double depth() { return this.z1 - this.z0; }
-
-        /** Texture pixels across its faces take, laid out as the game lays out a box: 2 × (width + depth). */
-        public int textureWidth() { return (int) Math.ceil(2 * (this.width() + this.depth()) - 1e-6); }
-
-        /** Texture pixels down its faces take: depth + height. */
-        public int textureHeight() { return (int) Math.ceil(this.depth() + this.height() - 1e-6); }
-
-        Box mirrored() { return new Box(-this.x1, this.y0, this.z0, -this.x0, this.y1, this.z1, this.shade, this.u, this.v); }
-    }
-
-    /** A part: placed at (x, y, z) in its parent and turned (degrees) about z, then y, then x, as the game turns parts. */
-    public record Piece(double x, double y, double z, double xRot, double yRot, double zRot, List<Box> boxes, List<Piece> children) {
-        /** Mirrored across x = 0: the left plate from the right one. */
-        public Piece mirrored() {
-            return new Piece(-this.x, this.y, this.z, this.xRot, -this.yRot, -this.zRot,
-                    this.boxes.stream().map(Box::mirrored).toList(), this.children.stream().map(Piece::mirrored).toList());
-        }
-
-        /** This piece's boxes and all its children's, parents first. */
-        public List<Box> allBoxes() {
-            var all = new ArrayList<>(this.boxes);
-            for (var child : this.children)
-                all.addAll(child.allBoxes());
-            return all;
-        }
-
-        private Piece frozen() {
-            return new Piece(this.x, this.y, this.z, this.xRot, this.yRot, this.zRot, List.copyOf(this.boxes),
-                    this.children.stream().map(Piece::frozen).toList());
-        }
-    }
-
     private static final ShoulderPlateShape INSTANCE = new ShoulderPlateShape();
 
     private final Piece right;
@@ -96,16 +57,13 @@ public final class ShoulderPlateShape {
     private final int textureHeight;
 
     private ShoulderPlateShape() {
-        var builder = new Builder();
+        var builder = new ArmorPieces.Packer(TEXTURE_WIDTH);
         var frames = new ArrayList<double[]>();
         var profile = profile(builder, frames);
         var sides = sides(builder, frames);
         this.right = new Piece(0, 0, 0, 0, 0, 0, List.of(), List.of(profile, sides)).frozen();
-        this.boxes = List.copyOf(builder.boxes);
-        int height = 16;
-        while (height < builder.usedHeight())
-            height *= 2;
-        this.textureHeight = height;
+        this.boxes = builder.boxes();
+        this.textureHeight = builder.textureHeight();
     }
 
     public static ShoulderPlateShape get() {
@@ -118,10 +76,17 @@ public final class ShoulderPlateShape {
     }
 
     /** Every box, in the order they were made (and packed into the texture). */
+    @Override
     public List<Box> boxes() {
         return this.boxes;
     }
 
+    @Override
+    public int textureWidth() {
+        return TEXTURE_WIDTH;
+    }
+
+    @Override
     public int textureHeight() {
         return this.textureHeight;
     }
@@ -129,7 +94,7 @@ public final class ShoulderPlateShape {
     // --- the profile ---------------------------------------------------------------------------------------------------
 
     /** The strips, each a child of the last; records each strip's frame (its space in the arm's) in {@code frames}. */
-    private static Piece profile(Builder builder, List<double[]> frames) {
+    private static Piece profile(ArmorPieces.Packer builder, List<double[]> frames) {
         var root = piece(START_X, START_Y, 0, 0, 0, START_TILT);
         var at = root;
         double[] frame = Frames.move(Frames.IDENTITY, START_X, START_Y, 0, 0, 0, START_TILT);
@@ -176,7 +141,7 @@ public final class ShoulderPlateShape {
      * The cap closed at the front and back down to its flare, and each lame carried round the arm's front and back as a
      * band from the lame in to the plate's inner end, each with a rolled edge along its bottom meeting the lame's.
      */
-    private static Piece sides(Builder builder, List<double[]> frames) {
+    private static Piece sides(ArmorPieces.Packer builder, List<double[]> frames) {
         var sides = piece(0, 0, 0, 0, 0, 0);
         var top = centreLine(frames, 0, 2);
         var drop = centreLine(frames, 2, 4);
@@ -212,7 +177,7 @@ public final class ShoulderPlateShape {
     }
 
     /** A plate on both the front and the back, standing {@code proud} out beyond the side plates. */
-    private static void side(Piece sides, Builder builder, double xa, double ya, double xb, double yb, double shade, double proud) {
+    private static void side(Piece sides, ArmorPieces.Packer builder, double xa, double ya, double xb, double yb, double shade, double proud) {
         for (int side = -1; side <= 1; side += 2) {
             double z0 = side < 0 ? -SIDE_OUT - proud : SIDE_IN, z1 = side < 0 ? -SIDE_IN : SIDE_OUT + proud;
             sides.boxes().add(builder.box(Math.min(xa, xb), Math.min(ya, yb), z0, Math.max(xa, xb), Math.max(ya, yb), z1, shade));
@@ -254,39 +219,10 @@ public final class ShoulderPlateShape {
     }
 
     private static Piece piece(double x, double y, double z, double xRot, double yRot, double zRot) {
-        return new Piece(x, y, z, xRot, yRot, zRot, new ArrayList<>(), new ArrayList<>());
+        return Piece.at(x, y, z, xRot, yRot, zRot);
     }
 
     // --- helpers -------------------------------------------------------------------------------------------------------
-
-    /** Makes boxes, giving each a patch of the texture: left to right in rows, a new row when one is full. */
-    private static final class Builder {
-        private final List<Box> boxes = new ArrayList<>();
-        private int u;
-        private int v;
-        private int rowHeight;
-
-        Box box(double x0, double y0, double z0, double x1, double y1, double z1, double shade) {
-            var unplaced = new Box(x0, y0, z0, x1, y1, z1, shade, 0, 0);
-            int w = unplaced.textureWidth(), h = unplaced.textureHeight();
-            if (w > TEXTURE_WIDTH)
-                throw new IllegalStateException("box too wide for the texture: " + unplaced);
-            if (this.u + w > TEXTURE_WIDTH) {
-                this.u = 0;
-                this.v += this.rowHeight;
-                this.rowHeight = 0;
-            }
-            var box = new Box(x0, y0, z0, x1, y1, z1, shade, this.u, this.v);
-            this.u += w;
-            this.rowHeight = Math.max(this.rowHeight, h);
-            this.boxes.add(box);
-            return box;
-        }
-
-        int usedHeight() {
-            return this.v + this.rowHeight;
-        }
-    }
 
     /** Row-major 3×4 affine matrices, for finding where the strips end up while building the side plates. */
     private static final class Frames {

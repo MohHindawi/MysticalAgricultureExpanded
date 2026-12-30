@@ -83,9 +83,9 @@ own layout and the block's own model. It only runs when asked, since the picture
 
 `WateringCanImages` and `WornArmorImages` draw the watering can and worn armor pictures the same way.
 
-`ShoulderPlateTextureTest` checks that the shoulder plates' texture is the one `ShoulderPlateTexture` paints for the
-model's boxes. After changing the plates' shape, repaint it with
-`TEXTURES=true ./gradlew test --tests '*ShoulderPlateTextureTest' --rerun`.
+`ArmorPieceTextureTest` checks that the shoulder plates' and helmet horns' textures are the ones `ArmorPieceTexture`
+paints for their models' boxes. After changing a shape, repaint them with
+`TEXTURES=true ./gradlew test --tests '*ArmorPieceTextureTest' --rerun`.
 
 Limits of the unit tests:
 

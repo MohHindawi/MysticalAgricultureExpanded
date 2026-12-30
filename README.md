@@ -249,8 +249,10 @@ first armor piece), even if it's the lower. Now the higher one works, wherever i
 
 ![An Awakened Supremium chestplate worn by Steve, from the front and from below. In Mystical Agriculture its shoulders are plain, as on any armor. In MA: Expanded layered orange plates rise over each shoulder, curving down the outside of the arm, as on the chestplate's item](docs/images/awakened-supremium-shoulder-plates.png)
 
+![An Awakened Supremium helmet worn by Steve, from the front, the side and behind. In Mystical Agriculture it is a plain helmet, as on any armor. In MA: Expanded a twisted, ringed orange horn rises from each temple and sweeps back, a smaller horn branching back from under each, as on the helmet's item](docs/images/awakened-supremium-horns.png)
+
 Worn, MA's armor looks like vanilla's. The Awakened Supremium chestplate now gets the raised shoulder plates its item
-shows, on players, mobs and armor stands. Only the look changes.
+shows, and the helmet its twisted horns, on players, mobs and armor stands. Only the look changes.
 
 ## [Bug fixes](docs/performance-and-behavior-changes.md#bug-fixes)
 
@@ -355,6 +357,7 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 [WornArmor]
 	enabled = true                    # all changes on/off
 	awakenedSupremiumShoulderPlates = true
+	awakenedSupremiumHorns = true
 ```
 
 Disabled features lose their recipes and are hidden from the creative tab and JEI; placed blocks stay but stop

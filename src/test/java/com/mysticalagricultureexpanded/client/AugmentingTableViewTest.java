@@ -267,7 +267,7 @@ class AugmentingTableViewTest {
             assertEquals(90, worn.angle(), 1e-4, "it turns as the items do");
             assertEquals(new ScreenRectangle(LEFT + AugmentingTableView.SHOWCASE_X, TOP + AugmentingTableView.SHOWCASE_Y,
                     AugmentingTableView.SHOWCASE_SIZE, AugmentingTableView.SHOWCASE_SIZE), worn.bounds(), "in the showcase, where tools spin");
-            var framing = AugmentingTableView.framing(slot);
+            var framing = AugmentingTableView.framing(worn.stack(), slot);
             assertEquals(framing.scale(), worn.scale());
             assertEquals(framing.focus(), worn.focus());
             assertEquals(List.of(), items(background));
@@ -285,21 +285,35 @@ class AugmentingTableViewTest {
     @Test
     void eachArmorPieceIsCentredInTheShowcaseAndStaysInsideItAsItTurns() {
         // each piece's extent as worn, in blocks: how far it reaches from the upright axis it turns about, and its bottom and top
-        record Extent(float radius, float bottom, float top) { }
-        var pieces = java.util.Map.of(
-                net.minecraft.world.entity.EquipmentSlot.HEAD, new Extent((float) Math.hypot(5, 5) / 16, 23 / 16F, 33 / 16F),
-                net.minecraft.world.entity.EquipmentSlot.CHEST, new Extent((float) Math.hypot(9, 3) / 16, 11 / 16F, 25 / 16F),
-                net.minecraft.world.entity.EquipmentSlot.LEGS, new Extent((float) Math.hypot(4.5, 2.5) / 16, -0.5F / 16, 16 / 16F),
-                net.minecraft.world.entity.EquipmentSlot.FEET, new Extent((float) Math.hypot(5, 3) / 16, -1 / 16F, 7 / 16F));
+        // the Awakened Supremium helmet's horns reach 14.25 px above the head's pivot and 7.84 px from its axis
+        record Extent(Item item, net.minecraft.world.entity.EquipmentSlot slot, float radius, float bottom, float top) { }
+        var pieces = List.of(
+                new Extent(net.minecraft.world.item.Items.DIAMOND_HELMET, net.minecraft.world.entity.EquipmentSlot.HEAD, (float) Math.hypot(5, 5) / 16, 23 / 16F, 33 / 16F),
+                new Extent(ModItems.AWAKENED_SUPREMIUM_HELMET.get(), net.minecraft.world.entity.EquipmentSlot.HEAD, 7.84F / 16, 23 / 16F, (24 + 14.25F) / 16),
+                new Extent(ModItems.AWAKENED_SUPREMIUM_CHESTPLATE.get(), net.minecraft.world.entity.EquipmentSlot.CHEST, (float) Math.hypot(9, 3) / 16, 11 / 16F, 25 / 16F),
+                new Extent(ModItems.AWAKENED_SUPREMIUM_LEGGINGS.get(), net.minecraft.world.entity.EquipmentSlot.LEGS, (float) Math.hypot(4.5, 2.5) / 16, -0.5F / 16, 16 / 16F),
+                new Extent(ModItems.AWAKENED_SUPREMIUM_BOOTS.get(), net.minecraft.world.entity.EquipmentSlot.FEET, (float) Math.hypot(5, 3) / 16, -1 / 16F, 7 / 16F));
         float half = AugmentingTableView.SHOWCASE_SIZE / 2.0F;
-        pieces.forEach((slot, extent) -> {
-            var framing = AugmentingTableView.framing(slot);
-            assertTrue(extent.radius() * framing.scale() <= half, slot + " fits across as it turns");
-            assertTrue((framing.focus() - extent.bottom()) * framing.scale() <= half, slot + " fits below");
-            assertTrue((extent.top() - framing.focus()) * framing.scale() <= half, slot + " fits above");
-            assertEquals((extent.bottom() + extent.top()) / 2, framing.focus(), 0.07F, slot + " is centred");
-            assertTrue((extent.top() - extent.bottom()) * framing.scale() >= half, slot + " fills at least half the showcase");
+        pieces.forEach(extent -> {
+            var piece = extent.item();
+            var framing = AugmentingTableView.framing(new ItemStack(extent.item()), extent.slot());
+            assertTrue(extent.radius() * framing.scale() <= half, piece + " fits across as it turns");
+            assertTrue((framing.focus() - extent.bottom()) * framing.scale() <= half, piece + " fits below");
+            assertTrue((extent.top() - framing.focus()) * framing.scale() <= half, piece + " fits above");
+            assertEquals((extent.bottom() + extent.top()) / 2, framing.focus(), 0.07F, piece + " is centred");
+            assertTrue((extent.top() - extent.bottom()) * framing.scale() >= half, piece + " fills at least half the showcase");
         });
+    }
+
+    @Test
+    void theAwakenedSupremiumHelmetIsFramedForItsHornsOnlyWhenTheyShow() {
+        var helmet = new ItemStack(ModItems.AWAKENED_SUPREMIUM_HELMET.get());
+        var plain = AugmentingTableView.framing(new ItemStack(net.minecraft.world.item.Items.DIAMOND_HELMET), net.minecraft.world.entity.EquipmentSlot.HEAD);
+        assertNotEquals(plain, AugmentingTableView.framing(helmet, net.minecraft.world.entity.EquipmentSlot.HEAD));
+        for (var option : List.of(ModConfigs.WORN_ARMOR_HORNS, ModConfigs.WORN_ARMOR_CHANGES_ENABLED))
+            TestConfig.with(option, false, () ->
+                    assertEquals(plain, AugmentingTableView.framing(helmet, net.minecraft.world.entity.EquipmentSlot.HEAD), "as any helmet with no horns"));
+        assertEquals(plain, AugmentingTableView.framing(new ItemStack(ModItems.SUPREMIUM_HELMET.get()), net.minecraft.world.entity.EquipmentSlot.HEAD));
     }
 
     @Test

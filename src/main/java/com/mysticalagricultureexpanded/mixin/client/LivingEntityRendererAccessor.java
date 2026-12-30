@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 import java.util.List;
 
-/** A renderer's layers, which vanilla keeps protected; for {@code ShoulderPlateLayer}, to find the armor layer. */
+/** A renderer's layers, which vanilla keeps protected; for {@code ArmorPieceLayer}, to find the armor layer. */
 @Mixin(LivingEntityRenderer.class)
 public interface LivingEntityRendererAccessor {
     @Accessor("layers")

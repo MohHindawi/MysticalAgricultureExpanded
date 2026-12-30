@@ -2,6 +2,7 @@ package com.mysticalagricultureexpanded.client;
 
 import com.blakebr0.mysticalagriculture.init.ModItems;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mysticalagricultureexpanded.client.ArmorPieceSubmits.Submit;
 import com.mysticalagricultureexpanded.config.ModConfigs;
 import com.mysticalagricultureexpanded.testing.TestConfig;
 import com.mysticalagricultureexpanded.testing.TestItems;
@@ -9,13 +10,10 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
@@ -26,20 +24,16 @@ import org.joml.Vector3f;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.Proxy;
-import java.util.ArrayList;
 import java.util.List;
 
+import static com.mysticalagricultureexpanded.client.ArmorPieceSubmits.LIGHT;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** What the shoulder plate layer draws, and where: on the worn Awakened Supremium chestplate only, following the arms. */
 class ShoulderPlateLayerTest {
-    private static final int LIGHT = 0xF000F0;
     private static final int OUTLINE = 0x123456;
-
-    private record Submit(int order, ModelPart part, RenderType type, int light, int overlay, int outline, Matrix4f pose) { }
 
     @BeforeAll
     static void setUp() {
@@ -97,8 +91,8 @@ class ShoulderPlateLayerTest {
     void eachPlateSitsOnItsArmsPivot() {
         var submits = new Layer().submit(state(chestplate()));
         // the armor's arms pivot at x -5 and 5, y 2, in pixels
-        assertEquals(new Vector3f(-5, 2, 0), origin(submits.get(0)));
-        assertEquals(new Vector3f(5, 2, 0), origin(submits.get(1)));
+        assertEquals(new Vector3f(-5, 2, 0), submits.get(0).origin());
+        assertEquals(new Vector3f(5, 2, 0), submits.get(1).origin());
     }
 
     @Test
@@ -130,10 +124,6 @@ class ShoulderPlateLayerTest {
         assertEquals(ArmorModelSet.class, HumanoidArmorLayer.class.getDeclaredField("modelSet").getType());
     }
 
-    private static Vector3f origin(Submit submit) {
-        return submit.pose().getTranslation(new Vector3f()).mul(16);
-    }
-
     private static Matrix4f arm(HumanoidModel<?> chest, ModelPart arm) {
         var pose = new PoseStack();
         chest.root().translateAndRotate(pose);
@@ -161,25 +151,7 @@ class ShoulderPlateLayerTest {
                 new ShoulderPlateLayer<>(() -> this.chest, this.chest, this.plates);
 
         List<Submit> submit(HumanoidRenderState state) {
-            var submits = new ArrayList<Submit>();
-            var collector = (SubmitNodeCollector) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] { SubmitNodeCollector.class },
-                    (proxy, method, args) -> {
-                        if (!method.getName().equals("order"))
-                            throw new AssertionError("unexpected " + method);
-                        int order = (int) args[0];
-                        return Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] { OrderedSubmitNodeCollector.class },
-                                (p, m, a) -> {
-                                    if (!m.getName().equals("submitModelPart") || a.length != 11)
-                                        throw new AssertionError("unexpected " + m);
-                                    submits.add(new Submit(order, (ModelPart) a[0], (RenderType) a[2], (int) a[3], (int) a[4], (int) a[10],
-                                            new Matrix4f(((PoseStack) a[1]).last().pose())));
-                                    return null;
-                                });
-                    });
-            var pose = new PoseStack();
-            this.layer.submit(pose, collector, LIGHT, state, 0, 0);
-            assertTrue(pose.isEmpty(), "pose stack left as it was");
-            return submits;
+            return ArmorPieceSubmits.of(this.layer, state);
         }
     }
 }

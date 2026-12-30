@@ -262,10 +262,13 @@ public final class AugmentingTableView {
         return Component.literal("  ").append(augment.getDisplayName().withColor(augmentColor(augment)));
     }
 
-    /** How a piece worn in {@code slot} is framed: its middle in the middle, and as large as fits. */
-    static WornFraming framing(EquipmentSlot slot) {
+    /**
+     * How {@code stack}, worn in {@code slot}, is framed: its middle in the middle, and as large as fits. A helmet with
+     * horns is framed lower and smaller, so they fit too.
+     */
+    static WornFraming framing(ItemStack stack, EquipmentSlot slot) {
         return switch (slot) {
-            case HEAD -> new WornFraming(1.75F, 52.0F);
+            case HEAD -> HelmetHornLayer.shows(stack) ? new WornFraming(1.875F, 46.0F) : new WornFraming(1.75F, 52.0F);
             case CHEST -> new WornFraming(1.125F, 40.0F);
             case LEGS -> new WornFraming(0.5F, 44.0F);
             default -> new WornFraming(0.19F, 60.0F);
@@ -401,7 +404,7 @@ public final class AugmentingTableView {
             gfx.submitPictureInPictureRenderState(new SpinningItemRenderState(stack.copy(), angle, left + SHOWCASE_X, top + SHOWCASE_Y, SHOWCASE_SIZE, gfx.peekScissorStack()));
             return;
         }
-        var framing = framing(worn);
+        var framing = framing(stack, worn);
         var box = new ScreenRectangle(left + SHOWCASE_X, top + SHOWCASE_Y, SHOWCASE_SIZE, SHOWCASE_SIZE);
         gfx.submitPictureInPictureRenderState(new WornArmorRenderState(stack.copy(), worn, angle, framing.scale(), framing.focus(), box, gfx.peekScissorStack()));
     }

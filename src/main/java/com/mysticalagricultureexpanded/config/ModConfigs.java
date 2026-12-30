@@ -88,6 +88,7 @@ public final class ModConfigs {
     public static final ModConfigSpec.BooleanValue WATERING_CAN_EMPTY_MESSAGE;
     public static final ModConfigSpec.BooleanValue WORN_ARMOR_CHANGES_ENABLED;
     public static final ModConfigSpec.BooleanValue WORN_ARMOR_SHOULDER_PLATES;
+    public static final ModConfigSpec.BooleanValue WORN_ARMOR_HORNS;
 
     /** Config values of one Dense Growth Accelerator tier. */
     public record DenseAcceleratorTierConfig(ModConfigSpec.BooleanValue enabled, ModConfigSpec.IntValue range) { }
@@ -382,6 +383,11 @@ public final class ModConfigs {
                 .comment("Gives the Awakened Supremium chestplate raised, layered shoulder plates, as on its item, on players,",
                         "mannequins, armor stands and mobs. Not on babies or small armor stands. When off, it looks as in MA.")
                 .define("awakenedSupremiumShoulderPlates", true);
+        WORN_ARMOR_HORNS = common
+                .comment("Gives the Awakened Supremium helmet a pair of twisted, ringed horns rising from its temples, as on its",
+                        "item, each with a smaller horn branching back from under it, on players, mannequins, armor stands and",
+                        "mobs. Not on babies or small armor stands. When off, it looks as in MA.")
+                .define("awakenedSupremiumHorns", true);
         common.pop();
 
         COMMON = common.build();
@@ -658,6 +664,11 @@ public final class ModConfigs {
     /** Whether the worn Awakened Supremium chestplate has shoulder plates (see {@code ShoulderPlateLayer}). */
     public static boolean awakenedSupremiumShoulderPlates() {
         return WORN_ARMOR_CHANGES_ENABLED.get() && WORN_ARMOR_SHOULDER_PLATES.get();
+    }
+
+    /** Whether the worn Awakened Supremium helmet has horns (see {@code HelmetHornLayer}). */
+    public static boolean awakenedSupremiumHorns() {
+        return WORN_ARMOR_CHANGES_ENABLED.get() && WORN_ARMOR_HORNS.get();
     }
 
     public static boolean isAgradditionsInstalled() {

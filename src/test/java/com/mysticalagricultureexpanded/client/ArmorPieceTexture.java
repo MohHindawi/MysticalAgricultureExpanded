@@ -10,28 +10,38 @@ import java.util.Random;
 import java.util.TreeSet;
 
 /**
- * Paints the shoulder plates' texture, {@link ShoulderPlates#TEXTURE}: each box's patch in shades of MA's own worn
- * Awakened Supremium armor, the box's {@link ShoulderPlateShape.Box#shade() shade} with some noise and, on its sides,
- * MA's scattered bright flecks. The shipped texture is this painting (see {@link ShoulderPlateTextureTest}).
+ * Paints the textures of the pieces this mod adds to worn armor: each box's patch in shades of MA's own worn Awakened
+ * Supremium armor, the box's {@link ArmorPieces.Box#shade() shade} with some noise and, on its sides, MA's scattered
+ * bright flecks. The shipped textures are these paintings (see {@link ArmorPieceTextureTest}).
  */
-final class ShoulderPlateTexture {
-    /** MA's worn Awakened Supremium armor, whose colours the plates use. */
+enum ArmorPieceTexture {
+    SHOULDER_PLATES(ShoulderPlateShape.get(), 61, "assets/mysticalagricultureexpanded/textures/entity/awakened_supremium_shoulder_plates.png"),
+    HORNS(HelmetHornShape.get(), 67, "assets/mysticalagricultureexpanded/textures/entity/awakened_supremium_horns.png");
+
+    /** MA's worn Awakened Supremium armor, whose colours the pieces use. */
     static final Identifier ARMOR = Identifier.parse("mysticalagriculture:entity/equipment/humanoid/awakened_supremium");
     private static final int SHADES = 7;
-    private static final long SEED = 61;
     private static final double NOISE = 1.1;
     private static final double FLECKS = 0.12;
 
-    private ShoulderPlateTexture() { }
+    final ArmorPieces.Shape shape;
+    private final long seed;
+    /** Where the texture is shipped, under the resources. */
+    final String shipped;
 
-    static BufferedImage paint() {
-        var shape = ShoulderPlateShape.get();
+    ArmorPieceTexture(ArmorPieces.Shape shape, long seed, String shipped) {
+        this.shape = shape;
+        this.seed = seed;
+        this.shipped = shipped;
+    }
+
+    BufferedImage paint() {
         var ramp = ramp(DocCanvas.texture(ARMOR));
-        var image = new BufferedImage(ShoulderPlateShape.TEXTURE_WIDTH, shape.textureHeight(), BufferedImage.TYPE_INT_ARGB);
-        var boxes = shape.boxes();
+        var image = new BufferedImage(this.shape.textureWidth(), this.shape.textureHeight(), BufferedImage.TYPE_INT_ARGB);
+        var boxes = this.shape.boxes();
         for (int k = 0; k < boxes.size(); k++) {
             var box = boxes.get(k);
-            var random = new Random(SEED + k);
+            var random = new Random(this.seed + k);
             for (int j = 0; j < box.textureHeight(); j++)
                 for (int i = 0; i < box.textureWidth(); i++) {
                     double shade = box.shade() + (random.nextDouble() - 0.5) * NOISE;

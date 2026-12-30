@@ -65,6 +65,7 @@ and its players the same file. Every value is commented and range-checked in the
 | `WateringCans.emptyCanMessage` | `true` | Using an empty can, on a plant, a block or the air, says "Fill the <can> at a water source first" above the hotbar. MA says nothing. The server's config decides |
 | `WornArmor.enabled` | `true` | Master switch for the [changes to how MA's armor looks worn](performance-and-behavior-changes.md#worn-armor). Off = worn armor looks exactly as in MA. Only changes how armor looks, so each player's config decides |
 | `WornArmor.awakenedSupremiumShoulderPlates` | `true` | The worn Awakened Supremium chestplate gets raised, layered shoulder plates, as on its item, on players, mannequins, armor stands and mobs. Not on babies or small armor stands. Off = it looks as in MA. Each player's config decides |
+| `WornArmor.awakenedSupremiumHorns` | `true` | The worn Awakened Supremium helmet gets a twisted, ringed horn rising from each temple and sweeping back, with a smaller horn branching back from under it, as on its item, on players, mannequins, armor stands and mobs. Not on babies or small armor stands. Off = it looks as in MA. Each player's config decides |
 
 ## Turning features off
 

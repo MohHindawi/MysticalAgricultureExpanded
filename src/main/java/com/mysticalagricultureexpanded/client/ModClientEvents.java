@@ -28,11 +28,13 @@ public final class ModClientEvents {
     @SubscribeEvent
     public void onRegisterLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(ShoulderPlates.LAYER, ShoulderPlates::createLayer);
+        event.registerLayerDefinition(HelmetHorns.LAYER, HelmetHorns::createLayer);
     }
 
     @SubscribeEvent
     public void onAddLayers(EntityRenderersEvent.AddLayers event) {
         ShoulderPlateLayer.addTo(event);
+        HelmetHornLayer.addTo(event);
     }
 
     @SubscribeEvent
