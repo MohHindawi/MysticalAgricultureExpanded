@@ -253,9 +253,11 @@ first armor piece), even if it's the lower. Now the higher one works, wherever i
 
 ![Awakened Supremium leggings worn by Steve, from the front and the side. In Mystical Agriculture they are plain boxes, as on any armor. In MA: Expanded they are orange plate: three lames round each thigh, each tucked under the one above, a raised knee ring with a ridged plate and a fan over its outside, a ridged shin plate, a hem, and a belted waist](docs/images/awakened-supremium-leggings.png)
 
+![Awakened Supremium boots worn by Steve, from the front and the side. In Mystical Agriculture they are plain boxes, as on any armor. In MA: Expanded they are ringed orange boots: walls with cut corners under a flared cuff, two raised rings down the shin, a fan with a boss over the outside of the ankle, a ridged toe cap, a sole standing out round the foot, and a heel](docs/images/awakened-supremium-boots.png)
+
 Worn, MA's armor looks like vanilla's. The Awakened Supremium chestplate is now a mail shirt with the raised shoulder
-plates its item shows, the helmet a ringed helm with its twisted horns, and the leggings plate with lames and knee and
-shin plates, on players, mobs and armor stands. Only the look changes.
+plates its item shows, the helmet a ringed helm with its twisted horns, the leggings plate with lames and knee and
+shin plates, and the boots ringed, with a flared cuff and a toe cap, on players, mobs and armor stands. Only the look changes.
 
 ## [Bug fixes](docs/performance-and-behavior-changes.md#bug-fixes)
 
@@ -364,6 +366,7 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 	awakenedSupremiumRingedHelmet = true
 	awakenedSupremiumChainmailChestplate = true
 	awakenedSupremiumPlatedLeggings = true
+	awakenedSupremiumRingedBoots = true
 ```
 
 Disabled features lose their recipes and are hidden from the creative tab and JEI; placed blocks stay but stop

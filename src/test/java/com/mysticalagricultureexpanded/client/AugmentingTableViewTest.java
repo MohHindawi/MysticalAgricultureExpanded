@@ -284,13 +284,13 @@ class AugmentingTableViewTest {
 
     @Test
     void eachArmorPieceIsCentredInTheShowcaseAndStaysInsideItAsItTurns() {
-        // the reshaped Awakened Supremium helmet and chestplate with the horns and shoulder plates, and leggings, measured off their models
+        // the reshaped Awakened Supremium helmet and chestplate with the horns and shoulder plates, leggings and boots, measured off their models
         var pieces = List.of(
                 new Extent(net.minecraft.world.item.Items.DIAMOND_HELMET, net.minecraft.world.entity.EquipmentSlot.HEAD, (float) Math.hypot(5, 5) / 16, 23 / 16F, 33 / 16F),
                 reach(ModItems.AWAKENED_SUPREMIUM_HELMET.get(), net.minecraft.world.entity.EquipmentSlot.HEAD, helmetFaces(true)),
                 reach(ModItems.AWAKENED_SUPREMIUM_CHESTPLATE.get(), net.minecraft.world.entity.EquipmentSlot.CHEST, chestplateFaces(true)),
                 reach(ModItems.AWAKENED_SUPREMIUM_LEGGINGS.get(), net.minecraft.world.entity.EquipmentSlot.LEGS, leggingsFaces()),
-                new Extent(ModItems.AWAKENED_SUPREMIUM_BOOTS.get(), net.minecraft.world.entity.EquipmentSlot.FEET, (float) Math.hypot(5, 3) / 16, -1 / 16F, 7 / 16F));
+                reach(ModItems.AWAKENED_SUPREMIUM_BOOTS.get(), net.minecraft.world.entity.EquipmentSlot.FEET, bootsFaces()));
         // and the reshaped helmet without its horns, and chestplate without its shoulder plates
         TestConfig.with(ModConfigs.WORN_ARMOR_HORNS, false, () -> assertFits(reach(ModItems.AWAKENED_SUPREMIUM_HELMET.get(), net.minecraft.world.entity.EquipmentSlot.HEAD, helmetFaces(false))));
         TestConfig.with(ModConfigs.WORN_ARMOR_SHOULDER_PLATES, false, () -> assertFits(reach(ModItems.AWAKENED_SUPREMIUM_CHESTPLATE.get(), net.minecraft.world.entity.EquipmentSlot.CHEST, chestplateFaces(false))));
@@ -300,6 +300,8 @@ class AugmentingTableViewTest {
         TestConfig.with(ModConfigs.WORN_ARMOR_CHANGES_ENABLED, false, () -> assertFits(new Extent(ModItems.AWAKENED_SUPREMIUM_CHESTPLATE.get(), net.minecraft.world.entity.EquipmentSlot.CHEST, (float) Math.hypot(9, 3) / 16, 11 / 16F, 25 / 16F)));
         // and MA's leggings, their legs reaching 4.5 px out and 2.5 px forward, from 0.5 px below the feet to the waist
         TestConfig.with(ModConfigs.WORN_ARMOR_PLATED_LEGGINGS, false, () -> assertFits(new Extent(ModItems.AWAKENED_SUPREMIUM_LEGGINGS.get(), net.minecraft.world.entity.EquipmentSlot.LEGS, (float) Math.hypot(4.5, 2.5) / 16, -0.5F / 16, 16 / 16F)));
+        // and MA's boots, their legs reaching 5 px out and 3 px forward, from 1 px below the feet
+        TestConfig.with(ModConfigs.WORN_ARMOR_RINGED_BOOTS, false, () -> assertFits(new Extent(ModItems.AWAKENED_SUPREMIUM_BOOTS.get(), net.minecraft.world.entity.EquipmentSlot.FEET, (float) Math.hypot(5, 3) / 16, -1 / 16F, 7 / 16F)));
         pieces.forEach(AugmentingTableViewTest::assertFits);
     }
 
@@ -360,6 +362,14 @@ class AugmentingTableViewTest {
         return faces;
     }
 
+    /** The reshaped boots, on a body standing upright, its legs' joints at x -1.9 and 1.9, y 12. */
+    private static List<org.joml.Vector3f[]> bootsFaces() {
+        var boots = RingedBoots.createLayer().bakeRoot();
+        var faces = new ArrayList<>(ArmorPieceGeometry.faces(boots.getChild(RingedBoots.RIGHT_BOOT), -1.9F, 12, 0));
+        faces.addAll(ArmorPieceGeometry.faces(boots.getChild(RingedBoots.LEFT_BOOT), 1.9F, 12, 0));
+        return faces;
+    }
+
     @Test
     void theAwakenedSupremiumHelmetIsFramedForItsHornsAndReshapeOnlyWhenTheyShow() {
         var helmet = new ItemStack(ModItems.AWAKENED_SUPREMIUM_HELMET.get());
@@ -389,6 +399,17 @@ class AugmentingTableViewTest {
         TestConfig.with(ModConfigs.WORN_ARMOR_PLATED_LEGGINGS, false, () -> assertEquals(plain, AugmentingTableView.framing(leggings, legs), "MA's leggings"));
         TestConfig.with(ModConfigs.WORN_ARMOR_CHANGES_ENABLED, false, () -> assertEquals(plain, AugmentingTableView.framing(leggings, legs), "MA's leggings"));
         assertEquals(plain, AugmentingTableView.framing(new ItemStack(ModItems.SUPREMIUM_LEGGINGS.get()), legs));
+    }
+
+    @Test
+    void theAwakenedSupremiumBootsAreFramedForTheirReshapeOnlyWhenReshaped() {
+        var boots = new ItemStack(ModItems.AWAKENED_SUPREMIUM_BOOTS.get());
+        var feet = net.minecraft.world.entity.EquipmentSlot.FEET;
+        var plain = AugmentingTableView.framing(new ItemStack(net.minecraft.world.item.Items.DIAMOND_BOOTS), feet);
+        assertNotEquals(plain, AugmentingTableView.framing(boots, feet));
+        TestConfig.with(ModConfigs.WORN_ARMOR_RINGED_BOOTS, false, () -> assertEquals(plain, AugmentingTableView.framing(boots, feet), "MA's boots"));
+        TestConfig.with(ModConfigs.WORN_ARMOR_CHANGES_ENABLED, false, () -> assertEquals(plain, AugmentingTableView.framing(boots, feet), "MA's boots"));
+        assertEquals(plain, AugmentingTableView.framing(new ItemStack(ModItems.SUPREMIUM_BOOTS.get()), feet));
     }
 
     @Test

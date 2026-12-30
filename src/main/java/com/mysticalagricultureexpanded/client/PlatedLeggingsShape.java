@@ -5,6 +5,10 @@ import com.mysticalagricultureexpanded.client.ArmorPieces.Piece;
 
 import java.util.List;
 
+import static com.mysticalagricultureexpanded.client.LegLayers.INNER;
+import static com.mysticalagricultureexpanded.client.LegLayers.layer;
+import static com.mysticalagricultureexpanded.client.LegLayers.walls;
+
 /**
  * The shape of the reshaped Awakened Supremium leggings: plate over the legs, built up from small parts as the helmet
  * and chestplate are. It replaces MA's leggings boxes.
@@ -12,24 +16,25 @@ import java.util.List;
  * The right leg, in its leg's space (pixels, +y down, the face towards -z, its outside at -x; the leg spans x -2..2,
  * y 0..12, z -2..2 round its hip joint, and x 1.9 is the middle between the legs): a narrower top up into the hips,
  * walls over the thigh under three lames, each tucked under the one above with a rolled lower edge, a raised ring at
- * the knee with a ridged plate over its front and a fan over its outside, and narrower walls over the shin, inside MA's
- * boots, with a ridged plate down its front and a hem. Each leg's walls stop at the middle, so the legs' fronts and
- * backs meet edge to edge; a strip set back from them covers the leg's inside beyond. The left leg is its mirror image.
+ * the knee with a ridged plate over its front and a fan over its outside, and narrower walls over the shin, inside the
+ * boots (MA's or the reshaped ones), with a ridged plate down its front and a hem. Each leg's walls stop at the middle,
+ * so the legs' fronts and backs meet edge to edge; a strip set back from them covers the leg's inside beyond. The left
+ * leg is its mirror image.
  * <p>
  * The waist, in the body's space (the torso spans x -4..4, y 0..12, z -2..2): walls round the hips, a belt and its
  * buckle, inside MA's and the game's chestplates. It's drawn only when the reshaped chestplate isn't, as that one's hem
  * covers it (see {@link PlatedLeggingsLayer}).
  * <p>
  * No two faces are in one plane, with each other, the wearer, its pants and jacket, the rest of the reshaped set, or
- * MA's boots, so none flicker. Its boxes and their shades are as {@link ArmorPieces} describes.
+ * the boots, MA's or the reshaped ones, so none flicker. Its boxes and their shades are as {@link ArmorPieces} describes.
  */
 public final class PlatedLeggingsShape implements ArmorPieces.Shape {
     public static final int TEXTURE_WIDTH = 128;
-    /** Where each leg's walls stop towards the other leg, and the strip over its inside beyond: how far in, and its half-depth. */
-    static final double INNER = 1.9, INNER_STRIP = 2.45, INNER_STRIP_Z = 2.4;
+    /** The strip over each leg's inside beyond the middle, where its walls stop: how far in, and its half-depth. */
+    static final double INNER_STRIP = 2.45, INNER_STRIP_Z = 2.4;
     /** The thigh's walls: their outside, half-depth, corner cut, top (under the chestplate's hem) and bottom (in the knee ring). */
     static final double OUT = -2.65, RZ = 2.6, CUT = 0.3, TOP = 1.2, THIGH_BOTTOM = 5.9;
-    /** The shin's walls, inside MA's boots (x and z ±2.9 from leg y 6): their outside, half-depth, corner cut, top and bottom. */
+    /** The shin's walls, inside the boots (MA's are x and z ±2.9 from leg y 6): their outside, half-depth, corner cut, top and bottom. */
     static final double SHIN_OUT = -2.5, SHIN_RZ = 2.5, SHIN_CUT = 0.2, SHIN_TOP = 5.6, BOTTOM = 10.25;
     /** The knee ring's top and bottom. */
     private static final double KNEE_TOP = 4.3, KNEE_BOTTOM = 6.0;
@@ -38,8 +43,6 @@ public final class PlatedLeggingsShape implements ArmorPieces.Shape {
      * aren't in one plane.
      */
     private static final double[] LAME_ENDS = { 1.84, 1.58, 1.45 }, EDGE_ENDS = { 1.71, 1.71, 1.66 };
-    /** How far a layer's second box is inset top and bottom, and how much shorter its first is towards the other leg. */
-    private static final double INSET = 0.06, END_SHORT = 0.08;
 
     private static final PlatedLeggingsShape INSTANCE = new PlatedLeggingsShape();
 
@@ -122,23 +125,5 @@ public final class PlatedLeggingsShape implements ArmorPieces.Shape {
         builder.box(leg, -0.6, 3.8, -RZ - 0.9, -0.2, 5.6, -RZ - 0.6, 5.8);
         builder.box(leg, OUT - 0.7, 4.0, -1.3, OUT - 0.3, 5.6, 1.3, 4.5);
         builder.box(leg, OUT - 0.9, 4.5, -0.7, OUT - 0.6, 5.1, 0.7, 5.7);
-    }
-
-    /**
-     * Walls round the leg from y0 to y1, as {@link ArmorPieces.Builder#layer} but open towards the other leg: their
-     * outside at {@code out} with its corners cut by {@code cut}, half-depth rz, reaching in to the middle.
-     */
-    private static void walls(ArmorPieces.Builder builder, Piece leg, double y0, double y1, double out, double rz, double cut, double shade) {
-        builder.box(leg, out, y0, -rz + cut, INNER, y1, rz - cut, shade);
-        builder.box(leg, out + cut, y0 + INSET, -rz, INNER, y1 - INSET, rz, shade - 0.15);
-    }
-
-    /**
-     * A raised layer round the leg, as {@link #walls} but stopping short of the middle at {@code end}, its first box a
-     * little shorter, so the two boxes' ends aren't in one plane.
-     */
-    private static void layer(ArmorPieces.Builder builder, Piece leg, double y0, double y1, double out, double rz, double cut, double end, double shade) {
-        builder.box(leg, out, y0, -rz + cut, end - END_SHORT, y1, rz - cut, shade);
-        builder.box(leg, out + cut, y0 + INSET, -rz, end, y1 - INSET, rz, shade - 0.15);
     }
 }

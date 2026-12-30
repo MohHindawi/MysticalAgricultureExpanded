@@ -90,11 +90,11 @@ class PlatedLeggingsLayerTest {
         TestConfig.with(ModConfigs.WORN_ARMOR_CHANGES_ENABLED, false, () -> assertEquals(0, new Layer().submit(state(leggings(), ItemStack.EMPTY)).size()));
         TestConfig.with(ModConfigs.WORN_ARMOR_PLATED_LEGGINGS, false, () -> assertEquals(0, new Layer().submit(state(leggings(), ItemStack.EMPTY)).size()));
         for (var other : List.of(ModConfigs.WORN_ARMOR_HORNS, ModConfigs.WORN_ARMOR_SHOULDER_PLATES, ModConfigs.WORN_ARMOR_RINGED_HELMET,
-                ModConfigs.WORN_ARMOR_CHAINMAIL_CHESTPLATE))
+                ModConfigs.WORN_ARMOR_CHAINMAIL_CHESTPLATE, ModConfigs.WORN_ARMOR_RINGED_BOOTS))
             TestConfig.with(other, false, () -> assertEquals(3, new Layer().submit(state(leggings(), ItemStack.EMPTY)).size()));
         TestConfig.with(ModConfigs.WORN_ARMOR_PLATED_LEGGINGS, false, () -> assertTrue(ModConfigs.awakenedSupremiumHorns()
                 && ModConfigs.awakenedSupremiumShoulderPlates() && ModConfigs.awakenedSupremiumRingedHelmet()
-                && ModConfigs.awakenedSupremiumChainmailChestplate()));
+                && ModConfigs.awakenedSupremiumChainmailChestplate() && ModConfigs.awakenedSupremiumRingedBoots()));
     }
 
     @Test

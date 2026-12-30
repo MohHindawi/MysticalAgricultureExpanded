@@ -19,7 +19,8 @@ enum ArmorPieceTexture {
     HORNS(HelmetHornShape.get(), 67, "assets/mysticalagricultureexpanded/textures/entity/awakened_supremium_horns.png"),
     HELMET(RingedHelmetShape.get(), 71, "assets/mysticalagricultureexpanded/textures/entity/awakened_supremium_helmet.png"),
     CHESTPLATE(ChainmailChestplateShape.get(), 73, "assets/mysticalagricultureexpanded/textures/entity/awakened_supremium_chestplate.png"),
-    LEGGINGS(PlatedLeggingsShape.get(), 79, "assets/mysticalagricultureexpanded/textures/entity/awakened_supremium_leggings.png");
+    LEGGINGS(PlatedLeggingsShape.get(), 79, "assets/mysticalagricultureexpanded/textures/entity/awakened_supremium_leggings.png"),
+    BOOTS(RingedBootsShape.get(), 83, "assets/mysticalagricultureexpanded/textures/entity/awakened_supremium_boots.png");
 
     /** MA's worn Awakened Supremium armor, whose colours the pieces use. */
     static final Identifier ARMOR = Identifier.parse("mysticalagriculture:entity/equipment/humanoid/awakened_supremium");

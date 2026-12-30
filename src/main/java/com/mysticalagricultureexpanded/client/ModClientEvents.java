@@ -32,6 +32,7 @@ public final class ModClientEvents {
         event.registerLayerDefinition(RingedHelmet.LAYER, RingedHelmet::createLayer);
         event.registerLayerDefinition(ChainmailChestplate.LAYER, ChainmailChestplate::createLayer);
         event.registerLayerDefinition(PlatedLeggings.LAYER, PlatedLeggings::createLayer);
+        event.registerLayerDefinition(RingedBoots.LAYER, RingedBoots::createLayer);
     }
 
     @SubscribeEvent
@@ -40,6 +41,7 @@ public final class ModClientEvents {
         RingedHelmetLayer.addTo(event);
         ChainmailChestplateLayer.addTo(event);
         PlatedLeggingsLayer.addTo(event);
+        RingedBootsLayer.addTo(event);
         HelmetHornLayer.addTo(event);
     }
 

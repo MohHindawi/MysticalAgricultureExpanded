@@ -92,6 +92,7 @@ public final class ModConfigs {
     public static final ModConfigSpec.BooleanValue WORN_ARMOR_RINGED_HELMET;
     public static final ModConfigSpec.BooleanValue WORN_ARMOR_CHAINMAIL_CHESTPLATE;
     public static final ModConfigSpec.BooleanValue WORN_ARMOR_PLATED_LEGGINGS;
+    public static final ModConfigSpec.BooleanValue WORN_ARMOR_RINGED_BOOTS;
 
     /** Config values of one Dense Growth Accelerator tier. */
     public record DenseAcceleratorTierConfig(ModConfigSpec.BooleanValue enabled, ModConfigSpec.IntValue range) { }
@@ -408,6 +409,12 @@ public final class ModConfigs {
                         "that the reshaped chestplate's hem covers. On players, mannequins, armor stands and mobs; not on babies or",
                         "small armor stands. Its trims don't show. When off, it looks as in MA.")
                 .define("awakenedSupremiumPlatedLeggings", true);
+        WORN_ARMOR_RINGED_BOOTS = common
+                .comment("Reshapes the Awakened Supremium boots from small parts: walls with cut corners under a flared cuff, two",
+                        "raised rings down the shin, a fan with a boss over the ankle, a ridged toe cap, a sole standing out round",
+                        "the foot and a heel. On players, mannequins, armor stands and mobs; not on babies or small armor stands. Its",
+                        "trims don't show. When off, it looks as in MA.")
+                .define("awakenedSupremiumRingedBoots", true);
         common.pop();
 
         COMMON = common.build();
@@ -699,6 +706,11 @@ public final class ModConfigs {
     /** Whether the worn Awakened Supremium leggings are drawn reshaped (see {@code PlatedLeggingsLayer}). */
     public static boolean awakenedSupremiumPlatedLeggings() {
         return WORN_ARMOR_CHANGES_ENABLED.get() && WORN_ARMOR_PLATED_LEGGINGS.get();
+    }
+
+    /** Whether the worn Awakened Supremium boots are drawn reshaped (see {@code RingedBootsLayer}). */
+    public static boolean awakenedSupremiumRingedBoots() {
+        return WORN_ARMOR_CHANGES_ENABLED.get() && WORN_ARMOR_RINGED_BOOTS.get();
     }
 
     /** Whether the worn Awakened Supremium helmet has horns (see {@code HelmetHornLayer}). */

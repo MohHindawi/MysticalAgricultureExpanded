@@ -66,10 +66,12 @@ class RingedHelmetLayerTest {
         TestConfig.with(ModConfigs.WORN_ARMOR_CHANGES_ENABLED, false, () -> assertEquals(0, new Layer().submit(state(helmet())).size()));
         TestConfig.with(ModConfigs.WORN_ARMOR_RINGED_HELMET, false, () -> assertEquals(0, new Layer().submit(state(helmet())).size()));
         // and each of the other switches leaves it alone, as its switch leaves them
-        for (var other : List.of(ModConfigs.WORN_ARMOR_HORNS, ModConfigs.WORN_ARMOR_SHOULDER_PLATES, ModConfigs.WORN_ARMOR_CHAINMAIL_CHESTPLATE))
+        for (var other : List.of(ModConfigs.WORN_ARMOR_HORNS, ModConfigs.WORN_ARMOR_SHOULDER_PLATES, ModConfigs.WORN_ARMOR_CHAINMAIL_CHESTPLATE,
+                ModConfigs.WORN_ARMOR_PLATED_LEGGINGS, ModConfigs.WORN_ARMOR_RINGED_BOOTS))
             TestConfig.with(other, false, () -> assertEquals(1, new Layer().submit(state(helmet())).size()));
         TestConfig.with(ModConfigs.WORN_ARMOR_RINGED_HELMET, false, () -> assertTrue(ModConfigs.awakenedSupremiumHorns()
-                && ModConfigs.awakenedSupremiumShoulderPlates() && ModConfigs.awakenedSupremiumChainmailChestplate()));
+                && ModConfigs.awakenedSupremiumShoulderPlates() && ModConfigs.awakenedSupremiumChainmailChestplate()
+                && ModConfigs.awakenedSupremiumPlatedLeggings() && ModConfigs.awakenedSupremiumRingedBoots()));
     }
 
     @Test

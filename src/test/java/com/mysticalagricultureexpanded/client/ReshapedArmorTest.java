@@ -7,51 +7,47 @@ import com.mysticalagricultureexpanded.testing.TestItems;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Which of MA's worn armor pieces the armor layer leaves out, because a reshaped one is drawn in its place. */
 class ReshapedArmorTest {
+    private static final List<EquipmentSlot> SLOTS = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+
     @BeforeAll
     static void setUp() {
         TestItems.bind();
     }
 
     @Test
-    void theHelmetChestplateAndLeggingsAreReplacedOnAFullSet() {
+    void everyPieceIsReplacedOnAFullSet() {
         var state = fullSet();
-        assertTrue(ReshapedArmor.replaces(state, EquipmentSlot.HEAD));
-        assertTrue(ReshapedArmor.replaces(state, EquipmentSlot.CHEST));
-        assertTrue(ReshapedArmor.replaces(state, EquipmentSlot.LEGS));
-        // the boots keep MA's look
-        assertFalse(ReshapedArmor.replaces(state, EquipmentSlot.FEET));
+        for (var slot : SLOTS)
+            assertTrue(ReshapedArmor.replaces(state, slot), slot.toString());
+        assertFalse(ReshapedArmor.replaces(state, EquipmentSlot.MAINHAND));
     }
 
     @Test
     void eachIsDrawnAsInMaWhenItsSwitchOrAllWornArmorChangesAreOff() {
         var state = fullSet();
-        TestConfig.with(ModConfigs.WORN_ARMOR_RINGED_HELMET, false, () -> {
-            assertFalse(ReshapedArmor.replaces(state, EquipmentSlot.HEAD));
-            assertTrue(ReshapedArmor.replaces(state, EquipmentSlot.CHEST));
-            assertTrue(ReshapedArmor.replaces(state, EquipmentSlot.LEGS));
-        });
-        TestConfig.with(ModConfigs.WORN_ARMOR_CHAINMAIL_CHESTPLATE, false, () -> {
-            assertTrue(ReshapedArmor.replaces(state, EquipmentSlot.HEAD));
-            assertFalse(ReshapedArmor.replaces(state, EquipmentSlot.CHEST));
-            assertTrue(ReshapedArmor.replaces(state, EquipmentSlot.LEGS));
-        });
-        TestConfig.with(ModConfigs.WORN_ARMOR_PLATED_LEGGINGS, false, () -> {
-            assertTrue(ReshapedArmor.replaces(state, EquipmentSlot.HEAD));
-            assertTrue(ReshapedArmor.replaces(state, EquipmentSlot.CHEST));
-            assertFalse(ReshapedArmor.replaces(state, EquipmentSlot.LEGS));
-        });
+        Map<EquipmentSlot, ModConfigSpec.BooleanValue> switches = Map.of(EquipmentSlot.HEAD, ModConfigs.WORN_ARMOR_RINGED_HELMET,
+                EquipmentSlot.CHEST, ModConfigs.WORN_ARMOR_CHAINMAIL_CHESTPLATE, EquipmentSlot.LEGS, ModConfigs.WORN_ARMOR_PLATED_LEGGINGS,
+                EquipmentSlot.FEET, ModConfigs.WORN_ARMOR_RINGED_BOOTS);
+        switches.forEach((off, option) -> TestConfig.with(option, false, () -> {
+            for (var slot : SLOTS)
+                assertEquals(slot != off, ReshapedArmor.replaces(state, slot), option.getPath() + ", " + slot);
+        }));
         TestConfig.with(ModConfigs.WORN_ARMOR_CHANGES_ENABLED, false, () -> {
-            assertFalse(ReshapedArmor.replaces(state, EquipmentSlot.HEAD));
-            assertFalse(ReshapedArmor.replaces(state, EquipmentSlot.CHEST));
-            assertFalse(ReshapedArmor.replaces(state, EquipmentSlot.LEGS));
+            for (var slot : SLOTS)
+                assertFalse(ReshapedArmor.replaces(state, slot), slot.toString());
         });
     }
 
@@ -61,18 +57,14 @@ class ReshapedArmorTest {
         state.headEquipment = new ItemStack(ModItems.SUPREMIUM_HELMET.get());
         state.chestEquipment = new ItemStack(ModItems.SUPREMIUM_CHESTPLATE.get());
         state.legsEquipment = new ItemStack(ModItems.SUPREMIUM_LEGGINGS.get());
-        assertFalse(ReshapedArmor.replaces(state, EquipmentSlot.HEAD));
-        assertFalse(ReshapedArmor.replaces(state, EquipmentSlot.CHEST));
-        assertFalse(ReshapedArmor.replaces(state, EquipmentSlot.LEGS));
-        var empty = new HumanoidRenderState();
-        assertFalse(ReshapedArmor.replaces(empty, EquipmentSlot.HEAD));
-        assertFalse(ReshapedArmor.replaces(empty, EquipmentSlot.CHEST));
-        assertFalse(ReshapedArmor.replaces(empty, EquipmentSlot.LEGS));
+        state.feetEquipment = new ItemStack(ModItems.SUPREMIUM_BOOTS.get());
         var baby = fullSet();
         baby.isBaby = true;
-        assertFalse(ReshapedArmor.replaces(baby, EquipmentSlot.HEAD));
-        assertFalse(ReshapedArmor.replaces(baby, EquipmentSlot.CHEST));
-        assertFalse(ReshapedArmor.replaces(baby, EquipmentSlot.LEGS));
+        for (var slot : SLOTS) {
+            assertFalse(ReshapedArmor.replaces(state, slot), slot.toString());
+            assertFalse(ReshapedArmor.replaces(new HumanoidRenderState(), slot), slot.toString());
+            assertFalse(ReshapedArmor.replaces(baby, slot), slot.toString());
+        }
     }
 
     private static HumanoidRenderState fullSet() {

@@ -30,14 +30,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Draws the docs' pictures of worn Awakened Supremium armor into {@code docs/images}, from the game's player and armor
- * models, MA's armor texture and this mod's reshaped helmet, chestplate and leggings, shoulder plates and horns. Only run when asked, with
+ * models, MA's armor texture and this mod's reshaped helmet, chestplate, leggings and boots, shoulder plates and horns. Only run when asked, with
  * {@code DOC_IMAGES=true ./gradlew test --tests '*WornArmorImages' --rerun}, since the pictures are checked in.
  */
 @EnabledIfEnvironmentVariable(named = "DOC_IMAGES", matches = "true")
 class WornArmorImages {
-    /** A view's size, in GUI pixels, and how many picture pixels a model pixel takes: more for the leggings, which are shorter. */
+    /** A view's size, in GUI pixels, and how many picture pixels a model pixel takes: more for the leggings and boots, which are shorter. */
     private static final int VIEW_W = 104, VIEW_H = 84, GAP = 6, LABEL = 12;
-    private static final float PER_PIXEL = 15F, LEGS_PER_PIXEL = 19F;
+    private static final float PER_PIXEL = 15F, LEGS_PER_PIXEL = 19F, FEET_PER_PIXEL = 30F;
     /** The two views: from the front and a little above, and from below, both from the wearer's right front. */
     private static final List<View> VIEWS = List.of(new View("Front", 12, 35, 1), new View("From below", -38, 35, 1));
     /** The horns' views: from the front, the side and behind, round the middle of the head and its horns. */
@@ -45,8 +45,11 @@ class WornArmorImages {
             new View("From behind", 12, 145, -4.5F));
     /** The leggings' views: from the front and the side, round the middle of the legs and waist. */
     private static final List<View> LEG_VIEWS = List.of(new View("Front", 10, 35, 17), new View("Side", 6, 90, 17));
+    /** The boots' views: from the front and the side, round the middle of the boots. */
+    private static final List<View> FEET_VIEWS = List.of(new View("Front", 10, 35, 21), new View("Side", 6, 90, 21));
     private static final List<String> UPPER_BODY = List.of("head", "body", "right_arm", "left_arm");
     private static final List<String> LOWER_BODY = List.of("body", "right_leg", "left_leg");
+    private static final List<String> LEGS = List.of("right_leg", "left_leg");
 
     /** A view: turned by {@code pitch} and {@code yaw} round the model's middle at height {@code y} (pixels, +y down). */
     private record View(String name, float pitch, float yaw, float y) { }
@@ -105,13 +108,23 @@ class WornArmorImages {
                 "Plain boxes, as on any armor", "Lames, knee and shin plates, a belt", LEG_VIEWS, Worn.PLATED_LEGGINGS);
     }
 
+    @Test
+    void reshapedBoots() {
+        var state = new HumanoidRenderState();
+        state.feetEquipment = new ItemStack(ModItems.AWAKENED_SUPREMIUM_BOOTS.get());
+        assertTrue(RingedBootsLayer.shows(state), "reshaped by default");
+        assertTrue(ReshapedArmor.replaces(state, EquipmentSlot.FEET), "in place of MA's");
+        draw("awakened-supremium-boots.png", "Awakened Supremium boots", "Worn, they're ringed boots instead of MA's plain boxes",
+                "Plain boxes, as on any armor", "A cuff, rings, an ankle fan, a toe cap", FEET_VIEWS, Worn.RINGED_BOOTS);
+    }
+
     /**
      * What's worn in a picture: the armor piece and the pieces this mod adds to it, on MA's piece or on the reshaped one
      * in its place.
      */
     private enum Worn {
         CHESTPLATE(EquipmentSlot.CHEST, false), CHAINMAIL_CHESTPLATE(EquipmentSlot.CHEST, true), HELMET(EquipmentSlot.HEAD, false),
-        RINGED_HELMET(EquipmentSlot.HEAD, true), PLATED_LEGGINGS(EquipmentSlot.LEGS, true);
+        RINGED_HELMET(EquipmentSlot.HEAD, true), PLATED_LEGGINGS(EquipmentSlot.LEGS, true), RINGED_BOOTS(EquipmentSlot.FEET, true);
 
         final EquipmentSlot slot;
         final boolean reshaped;
@@ -121,9 +134,27 @@ class WornArmorImages {
             this.reshaped = reshaped;
         }
 
-        /** The body parts the picture shows: the upper body, or for leggings the lower. */
+        /** The body parts the picture shows: the upper body, for leggings the lower, or for boots the legs. */
         List<String> parts() {
-            return this.slot == EquipmentSlot.LEGS ? LOWER_BODY : UPPER_BODY;
+            return switch (this.slot) {
+                case LEGS -> LOWER_BODY;
+                case FEET -> LEGS;
+                default -> UPPER_BODY;
+            };
+        }
+
+        /** Whether the picture shows the lower body, whose feet must fit, cut off above. */
+        boolean lower() {
+            return this.slot == EquipmentSlot.LEGS || this.slot == EquipmentSlot.FEET;
+        }
+
+        /** How many picture pixels a model pixel takes. */
+        float perPixel() {
+            return switch (this.slot) {
+                case LEGS -> LEGS_PER_PIXEL;
+                case FEET -> FEET_PER_PIXEL;
+                default -> PER_PIXEL;
+            };
         }
 
         /** MA's texture for the piece. */
@@ -145,6 +176,7 @@ class WornArmorImages {
             return switch (this.slot) {
                 case CHEST -> ArmorPieceTexture.CHESTPLATE;
                 case HEAD -> ArmorPieceTexture.HELMET;
+                case FEET -> ArmorPieceTexture.BOOTS;
                 default -> ArmorPieceTexture.LEGGINGS;
             };
         }
@@ -170,8 +202,8 @@ class WornArmorImages {
                 int x = comparison.x(side) + i * (VIEW_W + GAP), y = comparison.y();
                 canvas.text(view.name(), x + (VIEW_W - DocCanvas.width(view.name())) / 2.0, y, 0xFFAAAAAA, true);
                 var picture = wearer(steve, armor, worn, side == 1 ? new Textures(added, reshaped) : null)
-                        .render(VIEW_W * SCALE, VIEW_H * SCALE, view(view), worn.slot == EquipmentSlot.LEGS ? LEGS_PER_PIXEL : PER_PIXEL, DocModels.Shading.ENTITY);
-                assertTrue(drawnInside(picture, worn.slot == EquipmentSlot.LEGS), view.name() + " fits its view");
+                        .render(VIEW_W * SCALE, VIEW_H * SCALE, view(view), worn.perPixel(), DocModels.Shading.ENTITY);
+                assertTrue(drawnInside(picture, worn.lower()), view.name() + " fits its view");
                 canvas.picture(picture, x, y + LABEL);
             }
         canvas.save(output(file));
@@ -190,6 +222,7 @@ class WornArmorImages {
         var mesh = switch (worn.slot) {
             case CHEST -> meshes.chest();
             case LEGS -> meshes.legs();
+            case FEET -> meshes.feet();
             default -> meshes.head();
         };
         var piece = new HumanoidModel<HumanoidRenderState>(LayerDefinition.create(mesh, 64, 32).bakeRoot());
@@ -201,7 +234,11 @@ class WornArmorImages {
         }
         if (expanded == null)
             return models;
-        if (worn.slot == EquipmentSlot.LEGS) {
+        if (worn.slot == EquipmentSlot.FEET) {
+            var boots = RingedBoots.createLayer().bakeRoot();
+            models.part(boots.getChild(RingedBoots.RIGHT_BOOT), onPart(model, piece.rightLeg), expanded.reshaped());
+            models.part(boots.getChild(RingedBoots.LEFT_BOOT), onPart(model, piece.leftLeg), expanded.reshaped());
+        } else if (worn.slot == EquipmentSlot.LEGS) {
             var leggings = PlatedLeggings.createLayer().bakeRoot();
             models.part(leggings.getChild(PlatedLeggings.WAIST), onPart(model, piece.body), expanded.reshaped());
             models.part(leggings.getChild(PlatedLeggings.RIGHT_LEG), onPart(model, piece.rightLeg), expanded.reshaped());
