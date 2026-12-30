@@ -121,7 +121,10 @@ final class ArmorPieceGeometry {
                 if (a.cube() == b.cube() || a.worn() && b.worn() || a.normal().dot(b.normal()) < PARALLEL
                         || Math.abs(new Vector3f(b.corners()[0]).sub(a.corners()[0]).dot(a.normal())) > APART)
                     continue;
+                // sampled over each face in turn, so a thin overlap at the edge of a big face isn't stepped over
                 var shared = sharedPoint(a, b, solids);
+                if (shared == null)
+                    shared = sharedPoint(b, a, solids);
                 if (shared != null)
                     found.add(a.name() + " and " + b.name() + " at " + shared);
             }
@@ -149,7 +152,7 @@ final class ArmorPieceGeometry {
     }
 
     /** A part made of these boxes, (x0, y0, z0, x1, y1, z1) each. */
-    private static ModelPart boxes(double[]... boxes) {
+    static ModelPart boxes(double[]... boxes) {
         var mesh = new MeshDefinition();
         var cubes = CubeListBuilder.create();
         for (var b : boxes)

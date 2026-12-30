@@ -28,17 +28,18 @@ public final class ShoulderPlateShape implements ArmorPieces.Shape {
      * From the neck out: the plate to the ridge, the ridge (rolled along its top), the plate down the outside of the arm,
      * its flare (rolled), then two lames, each with a rolled flare. {@code bend} turns a strip from the one before (degrees
      * about z), {@code back} starts it that far back under the one before, {@code half} is its half depth front to back,
-     * and a lip raises its front and back edges.
+     * and a lip raises its front and back edges. Each flare is a little deeper or shallower than its strip, so their
+     * front and back faces aren't in one plane where the bend overlaps them.
      */
     private static final Strip[] PROFILE = {
             new Strip(8, 0, 2.8, 3.5, 1.0, 1.4, 22, 4.5, false),
             new Strip(38, 0, 2.2, 3.5, 1.0, 1.4, 32, 4.6, true),
             new Strip(-134, 0, 2.0, 3.5, 1.0, 0, 0, 4.2, false),
-            new Strip(6, 0, 0.6, 3.5, 1.0, 0, 0, 4.5, true),
+            new Strip(6, 0, 0.6, 3.525, 1.0, 0, 0, 4.5, true),
             new Strip(-7, 0.6, 2.0, 3.55, 0.8, 0, 0, 4.0, false),
-            new Strip(8, 0, 0.6, 3.55, 0.8, 0, 0, 4.4, true),
+            new Strip(8, 0, 0.6, 3.575, 0.8, 0, 0, 4.4, true),
             new Strip(-8, 0.6, 2.0, 3.6, 0.8, 0, 0, 3.75, false),
-            new Strip(8, 0, 0.6, 3.6, 0.8, 0, 0, 4.15, true)};
+            new Strip(8, 0, 0.6, 3.575, 0.8, 0, 0, 4.15, true)};
     private static final double START_X = -0.4, START_Y = -3.7, START_TILT = 8;
     private static final double LIP_SHADE = 4.9, ROLL_SHADE = 5.7, SIDE_SHADE = 4.3;
     /**
