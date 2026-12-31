@@ -67,7 +67,7 @@ Changes to existing blocks of Mystical Agriculture and Mystical Automation. Each
 | [Augment stacking](#augment-stacking) | Behavior | MA's augments |
 | [Higher augment works](#higher-augment-works) | Behavior | MA's Strength and Absorption augments |
 | [Watering cans](#watering-cans) | Behavior | MA's watering cans |
-| [Detailed armor](#detailed-armor) | Behavior (off by default) | MA's Awakened Supremium chestplate |
+| [Detailed armor](#detailed-armor) | Behavior (off by default) | MA's Awakened Supremium armor |
 
 ### [Growth Accelerators](docs/growth-accelerator-changes.md)
 
@@ -247,17 +247,17 @@ first armor piece), even if it's the lower. Now the higher one works, wherever i
 
 ### [Detailed armor](docs/performance-and-behavior-changes.md#detailed-armor)
 
-![An Awakened Supremium chestplate worn by Steve, from the front and from below. In Mystical Agriculture it is plain boxes, as on any armor. In MA: Expanded it is an orange mail shirt, rows of links over the torso and arms, with a raised collar, a belt, a ringed hem, a ridged keel down the front, elbow rings and flared cuffs, under the shoulder plates](docs/images/awakened-supremium-chestplate.png)
+> **Off by default.** This changes how MA's armor looks, so it stays off until you turn it on: set `enabled = true`
+> under `[DetailedArmor]`. Each piece can then be turned off on its own.
 
-![An Awakened Supremium helmet worn by Steve, from the front, the side and behind. In Mystical Agriculture it is a plain box, as on any armor. In MA: Expanded it is a ringed orange helm: walls with cut corners under a stepped top, raised rings, a ridged crest from brow to back, a nose guard, cheek guards and a banded neck guard, with the twisted horns rising from it](docs/images/awakened-supremium-helmet.png)
+![MA's Awakened Supremium helmet, chestplate, leggings and boots, top to bottom. In Mystical Agriculture they are plain boxes, as on any armor. In MA: Expanded they are built up from small parts: a ringed helm with twisted horns, a mail shirt with layered shoulder plates, plated leggings with knee and shin guards, and ringed boots with a flared cuff and a toe cap](docs/images/detailed-armor-pieces.png)
 
-![Awakened Supremium leggings worn by Steve, from the front and the side. In Mystical Agriculture they are plain boxes, as on any armor. In MA: Expanded they are orange plate: three lames round each thigh, each tucked under the one above, a raised knee ring with a ridged plate and a fan over its outside, a ridged shin plate, a hem, and a belted waist](docs/images/awakened-supremium-leggings.png)
+![Steve in the whole Awakened Supremium set, from the front and the back. In Mystical Agriculture it is plain boxes, as on any armor. In MA: Expanded it is the ringed helm with its horns, the mail shirt with its shoulder plates, the plated leggings and the ringed boots](docs/images/detailed-armor-set.png)
 
-![Awakened Supremium boots worn by Steve, from the front and the side. In Mystical Agriculture they are plain boxes, as on any armor. In MA: Expanded they are ringed orange boots: walls with cut corners under a flared cuff, two raised rings down the shin, a fan with a boss over the outside of the ankle, a ridged toe cap, a sole standing out round the foot, and a heel](docs/images/awakened-supremium-boots.png)
-
-Worn, MA's armor looks like vanilla's. The Awakened Supremium chestplate is now a mail shirt with the raised shoulder
-plates its item shows, the helmet a ringed helm with its twisted horns, the leggings plate with lames and knee and
-shin plates, and the boots ringed, with a flared cuff and a toe cap, on players, mobs and armor stands. Only the look changes. Off by default: turn it on with `DetailedArmor.enabled`.
+The Awakened Supremium armor gets models as detailed as its items: the helmet is a ringed helm with twisted horns,
+the chestplate a mail shirt with layered shoulder plates, the leggings plate with knee and shin guards, and the boots
+ringed, with a flared cuff and a toe cap. They show on players, mobs and armor stands. Only the look changes, so each
+player's config decides.
 
 ## [Bug fixes](docs/performance-and-behavior-changes.md#bug-fixes)
 

@@ -27,7 +27,7 @@ grow or are harvested.
 | Augment stacking | Behavior | MA's augments | `AugmentStacking.enabled` | [Below](#augment-stacking) |
 | Higher augment works | Behavior | MA's Strength and Absorption augments | `AugmentStacking.highestWins` | [Below](#higher-augment-works) |
 | Watering cans | Behavior | MA's seven watering cans | `WateringCans.enabled`, `showFilled`, `growthParticles`, `particlesOnlyOnGrowingPlants`, `particlesPerPlant`, `particleSize`, `particleColor`, `softerSound`, `soundVolume`, `soundPitch`, `soundFadeInTicks`, `emptyCanMessage` | [Below](#watering-cans) |
-| Detailed armor | Behavior (off by default) | MA's Awakened Supremium chestplate, helmet, leggings and boots, worn | `DetailedArmor.enabled`, `awakenedSupremiumChainmailChestplate`, `awakenedSupremiumRingedHelmet`, `awakenedSupremiumPlatedLeggings`, `awakenedSupremiumRingedBoots`, `awakenedSupremiumShoulderPlates`, `awakenedSupremiumHorns` | [Below](#detailed-armor) |
+| Detailed armor | Behavior (off by default) | MA's Awakened Supremium helmet, chestplate, leggings and boots | `DetailedArmor.enabled`, `awakenedSupremiumChainmailChestplate`, `awakenedSupremiumRingedHelmet`, `awakenedSupremiumPlatedLeggings`, `awakenedSupremiumRingedBoots`, `awakenedSupremiumShoulderPlates`, `awakenedSupremiumHorns` | [Below](#detailed-armor) |
 
 The `GrowthAccelerators` options sit under one master switch, `GrowthAccelerators.enabled`, and the `Machines` ones
 under `Machines.enabled`, the `TinkeringTable` ones under `TinkeringTable.enabled`, the `WateringCans` ones under `WateringCans.enabled`, and the `DetailedArmor` ones under `DetailedArmor.enabled`, which is off by default. See [Configuration](configuration.md) for every option and its range.
@@ -470,51 +470,42 @@ Options: `WateringCans.enabled`, `showFilled`, `growthParticles`, `particlesOnly
 
 ### Detailed armor
 
-![An Awakened Supremium chestplate worn by Steve, from the front and from below. In Mystical Agriculture it is plain boxes, as on any armor. In MA: Expanded it is an orange mail shirt, rows of links over the torso and arms, with a raised collar, a belt, a ringed hem, a ridged keel down the front, elbow rings and flared cuffs, under the shoulder plates](images/awakened-supremium-chestplate.png)
+> **Off by default.** This changes how MA's armor looks, so it stays off until you turn it on: set `enabled = true`
+> under `[DetailedArmor]`. Each piece can then be turned off on its own.
 
-![An Awakened Supremium helmet worn by Steve, from the front, the side and behind. In Mystical Agriculture it is a plain box, as on any armor. In MA: Expanded it is a ringed orange helm: walls with cut corners under a stepped top, raised rings, a ridged crest from brow to back, a nose guard, cheek guards and a banded neck guard, with the twisted horns rising from it](images/awakened-supremium-helmet.png)
+![MA's Awakened Supremium helmet, chestplate, leggings and boots, top to bottom. In Mystical Agriculture they are plain boxes, as on any armor. In MA: Expanded they are built up from small parts: a ringed helm with twisted horns, a mail shirt with layered shoulder plates, plated leggings with knee and shin guards, and ringed boots with a flared cuff and a toe cap](images/detailed-armor-pieces.png)
 
-![Awakened Supremium leggings worn by Steve, from the front and the side. In Mystical Agriculture they are plain boxes, as on any armor. In MA: Expanded they are orange plate: three lames round each thigh, each tucked under the one above, a raised knee ring with a ridged plate and a fan over its outside, a ridged shin plate, a hem, and a belted waist](images/awakened-supremium-leggings.png)
+![Steve in the whole Awakened Supremium set, from the front and the back. In Mystical Agriculture it is plain boxes, as on any armor. In MA: Expanded it is the ringed helm with its horns, the mail shirt with its shoulder plates, the plated leggings and the ringed boots](images/detailed-armor-set.png)
 
-![Awakened Supremium boots worn by Steve, from the front and the side. In Mystical Agriculture they are plain boxes, as on any armor. In MA: Expanded they are ringed orange boots: walls with cut corners under a flared cuff, two raised rings down the shin, a fan with a boss over the outside of the ankle, a ridged toe cap, a sole standing out round the foot, and a heel](images/awakened-supremium-boots.png)
+MA's armor items each have a look of their own, but on a player they look like any vanilla armor, the Awakened
+Supremium chestplate's raised shoulders and the helmet's horns included. With detailed armor on, the Awakened Supremium
+pieces are built up from small parts in place of MA's boxes, in the shades of MA's own armor texture:
 
-![An Awakened Supremium chestplate worn by Steve, from the front and from below. In Mystical Agriculture its shoulders are plain, as on any armor. In MA: Expanded layered orange plates rise over each shoulder, curving down the outside of the arm, as on the chestplate's item](images/awakened-supremium-shoulder-plates.png)
+- **Helmet**: a ringed helm. Walls with cut corners under a stepped top, raised rings at the brow, the middle and the
+  top, a ridged crest from the brow over the top to the back, a nose guard, cheek guards with rolled edges and a neck
+  guard of three flaring bands, the face left open. From each temple a twisted, ringed horn rises over the top corner
+  and sweeps back, as the item's points do, a smaller horn branching back from under it.
+- **Chestplate**: a mail shirt. Rows of links over the torso and arms, every other row standing further out, with a
+  raised collar, a belt, a ringed hem, a ridged keel down the front and back, a ring at each elbow and flared cuffs at
+  the wrists. Layered plates rise over each shoulder, each strip curving down the outside of the arm, as on the item.
+- **Leggings**: plate. A narrower top up into the hips, three lames round each thigh, each tucked under the one above
+  with a rolled edge, a raised ring at the knee with a ridged plate over its front and a fan over its outside, a ridged
+  plate down the shin and a hem, both inside the boots, and a belted waist with a buckle, left out under the detailed
+  chestplate, whose hem covers it.
+- **Boots**: ringed. Walls with cut corners from under the knee, a flared cuff of two raised layers, two raised rings
+  down the shin, a fan with a boss over the outside of the ankle, a toe cap with a rolled top edge and a ridge down the
+  middle, a sole standing out round the foot and on under the toe, and a heel.
 
-![An Awakened Supremium helmet worn by Steve, from the front, the side and behind. In Mystical Agriculture it is a plain helmet, as on any armor. In MA: Expanded a twisted, ringed orange horn rises from each temple and sweeps back, a smaller horn branching back from under each, as on the helmet's item](images/awakened-supremium-horns.png)
-
-Detailed armor is off by default; turn it on with `DetailedArmor.enabled`. MA's armor items each have a look of their own, but worn they look like any vanilla armor, the Awakened Supremium
-chestplate's raised shoulders included. Now the worn chestplate has them too: layered plates over each shoulder, each
-strip curving down the outside of the arm, in the shades of MA's own armor texture. They follow the arms, so they swing
-with a player's arms, rise with a zombie's and take an armor stand's pose, and they shine with the chestplate's
-enchantment glint. They also show on the armor stand in the Augmenting Table.
-
-The worn helmet gets the horns of its item: from each temple a flat root on the helmet's side rises over the top
-corner into a round horn, upright from the front, as the item's points are, and sweeping up and back from the side.
-Each horn twists, a ridge winding one and a half times round it, with raised rings along it, and a smaller horn
-branches back from under it. They follow the head and shine with the helmet's glint, on the Augmenting Table's
-armor stand too.
-
-The worn chestplate, helmet, leggings and boots themselves are reshaped too, built up from small parts as the plates and
-horns are, in place of MA's boxes. The chestplate is a mail shirt: rows of links over the torso and arms, every other
-row standing further out, with a raised collar, a belt, a ringed hem, a ridged keel down the front and back, a ring at
-each elbow and flared cuffs at the wrists. The helmet is a ringed helm: walls with cut corners under a stepped top,
-raised rings at the brow, the middle and the top, a ridged crest from the brow over the top to the back, a nose guard,
-cheek guards with rolled edges and a neck guard of three flaring bands, the face left open. The leggings are plate: a
-narrower top up into the hips, three lames round each thigh, each tucked under the one above with a rolled edge, a
-raised ring at the knee with a ridged plate over its front and a fan over its outside, a ridged plate down the shin and
-a hem, both inside the boots, and a belted waist with a buckle, left out under the reshaped chestplate, whose hem
-covers it. The boots are ringed: walls with cut corners from under the knee, a flared cuff of two raised layers, two
-raised rings down the shin, a fan with a boss over the outside of the ankle, a toe cap with a rolled top edge and a
-ridge down the middle, a sole standing out round the foot and on under the toe, and a heel. The plates and horns sit
-on them as on MA's pieces.
-
-All six are drawn on every entity that wears armor the vanilla way: players, mannequins, armor stands, zombies,
-skeletons, piglins and the like, and other mods' mobs that use the vanilla armor layer. Not on babies or small armor
-stands, whose armor is drawn smaller: they get MA's pieces. Armor trims don't show on the reshaped chestplate, helmet,
-leggings and boots, nor on the plates and horns; turn a piece's reshape off to see its trim. Only the look changes, so each
-player's config decides. The textures are `textures/entity/awakened_supremium_chestplate.png`,
-`awakened_supremium_helmet.png`, `awakened_supremium_leggings.png`, `awakened_supremium_boots.png`,
-`awakened_supremium_shoulder_plates.png` and `awakened_supremium_horns.png`, which a resource pack can replace.
+Each part follows the body part it's on, so it swings with a player's arms, rises with a zombie's and takes an armor
+stand's pose, and shines with its piece's enchantment glint. The shoulder plates and horns can be kept on MA's
+chestplate and helmet by turning off just those pieces' reshape. They show on every entity that wears armor the
+vanilla way: players, mannequins, armor stands, zombies, skeletons, piglins and the like, other mods' mobs that use the
+vanilla armor layer, and the armor stand in the Augmenting Table. Not on babies or small armor stands, whose armor is
+drawn smaller: they get MA's pieces. Armor trims don't show on the detailed pieces, nor on the plates and horns; turn
+a piece's reshape off to see its trim. Only the look changes, so each player's config decides. The textures are
+`textures/entity/awakened_supremium_chestplate.png`, `awakened_supremium_helmet.png`,
+`awakened_supremium_leggings.png`, `awakened_supremium_boots.png`, `awakened_supremium_shoulder_plates.png` and
+`awakened_supremium_horns.png`, which a resource pack can replace.
 
 Options: `DetailedArmor.enabled` (off by default), `awakenedSupremiumChainmailChestplate`, `awakenedSupremiumRingedHelmet`,
 `awakenedSupremiumPlatedLeggings`, `awakenedSupremiumRingedBoots`, `awakenedSupremiumShoulderPlates`,
