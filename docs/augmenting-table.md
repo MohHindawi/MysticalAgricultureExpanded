@@ -74,17 +74,17 @@ so a slot is never red for those. An augment from another mod is a kind of its o
 The client works this out from its own list of augments, so if a player's Mystical Customization config turns on
 other augments than the server's, the warning follows the player's.
 
-## Augments that can go here
+## Applicable augments
 
-Hovering over an empty augment slot, with nothing carried, lists the augments that would do something in it: those
-that fit the equipment at its tier, are turned on, and stack with the augments already on it. Each kind gets one line.
+Hovering over an empty augment slot, with nothing carried, lists the augments applicable to the equipment: those that
+fit it at its tier, are turned on, and stack with its current augment. Each kind gets one line.
 
-![An Awakened Supremium Sword with Strength II in Augment I, hovering the empty Augment II: "Augments that can go here:", then "Attack AOE I, II, III" and "Strength III", then "2 more fit but don't stack with those on."](images/augmenting-table-applicable.png)
+![An Awakened Supremium Sword with Strength II in Augment I, hovering the empty Augment II: "Applicable Augments:", then "Attack AOE I, II, III" and "Strength III", then "2 more fit but won't stack with current augment."](images/augmenting-table-applicable.png)
 
 - Augments that fit but would do nothing, like Strength I and II next to a Strength II, are only counted. With
   `AugmentingTable.listAugmentsThatDoNothing` on, they're listed under the others instead.
 - Augments turned off in the modpack are counted at the end.
-- A red slot keeps its warning instead. With the red slots turned off, its tooltip says "None that would do anything".
+- A red slot keeps its warning instead. With the red slots turned off, its tooltip lists "None".
 
 As with the red slots, the client works this out from its own list of augments.
 
