@@ -488,7 +488,7 @@ class AugmentingTableViewTest {
         assertEquals(List.of("No augment exists for this slot", "Its augments don't stack with each other,", "so only one does anything. It takes:",
                 "  " + name(ModAugments.MINING_AOE_I), "  " + name(ModAugments.MINING_AOE_II), "  " + name(ModAugments.MINING_AOE_III),
                 "  " + name(ModAugments.MINING_AOE_IV)), tooltip(menu, FIRST_AUGMENT + 1));
-        assertEquals(List.of(), tooltip(menu, FIRST_AUGMENT), "a slot that can be filled");
+        assertEquals(List.of("Augments that can go here:", "  Mining AOE I, II, III, IV"), tooltip(menu, FIRST_AUGMENT), "a slot that can be filled lists what goes in");
         assertEquals(List.of(), tooltip(menu, EQUIPMENT));
         assertEquals(List.of(), TestGui.draw(gfx -> AugmentingTableView.extractTooltip(gfx, font(), menu, null, 0, 0)).tooltip());
     }
@@ -543,7 +543,7 @@ class AugmentingTableViewTest {
             TestConfig.with(option, false, () -> {
                 assertFrames(background(menu, 0), menu, Frame.OPEN, Frame.OPEN, Frame.OPEN);
                 assertEquals("Empty", TestGui.Drawn.string(labels(menu).getLast()));
-                assertEquals(List.of(), tooltip(menu, FIRST_AUGMENT + 1));
+                assertFalse(tooltip(menu, FIRST_AUGMENT + 1).contains("No augment exists for this slot"));
             });
         }
     }
@@ -646,6 +646,145 @@ class AugmentingTableViewTest {
         }
         TestConfig.with(ModConfigs.AUGMENTING_TABLE_WARN_UNFILLABLE, false,
                 () -> assertFrames(background(menu, 0), menu, Frame.OPEN, Frame.OPEN, Frame.IDLE));
+    }
+
+    @Test
+    void hoveringAnEmptySlotListsWhatCanGoInItOneLinePerKindEachLevelInItsTiersColour() {
+        var menu = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get()));
+
+        var expected = List.of("Augments that can go here:", "  Strength I, II, III", "  Attack AOE I, II, III");
+        assertEquals(expected, tooltip(menu, FIRST_AUGMENT));
+        assertEquals(expected, tooltip(menu, FIRST_AUGMENT + 1));
+        assertEquals(List.of("Strength I", "Strength II", "Strength III"), List.of(name(ModAugments.STRENGTH_I), name(ModAugments.STRENGTH_II), name(ModAugments.STRENGTH_III)), "MA's own names");
+
+        var strengths = AugmentingTableView.applicableTooltip(menu, 0).get(1);
+        assertEquals(List.of(List.of("  ", -1), List.of("Strength ", -1), List.of("I", 3), List.of(", ", -1), List.of("II", 4), List.of(", ", -1), List.of("III", 5)),
+                parts(strengths), "the shared words plain, each level in its tier's colour");
+        for (int tier = 3; tier <= 5; tier++)
+            assertEquals(ARGB.opaque(AugmentingTableView.essenceColor(tier)), AugmentingTableView.tooltipColor(tier == 3 ? ModAugments.STRENGTH_I : tier == 4 ? ModAugments.STRENGTH_II : ModAugments.STRENGTH_III));
+    }
+
+    @Test
+    void nextToAnAugmentOnlyThoseThatWouldDoSomethingAreListedAndTheRestCounted() {
+        var menu = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get()));
+        menu.getSlot(FIRST_AUGMENT).set(new ItemStack(ModAugments.STRENGTH_II.getItem()));
+
+        assertEquals(List.of("Augments that can go here:", "  Attack AOE I, II, III", "  Strength III", "2 more fit but don't stack with those on."),
+                tooltip(menu, FIRST_AUGMENT + 1));
+        assertEquals(List.of(), tooltip(menu, FIRST_AUGMENT), "a filled slot shows the augment's own tooltip");
+
+        var helmet = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_HELMET.get()));
+        helmet.getSlot(FIRST_AUGMENT).set(new ItemStack(ModAugments.NIGHT_VISION.getItem()));
+        assertEquals("1 more fits but doesn't stack with those on.", tooltip(helmet, FIRST_AUGMENT + 1).getLast());
+        assertFalse(tooltip(helmet, FIRST_AUGMENT + 1).contains("  " + name(ModAugments.NIGHT_VISION)));
+    }
+
+    @Test
+    void withListAugmentsThatDoNothingOnTheyreListedUnderTheOthers() {
+        TestConfig.with(ModConfigs.AUGMENTING_TABLE_LIST_IDLE_AUGMENTS, true, () -> {
+            var menu = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get()));
+            menu.getSlot(FIRST_AUGMENT).set(new ItemStack(ModAugments.STRENGTH_II.getItem()));
+            assertEquals(List.of("Augments that can go here:", "  Attack AOE I, II, III", "  Strength III", "These fit but would do nothing:", "  Strength I, II"),
+                    tooltip(menu, FIRST_AUGMENT + 1));
+
+            var empty = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get()));
+            assertEquals(3, tooltip(empty, FIRST_AUGMENT).size(), "nothing to add when every one would work");
+        });
+    }
+
+    @Test
+    void theListCountsAugmentsTurnedOffInThePack() {
+        var menu = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get()));
+        try {
+            ModAugments.ATTACK_AOE_II.setEnabled(false);
+            assertEquals(List.of("Augments that can go here:", "  Strength I, II, III", "  Attack AOE I, III", "1 more is turned off in this pack."), tooltip(menu, FIRST_AUGMENT));
+            ModAugments.ATTACK_AOE_I.setEnabled(false);
+            ModAugments.ATTACK_AOE_III.setEnabled(false);
+            assertEquals(List.of("Augments that can go here:", "  Strength I, II, III", "3 more are turned off in this pack."), tooltip(menu, FIRST_AUGMENT));
+        } finally {
+            List.of(ModAugments.ATTACK_AOE_I, ModAugments.ATTACK_AOE_II, ModAugments.ATTACK_AOE_III).forEach(augment -> augment.setEnabled(true));
+        }
+    }
+
+    @Test
+    void aRedSlotKeepsItsWarningAndWithTheWarningOffSaysNoneWouldDoAnything() {
+        var bow = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_BOW.get()));
+        assertEquals("No augment exists for this slot", tooltip(bow, FIRST_AUGMENT).getFirst());
+        TestConfig.with(ModConfigs.AUGMENTING_TABLE_WARN_UNFILLABLE, false,
+                () -> assertEquals(List.of("Augments that can go here:", "  None that would do anything"), tooltip(bow, FIRST_AUGMENT)));
+
+        var axe = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_AXE.get()));
+        axe.getSlot(FIRST_AUGMENT).set(new ItemStack(ModAugments.MINING_AOE_IV.getItem()));
+        TestConfig.with(ModConfigs.AUGMENTING_TABLE_WARN_UNFILLABLE, false,
+                () -> assertEquals(List.of("Augments that can go here:", "  None that would do anything", "4 more fit but don't stack with those on."), tooltip(axe, FIRST_AUGMENT + 1)));
+    }
+
+    @Test
+    void theListIsOnlyForAnEmptySlotTheEquipmentHasWhileNothingIsCarried() {
+        assertEquals(List.of(), tooltip(menu(null), FIRST_AUGMENT), "no equipment");
+
+        var pickaxe = menu(new ItemStack(ModItems.SUPREMIUM_PICKAXE.get()));
+        assertEquals(List.of("Augments that can go here:", "  Mining AOE I, II, III, IV"), tooltip(pickaxe, FIRST_AUGMENT));
+        assertEquals(List.of(), tooltip(pickaxe, FIRST_AUGMENT + 1), "the padlocked slot");
+        assertEquals(List.of(), AugmentingTableView.applicableTooltip(pickaxe, 1));
+        assertEquals(List.of(), tooltip(pickaxe, EQUIPMENT));
+
+        pickaxe.setCarried(new ItemStack(ModAugments.MINING_AOE_II.getItem()));
+        assertEquals(List.of(), tooltip(pickaxe, FIRST_AUGMENT), "carrying an augment");
+        pickaxe.setCarried(ItemStack.EMPTY);
+        pickaxe.getSlot(FIRST_AUGMENT).set(new ItemStack(ModAugments.MINING_AOE_II.getItem()));
+        assertEquals(List.of(), tooltip(pickaxe, FIRST_AUGMENT), "a filled slot");
+        pickaxe.getSlot(FIRST_AUGMENT).set(ItemStack.EMPTY);
+        assertEquals(2, tooltip(pickaxe, FIRST_AUGMENT).size(), "emptied again");
+        pickaxe.getSlot(EQUIPMENT).set(ItemStack.EMPTY);
+        assertEquals(List.of(), tooltip(pickaxe, FIRST_AUGMENT), "the equipment taken out");
+    }
+
+    @Test
+    void withTheListOrTheTableTurnedOffAnEmptySlotHasNoTooltip() {
+        var menu = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get()));
+        for (var option : List.of(ModConfigs.AUGMENTING_TABLE_LIST_AUGMENTS, ModConfigs.AUGMENTING_TABLE_ENABLED))
+            TestConfig.with(option, false, () -> assertEquals(List.of(), tooltip(menu, FIRST_AUGMENT)));
+        TestConfig.with(ModConfigs.AUGMENTING_TABLE_LIST_AUGMENTS, false, () -> TestConfig.with(ModConfigs.AUGMENTING_TABLE_LIST_IDLE_AUGMENTS, true, () -> {
+            assertFalse(ModConfigs.augmentingTableListsIdleAugments(), "needs listAugments");
+            assertEquals(List.of(), tooltip(menu, FIRST_AUGMENT));
+        }));
+        var axe = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_AXE.get()));
+        TestConfig.with(ModConfigs.AUGMENTING_TABLE_LIST_AUGMENTS, false,
+                () -> assertEquals("No augment exists for this slot", tooltip(axe, FIRST_AUGMENT + 1).getFirst(), "the red warning stays"));
+    }
+
+    @Test
+    void onlyWholeWordsAllTheNamesStartWithAreShared() {
+        assertEquals("Mining AOE ", AugmentingTableView.sharedWords(List.of("Mining AOE I", "Mining AOE II", "Mining AOE IV")));
+        assertEquals("Health Boost ", AugmentingTableView.sharedWords(List.of("Health Boost I", "Health Boost II")));
+        assertEquals("", AugmentingTableView.sharedWords(List.of("Absorption", "Absorption II")), "a name would be left with nothing");
+        assertEquals("", AugmentingTableView.sharedWords(List.of("Strength I", "Swiftness I")), "no whole word");
+        assertEquals("", AugmentingTableView.sharedWords(List.of("Flight")));
+    }
+
+    @Test
+    void anAugmentAloneOfItsKindIsNamedInFull() {
+        var lines = AugmentingTableView.byKind(List.of(ModAugments.NIGHT_VISION, ModAugments.FLIGHT, ModAugments.HEALTH_BOOST_V));
+        assertEquals(List.of("  " + name(ModAugments.NIGHT_VISION), "  " + name(ModAugments.FLIGHT), "  " + name(ModAugments.HEALTH_BOOST_V)),
+                lines.stream().map(Component::getString).toList());
+    }
+
+    /** Each piece of a tooltip line, with its colour, or -1 for none. */
+    private static List<List<Object>> parts(Component line) {
+        var parts = new ArrayList<List<Object>>();
+        line.visit((style, text) -> {
+            if (!text.isEmpty()) {
+                var color = style.getColor();
+                int tier = -1;
+                for (int t = 1; t <= 5 && color != null; t++)
+                    if (ARGB.opaque(color.getValue()) == ARGB.opaque(AugmentingTableView.essenceColor(t)))
+                        tier = t;
+                parts.add(List.of(text, color == null ? -1 : tier));
+            }
+            return java.util.Optional.empty();
+        }, net.minecraft.network.chat.Style.EMPTY);
+        return parts;
     }
 
     // --- helpers ---------------------------------------------------------------------------------------------------

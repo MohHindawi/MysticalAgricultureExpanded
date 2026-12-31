@@ -7,6 +7,8 @@ import com.blakebr0.mysticalagriculture.api.tinkering.ITinkerable;
 import com.blakebr0.mysticalagriculture.api.util.AugmentUtils;
 import com.mysticalagricultureexpanded.MysticalAgricultureExpanded;
 import com.mysticalagricultureexpanded.client.WornFraming;
+import com.mysticalagricultureexpanded.feature.tinkering.ApplicableAugments;
+import com.mysticalagricultureexpanded.feature.tinkering.AugmentKind;
 import com.mysticalagricultureexpanded.feature.tinkering.AugmentingTableBlockEntity;
 import com.mysticalagricultureexpanded.config.ModConfigs;
 import com.mysticalagricultureexpanded.feature.tinkering.NonStackingAugments;
@@ -29,6 +31,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -170,7 +173,10 @@ public final class AugmentingTableView {
         }
     }
 
-    /** Why the hovered slot can't be filled, as a tooltip, if it's an augment slot that can't be. */
+    /**
+     * The tooltip of the hovered empty augment slot: why it can't be filled, if it can't be, or else, while the player
+     * carries nothing, the augments that can go in it.
+     */
     public static void extractTooltip(GuiGraphicsExtractor gfx, Font font, AugmentingTableMenu menu, @Nullable Slot hovered, int mouseX, int mouseY) {
         if (hovered == null || hovered.hasItem())
             return;
@@ -178,8 +184,91 @@ public final class AugmentingTableView {
         if (augment < 0 || augment >= AugmentingTableBlockEntity.AUGMENT_SLOTS)
             return;
         var lines = tooltip(menu, augment);
+        if (lines.isEmpty() && menu.getCarried().isEmpty())
+            lines = applicableTooltip(menu, augment);
         if (!lines.isEmpty())
             gfx.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY);
+    }
+
+    /**
+     * The augments that can go in augment slot {@code augment}, line by line: those that would do something there, one
+     * line per kind, then those that would do nothing (listed or counted) and how many are turned off. Nothing if the
+     * list is turned off, or the equipment hasn't the slot.
+     */
+    static List<Component> applicableTooltip(AugmentingTableMenu menu, int augment) {
+        var equipment = equipment(menu);
+        if (!ModConfigs.augmentingTableListsAugments() || !(equipment.getItem() instanceof ITinkerable tinkerable) || augment >= tinkerable.getAugmentSlots())
+            return List.of();
+
+        var fits = ApplicableAugments.find(equipment, augment, MysticalAgricultureAPI.getAugmentRegistry().getAugments());
+        var lines = new ArrayList<Component>();
+        lines.add(component("applicable"));
+        if (fits.working().isEmpty())
+            lines.add(component("applicable.none").withStyle(ChatFormatting.GRAY));
+        lines.addAll(byKind(fits.working()));
+
+        if (!fits.idle().isEmpty() && ModConfigs.augmentingTableListsIdleAugments()) {
+            lines.add(component("applicable.idle").withStyle(ChatFormatting.GRAY));
+            lines.addAll(byKind(fits.idle()));
+        } else if (fits.idle().size() == 1) {
+            lines.add(component("applicable.idle_one").withStyle(ChatFormatting.DARK_GRAY));
+        } else if (fits.idle().size() > 1) {
+            lines.add(component("applicable.idle_count", fits.idle().size()).withStyle(ChatFormatting.DARK_GRAY));
+        }
+
+        if (fits.turnedOff() == 1)
+            lines.add(component("unfillable.turned_off_one").withStyle(ChatFormatting.DARK_GRAY));
+        else if (fits.turnedOff() > 1)
+            lines.add(component("unfillable.turned_off", fits.turnedOff()).withStyle(ChatFormatting.DARK_GRAY));
+        return lines;
+    }
+
+    /**
+     * The augments, one indented line per {@link AugmentKind kind}, in the order the kinds first come: "Health Boost I,
+     * II, III", each level in its tier's colour. A kind whose names share no first words, or an augment alone of its
+     * kind, is named in full.
+     */
+    static List<Component> byKind(List<Augment> augments) {
+        var kinds = new LinkedHashMap<Object, List<Augment>>();
+        for (var augment : augments)
+            kinds.computeIfAbsent(AugmentKind.of(augment).key(), key -> new ArrayList<>()).add(augment);
+
+        var lines = new ArrayList<Component>();
+        for (var kind : kinds.values()) {
+            var names = kind.stream().map(augment -> augment.getDisplayName().getString()).toList();
+            var shared = kind.size() > 1 ? sharedWords(names) : "";
+            var line = Component.literal("  ");
+            if (!shared.isEmpty())
+                line.append(shared);
+            for (int i = 0; i < kind.size(); i++) {
+                if (i > 0)
+                    line.append(", ");
+                line.append(Component.literal(names.get(i).substring(shared.length())).withColor(tooltipColor(kind.get(i))));
+            }
+            lines.add(line);
+        }
+        return lines;
+    }
+
+    /** The whole words the names all start with, with the space after them, or nothing if they share no whole word. */
+    static String sharedWords(List<String> names) {
+        var first = names.getFirst();
+        int common = first.length();
+        for (var name : names) {
+            int i = 0;
+            while (i < common && i < name.length() && name.charAt(i) == first.charAt(i))
+                i++;
+            common = i;
+        }
+        int space = first.lastIndexOf(' ', common - 1);
+        if (space < 0)
+            return "";
+        return first.substring(0, space + 1);
+    }
+
+    /** An augment's tier colour in a tooltip: its essence's as it is, since a tooltip is dark. */
+    static int tooltipColor(Augment augment) {
+        return ARGB.opaque(essenceColor(augment.getTier()));
     }
 
     /** Why augment slot {@code augment} can't be filled, line by line, or nothing if it can be. */

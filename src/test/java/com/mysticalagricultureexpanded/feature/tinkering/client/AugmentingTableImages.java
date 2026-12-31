@@ -114,6 +114,24 @@ class AugmentingTableImages {
     }
 
     @Test
+    void theAugmentsThatFit() {
+        var sword = new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get());
+        AugmentUtils.addAugment(sword, ModAugments.STRENGTH_II, 0);
+        var menu = menu(sword);
+        var lines = AugmentingTableView.applicableTooltip(menu, 1);
+        assertEquals(List.of("Augments that can go here:", "  Attack AOE I, II, III", "  Strength III", "2 more fit but don't stack with those on."),
+                lines.stream().map(Component::getString).toList());
+        var slot = menu.getSlot(FIRST_AUGMENT + 1);
+        var size = DocCanvas.tooltipSize(lines);
+        int right = slot.x + 8 + 12 + size[0] + 4;
+        var panel = DocCanvas.panel("Augmenting Table", "Hovering an empty slot lists the augments that would do something there",
+                Math.max(AugmentingTableView.WIDTH, right), AugmentingTableView.HEIGHT);
+        screen(panel.canvas(), menu, panel.x(), panel.y(), FIRST_AUGMENT + 1);
+        panel.canvas().tooltip(lines, panel.x() + slot.x + 8 + 12, panel.y() + slot.y + 8 - 12);
+        panel.canvas().save(output("augmenting-table-applicable.png"));
+    }
+
+    @Test
     void anAugmentThatDoesNothing() {
         var sword = new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get());
         AugmentUtils.addAugment(sword, ModAugments.STRENGTH_I, 0);

@@ -40,6 +40,10 @@ tooltip says which one it clashes with and why.
 
 ![The screen with an Awakened Supremium Sword holding Strength I in Augment I and Strength III in Augment II. Augment I is amber, and its tooltip, after the augment's own lines, reads "Doesn't stack with Strength III in Augment II. Only the higher tier augment applies."](docs/images/augmenting-table-non-stacking.png)
 
+Hovering over an empty slot lists the augments that would do something in it.
+
+![The screen with an Awakened Supremium Sword holding Strength II in Augment I. The tooltip over the empty Augment II reads "Augments that can go here:", then "Attack AOE I, II, III" and "Strength III", each level in its tier's colour, then "2 more fit but don't stack with those on." in grey](docs/images/augmenting-table-applicable.png)
+
 The equipment and its augments lie on the table's top, the equipment's top pointing away from where you stood when
 you placed it.
 
@@ -339,6 +343,8 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 	enabled = true                    # the table on/off
 	warnUnfillableSlots = true        # red slots no augment can usefully fill
 	warnNonStackingAugments = true    # amber slots whose augment does nothing
+	listAugments = true               # hovering an empty slot lists what can go in it
+	listAugmentsThatDoNothing = false # and those that would do nothing there
 
 [AwakenedSupremiumColor]
 	enabled = true                    # orange values in Awakened Supremium tooltips

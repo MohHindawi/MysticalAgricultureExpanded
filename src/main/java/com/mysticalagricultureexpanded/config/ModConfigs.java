@@ -68,6 +68,8 @@ public final class ModConfigs {
     public static final ModConfigSpec.BooleanValue AUGMENTING_TABLE_ENABLED;
     public static final ModConfigSpec.BooleanValue AUGMENTING_TABLE_WARN_UNFILLABLE;
     public static final ModConfigSpec.BooleanValue AUGMENTING_TABLE_WARN_NON_STACKING;
+    public static final ModConfigSpec.BooleanValue AUGMENTING_TABLE_LIST_AUGMENTS;
+    public static final ModConfigSpec.BooleanValue AUGMENTING_TABLE_LIST_IDLE_AUGMENTS;
     public static final ModConfigSpec.BooleanValue AUGMENT_STACKING_ENABLED;
     public static final ModConfigSpec.BooleanValue AUGMENT_HIGHEST_WINS;
 
@@ -309,6 +311,15 @@ public final class ModConfigs {
                         "another of its kind is on the equipment and the two don't stack, like two Health Boosts. Only changes",
                         "how the screen looks, so it can differ between a server and its players.")
                 .define("warnNonStackingAugments", true);
+        AUGMENTING_TABLE_LIST_AUGMENTS = common
+                .comment("Hovering over an empty augment slot lists the augments that can go in it and would do something there:",
+                        "those the equipment takes at its tier, turned on, and that stack with the augments already on it.",
+                        "Only changes how the screen looks, so it can differ between a server and its players.")
+                .define("listAugments", true);
+        AUGMENTING_TABLE_LIST_IDLE_AUGMENTS = common
+                .comment("Also lists, under the others, the augments that fit but would do nothing there, since one of their kind",
+                        "on the equipment doesn't stack with them. Off = they're only counted. Needs listAugments.")
+                .define("listAugmentsThatDoNothing", false);
         common.pop();
 
         common.comment("How Mystical Agriculture's augments of one kind that don't stack behave, and what their tooltips say about it.")
@@ -645,6 +656,16 @@ public final class ModConfigs {
     /** Whether the Augmenting Table shows the augments that do nothing, since they don't stack with another on, in amber. */
     public static boolean augmentingTableWarnsNonStacking() {
         return on(AUGMENTING_TABLE_ENABLED) && AUGMENTING_TABLE_WARN_NON_STACKING.get();
+    }
+
+    /** Whether hovering over an empty augment slot of the Augmenting Table lists the augments that can go in it. */
+    public static boolean augmentingTableListsAugments() {
+        return on(AUGMENTING_TABLE_ENABLED) && AUGMENTING_TABLE_LIST_AUGMENTS.get();
+    }
+
+    /** Whether that list also names the augments that fit but would do nothing, rather than only counting them. */
+    public static boolean augmentingTableListsIdleAugments() {
+        return augmentingTableListsAugments() && AUGMENTING_TABLE_LIST_IDLE_AUGMENTS.get();
     }
 
     /** Whether augment tooltips say whether their kind stacks (see {@code AugmentStackingTooltips}). */

@@ -74,6 +74,21 @@ so a slot is never red for those. An augment from another mod is a kind of its o
 The client works this out from its own list of augments, so if a player's Mystical Customization config turns on
 other augments than the server's, the warning follows the player's.
 
+## Augments that can go here
+
+Hovering over an empty augment slot, with nothing carried, lists the augments that would do something in it: those
+that fit the equipment at its tier, are turned on, and stack with the augments already on it. Each kind gets one line,
+its levels in their tiers' colours.
+
+![An Awakened Supremium Sword with Strength II in Augment I, hovering the empty Augment II: "Augments that can go here:", then "Attack AOE I, II, III" and "Strength III", then "2 more fit but don't stack with those on."](images/augmenting-table-applicable.png)
+
+- Augments that fit but would do nothing, like Strength I and II next to a Strength II, are only counted. With
+  `AugmentingTable.listAugmentsThatDoNothing` on, they're listed under the others instead.
+- Augments turned off in the modpack are counted at the end.
+- A red slot keeps its warning instead. With the red slots turned off, its tooltip says "None that would do anything".
+
+As with the red slots, the client works this out from its own list of augments.
+
 ## Augments that do nothing
 
 An augment that does nothing, because another of its kind is on the item and the two don't stack, has an amber slot
@@ -106,5 +121,5 @@ Augment I further from you, Augment II nearer. Its top points away from where yo
 `AugmentingTable.enabled` turns the table on or off. When it's off, the table has no recipe, it's hidden from the
 creative tab and JEI, and placed tables don't open. Whatever is in one stays in it.
 `AugmentingTable.warnUnfillableSlots` turns the red slots off. `AugmentingTable.warnNonStackingAugments` turns the amber
-slots off. See
+slots off. `AugmentingTable.listAugments` turns off the list of augments that can go in a slot. See
 [Configuration](configuration.md).
