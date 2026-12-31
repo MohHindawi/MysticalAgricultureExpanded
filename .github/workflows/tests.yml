@@ -23,7 +23,8 @@ jobs:
           distribution: temurin
           java-version: 25
       - uses: gradle/actions/setup-gradle@v6
-      - run: ./gradlew test
+      # --rerun: run the tests every time, instead of taking an earlier run's result from the build cache
+      - run: ./gradlew test --rerun
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
