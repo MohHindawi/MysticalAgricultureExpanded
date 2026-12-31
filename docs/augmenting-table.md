@@ -77,8 +77,7 @@ other augments than the server's, the warning follows the player's.
 ## Augments that can go here
 
 Hovering over an empty augment slot, with nothing carried, lists the augments that would do something in it: those
-that fit the equipment at its tier, are turned on, and stack with the augments already on it. Each kind gets one line,
-its levels in their tiers' colours.
+that fit the equipment at its tier, are turned on, and stack with the augments already on it. Each kind gets one line.
 
 ![An Awakened Supremium Sword with Strength II in Augment I, hovering the empty Augment II: "Augments that can go here:", then "Attack AOE I, II, III" and "Strength III", then "2 more fit but don't stack with those on."](images/augmenting-table-applicable.png)
 

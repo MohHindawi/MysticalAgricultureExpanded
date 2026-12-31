@@ -225,8 +225,7 @@ public final class AugmentingTableView {
 
     /**
      * The augments, one indented line per {@link AugmentKind kind}, in the order the kinds first come: "Health Boost I,
-     * II, III", each level in its tier's colour. A kind whose names share no first words, or an augment alone of its
-     * kind, is named in full.
+     * II, III". A kind whose names share no first words, or an augment alone of its kind, is named in full.
      */
     static List<Component> byKind(List<Augment> augments) {
         var kinds = new LinkedHashMap<Object, List<Augment>>();
@@ -237,15 +236,8 @@ public final class AugmentingTableView {
         for (var kind : kinds.values()) {
             var names = kind.stream().map(augment -> augment.getDisplayName().getString()).toList();
             var shared = kind.size() > 1 ? sharedWords(names) : "";
-            var line = Component.literal("  ");
-            if (!shared.isEmpty())
-                line.append(shared);
-            for (int i = 0; i < kind.size(); i++) {
-                if (i > 0)
-                    line.append(", ");
-                line.append(Component.literal(names.get(i).substring(shared.length())).withColor(tooltipColor(kind.get(i))));
-            }
-            lines.add(line);
+            var levels = names.stream().map(name -> name.substring(shared.length())).toList();
+            lines.add(Component.literal("  " + shared + String.join(", ", levels)));
         }
         return lines;
     }
@@ -264,11 +256,6 @@ public final class AugmentingTableView {
         if (space < 0)
             return "";
         return first.substring(0, space + 1);
-    }
-
-    /** An augment's tier colour in a tooltip: its essence's as it is, since a tooltip is dark. */
-    static int tooltipColor(Augment augment) {
-        return ARGB.opaque(essenceColor(augment.getTier()));
     }
 
     /** Why augment slot {@code augment} can't be filled, line by line, or nothing if it can be. */
@@ -311,7 +298,7 @@ public final class AugmentingTableView {
         if (why == null)
             return List.of();
 
-        var counts = why.counts().getDisplayName().withColor(augmentColor(why.counts()));
+        var counts = why.counts().getDisplayName();
         var slot = component("augment_" + (why.slot() + 1));
         var lines = new ArrayList<Component>();
         lines.add(component("idle", counts, slot).withStyle(ChatFormatting.GOLD));
@@ -343,7 +330,7 @@ public final class AugmentingTableView {
     }
 
     private static Component augmentLine(Augment augment) {
-        return Component.literal("  ").append(augment.getDisplayName().withColor(augmentColor(augment)));
+        return Component.literal("  ").append(augment.getDisplayName());
     }
 
     /**

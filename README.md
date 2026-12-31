@@ -42,7 +42,7 @@ tooltip says which one it clashes with and why.
 
 Hovering over an empty slot lists the augments that would do something in it.
 
-![The screen with an Awakened Supremium Sword holding Strength II in Augment I. The tooltip over the empty Augment II reads "Augments that can go here:", then "Attack AOE I, II, III" and "Strength III", each level in its tier's colour, then "2 more fit but don't stack with those on." in grey](docs/images/augmenting-table-applicable.png)
+![The screen with an Awakened Supremium Sword holding Strength II in Augment I. The tooltip over the empty Augment II reads "Augments that can go here:", then "Attack AOE I, II, III" and "Strength III", then "2 more fit but don't stack with those on." in grey](docs/images/augmenting-table-applicable.png)
 
 The equipment and its augments lie on the table's top, the equipment's top pointing away from where you stood when
 you placed it.

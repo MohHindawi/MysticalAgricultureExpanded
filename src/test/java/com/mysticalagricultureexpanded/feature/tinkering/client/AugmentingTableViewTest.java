@@ -20,6 +20,7 @@ import com.mysticalagricultureexpanded.feature.armor.client.PlatedLeggings;
 import com.mysticalagricultureexpanded.feature.armor.client.RingedBoots;
 import com.mysticalagricultureexpanded.feature.armor.client.RingedHelmet;
 import com.mysticalagricultureexpanded.feature.armor.client.ShoulderPlates;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -649,19 +650,13 @@ class AugmentingTableViewTest {
     }
 
     @Test
-    void hoveringAnEmptySlotListsWhatCanGoInItOneLinePerKindEachLevelInItsTiersColour() {
+    void hoveringAnEmptySlotListsWhatCanGoInItOneLinePerKind() {
         var menu = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get()));
 
         var expected = List.of("Augments that can go here:", "  Strength I, II, III", "  Attack AOE I, II, III");
         assertEquals(expected, tooltip(menu, FIRST_AUGMENT));
         assertEquals(expected, tooltip(menu, FIRST_AUGMENT + 1));
         assertEquals(List.of("Strength I", "Strength II", "Strength III"), List.of(name(ModAugments.STRENGTH_I), name(ModAugments.STRENGTH_II), name(ModAugments.STRENGTH_III)), "MA's own names");
-
-        var strengths = AugmentingTableView.applicableTooltip(menu, 0).get(1);
-        assertEquals(List.of(List.of("  ", -1), List.of("Strength ", -1), List.of("I", 3), List.of(", ", -1), List.of("II", 4), List.of(", ", -1), List.of("III", 5)),
-                parts(strengths), "the shared words plain, each level in its tier's colour");
-        for (int tier = 3; tier <= 5; tier++)
-            assertEquals(ARGB.opaque(AugmentingTableView.essenceColor(tier)), AugmentingTableView.tooltipColor(tier == 3 ? ModAugments.STRENGTH_I : tier == 4 ? ModAugments.STRENGTH_II : ModAugments.STRENGTH_III));
     }
 
     @Test
@@ -770,18 +765,30 @@ class AugmentingTableViewTest {
                 lines.stream().map(Component::getString).toList());
     }
 
-    /** Each piece of a tooltip line, with its colour, or -1 for none. */
-    private static List<List<Object>> parts(Component line) {
+    @Test
+    void tooltipsNameAugmentsInTheLinesOwnColour() {
+        var sword = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get()));
+        assertEquals(List.of(List.of("  Strength I, II, III", "none")), colours(AugmentingTableView.applicableTooltip(sword, 0).get(1)), "the list of what can go here");
+
+        var pickaxe = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_PICKAXE.get()));
+        var unfillable = AugmentingTableView.tooltip(pickaxe, 1);
+        assertEquals(List.of(List.of("  ", "none"), List.of(name(ModAugments.MINING_AOE_I), "none")), colours(unfillable.get(unfillable.size() - 4)), "the red slot's list");
+        assertEquals(List.of(List.of("  ", "none"), List.of(name(ModAugments.MINING_AOE_IV), "none")), colours(unfillable.getLast()));
+
+        var helmet = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_HELMET.get()));
+        helmet.getSlot(FIRST_AUGMENT).set(new ItemStack(ModAugments.HEALTH_BOOST_V.getItem()));
+        helmet.getSlot(FIRST_AUGMENT + 1).set(new ItemStack(ModAugments.HEALTH_BOOST_V.getItem()));
+        var idle = colours(AugmentingTableView.idleTooltip(helmet, 1).getFirst());
+        assertTrue(idle.contains(List.of(name(ModAugments.HEALTH_BOOST_V), ChatFormatting.GOLD.getColor())), "the amber slot's: " + idle);
+        assertTrue(idle.stream().allMatch(part -> part.get(1).equals(ChatFormatting.GOLD.getColor())), "one colour: " + idle);
+    }
+
+    /** Each piece of a tooltip line, with its colour, or "none". */
+    private static List<List<Object>> colours(Component line) {
         var parts = new ArrayList<List<Object>>();
         line.visit((style, text) -> {
-            if (!text.isEmpty()) {
-                var color = style.getColor();
-                int tier = -1;
-                for (int t = 1; t <= 5 && color != null; t++)
-                    if (ARGB.opaque(color.getValue()) == ARGB.opaque(AugmentingTableView.essenceColor(t)))
-                        tier = t;
-                parts.add(List.of(text, color == null ? -1 : tier));
-            }
+            if (!text.isEmpty())
+                parts.add(List.of(text, style.getColor() == null ? "none" : (Object) (style.getColor().getValue() & 0xFFFFFF)));
             return java.util.Optional.empty();
         }, net.minecraft.network.chat.Style.EMPTY);
         return parts;
