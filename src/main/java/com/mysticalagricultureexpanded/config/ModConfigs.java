@@ -1,8 +1,5 @@
 package com.mysticalagricultureexpanded.config;
 
-import com.mysticalagricultureexpanded.lib.DenseAcceleratorTier;
-import com.mysticalagricultureexpanded.lib.redstone.RedstoneControl;
-import com.mysticalagricultureexpanded.lib.redstone.RedstoneMode;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
@@ -555,15 +552,14 @@ public final class ModConfigs {
         return MACHINE_SPAWNER_ANIMATION_RANGE.get();
     }
 
-    /** Which redstone control the machines have (see {@code MachineRedstone}). */
-    public static RedstoneControl redstoneControl() {
-        if (!on(MACHINE_CHANGES_ENABLED))
-            return RedstoneControl.NATIVE;
+    /** Whether the machines have full redstone control: each its own mode, set on its screen. */
+    public static boolean machinesFullRedstoneControl() {
+        return on(MACHINE_CHANGES_ENABLED) && MACHINE_FULL_REDSTONE_CONTROL.get();
+    }
 
-        if (MACHINE_FULL_REDSTONE_CONTROL.get())
-            return RedstoneControl.FULL;
-
-        return MACHINE_BASIC_REDSTONE_CONTROL.get() ? RedstoneControl.BASIC : RedstoneControl.NATIVE;
+    /** Whether the machines have basic redstone control, each pausing on a signal: only without full control. */
+    public static boolean machinesBasicRedstoneControl() {
+        return on(MACHINE_CHANGES_ENABLED) && !MACHINE_FULL_REDSTONE_CONTROL.get() && MACHINE_BASIC_REDSTONE_CONTROL.get();
     }
 
     /** The redstone mode of machines nobody has set one for, under full redstone control. */

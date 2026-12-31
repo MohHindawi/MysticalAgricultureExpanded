@@ -227,6 +227,8 @@ tasks.named('test', Test) {
     useJUnitPlatform()
     // Tests turn features on and off at runtime, so their mixins are applied whatever the test config says
     systemProperty 'mysticalagricultureexpanded.applyAllMixins', 'true'
+    // FeatureBoundariesTest reads the mod's compiled classes
+    systemProperty 'mysticalagricultureexpanded.mainClasses', sourceSets.main.output.classesDirs.asPath
     jacoco {
         includes = ['com.mysticalagricultureexpanded.*']
     }

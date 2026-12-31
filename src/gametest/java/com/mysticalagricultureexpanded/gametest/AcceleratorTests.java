@@ -1,9 +1,10 @@
 package com.mysticalagricultureexpanded.gametest;
 
 import com.blakebr0.mysticalagriculture.init.ModBlocks;
+import com.mysticalagricultureexpanded.feature.accelerator.AcceleratorBlocks;
 import com.mysticalagricultureexpanded.config.ModConfigs;
-import com.mysticalagricultureexpanded.lib.AcceleratorLight;
-import com.mysticalagricultureexpanded.lib.DenseAcceleratorTier;
+import com.mysticalagricultureexpanded.feature.accelerator.AcceleratorLight;
+import com.mysticalagricultureexpanded.config.DenseAcceleratorTier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.util.Mth;
@@ -292,7 +293,7 @@ public final class AcceleratorTests {
     }
 
     private static Block dense(DenseAcceleratorTier tier) {
-        return com.mysticalagricultureexpanded.init.ModBlocks.DENSE_GROWTH_ACCELERATORS.get(tier).get();
+        return AcceleratorBlocks.DENSE_GROWTH_ACCELERATORS.get(tier).get();
     }
 
     private static BlockState lit(Block accelerator) {

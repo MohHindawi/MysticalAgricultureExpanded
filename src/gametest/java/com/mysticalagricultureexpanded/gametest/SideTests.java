@@ -1,8 +1,8 @@
 package com.mysticalagricultureexpanded.gametest;
 
 import com.blakebr0.mysticalagriculture.init.ModBlocks;
-import com.mysticalagricultureexpanded.lib.sides.RelativeSide;
-import com.mysticalagricultureexpanded.lib.sides.SideMode;
+import com.mysticalagricultureexpanded.feature.machine.sides.RelativeSide;
+import com.mysticalagricultureexpanded.feature.machine.sides.SideMode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;

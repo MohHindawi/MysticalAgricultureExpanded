@@ -6,7 +6,7 @@ import com.blakebr0.mysticalagriculture.init.ModBlocks;
 import com.blakebr0.mysticalagriculture.init.ModItems;
 import com.blakebr0.mysticalagriculture.lib.ModCrops;
 import com.blakebr0.mysticalagriculture.tileentity.TinkeringTableTileEntity;
-import com.mysticalagricultureexpanded.lib.HiddenTinkeringTable;
+import com.mysticalagricultureexpanded.feature.tinkering.HiddenTinkeringTable;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;

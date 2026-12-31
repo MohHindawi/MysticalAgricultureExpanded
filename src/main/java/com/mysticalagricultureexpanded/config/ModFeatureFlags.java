@@ -3,7 +3,6 @@ package com.mysticalagricultureexpanded.config;
 import com.blakebr0.cucumber.util.FeatureFlag;
 import com.blakebr0.cucumber.util.FeatureFlags;
 import com.mysticalagricultureexpanded.MysticalAgricultureExpanded;
-import com.mysticalagricultureexpanded.lib.DenseAcceleratorTier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 

@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "package": "com.mysticalagricultureexpanded.feature.wateringcan.mixin",
+  "plugin": "com.mysticalagricultureexpanded.feature.wateringcan.WateringCanMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "BaseWateringCanItemMixin",
+    "EssenceWateringCanItemMixin"
+  ],
+  "client": [
+    "client.WateringCanSoundMixin"
+  ],
+  "minVersion": "0.8",
+  "mixinextras": {
+    "minVersion": "0.5.5"
+  },
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

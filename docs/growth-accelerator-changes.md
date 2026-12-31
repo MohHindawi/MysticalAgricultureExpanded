@@ -71,9 +71,9 @@ start ticking again at their next check-in.
 
 ## Implementation notes
 
-- Code: `mixin/GrowthAcceleratorBlockMixin` (MA's block), `lib/AcceleratorRun` (one cycle of a run, shared with the
-  dense accelerators), `lib/NormalAcceleratorKind` and `lib/DenseAcceleratorKind` (what differs between the two),
-  `lib/AcceleratorLight` (the light block states).
+- Code, in `feature/accelerator/`: `mixin/GrowthAcceleratorBlockMixin` (MA's block), `AcceleratorRun` (one cycle of a
+  run, shared with the dense accelerators), `NormalAcceleratorKind` and `DenseAcceleratorKind` (what differs between
+  the two), `AcceleratorLight` (the light block states).
 - MA's accelerators get two block state properties, `active` and `light_phase` (y mod 3), whatever the config, so
   block state IDs match on every side. The glow is a separate full-bright model layer that this mod's override of
   MA's blockstate files adds only while active, on top of MA's unchanged model. Resource packs that retexture MA's

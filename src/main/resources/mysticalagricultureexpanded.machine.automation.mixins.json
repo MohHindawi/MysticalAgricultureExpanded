@@ -1,0 +1,27 @@
+{
+  "required": true,
+  "package": "com.mysticalagricultureexpanded.feature.machine.compat.automation.mixin",
+  "plugin": "com.mysticalagricultureexpanded.feature.machine.MachineMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "AutomationAutoTransferMixin",
+    "AutomationPulseMixin",
+    "AutomationRedstoneControlMixin",
+    "FertilizerTileEntityAccessor",
+    "FertilizerTileEntityMixin",
+    "InfuserTileEntityMixin"
+  ],
+  "client": [
+    "client.AutomationMachineScreenMixin",
+    "client.InfuserProgressWidgetMixin",
+    "client.InfuserScreenMixin",
+    "client.InfuserSelectedWidgetMixin"
+  ],
+  "minVersion": "0.8",
+  "mixinextras": {
+    "minVersion": "0.5.5"
+  },
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

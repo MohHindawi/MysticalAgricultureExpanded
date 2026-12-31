@@ -48,7 +48,7 @@ public final class ModGameTests {
             AugmentingTableTests.class,
             AugmentStackingTests.class,
             WateringCanTests.class,
-            com.mysticalagricultureexpanded.network.NetworkTests.class
+            com.mysticalagricultureexpanded.feature.machine.network.NetworkTests.class
     );
 
     /** An empty 8 by 6 by 8 area. */

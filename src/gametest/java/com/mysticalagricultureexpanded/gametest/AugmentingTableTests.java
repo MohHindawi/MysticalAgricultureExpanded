@@ -4,12 +4,12 @@ import com.blakebr0.mysticalagriculture.api.util.AugmentUtils;
 import com.blakebr0.mysticalagriculture.init.ModItems;
 import com.blakebr0.mysticalagriculture.lib.ModAugments;
 import com.blakebr0.mysticalagriculture.lib.ModCrops;
+import com.mysticalagricultureexpanded.feature.tinkering.AugmentingTables;
 import com.mysticalagricultureexpanded.MysticalAgricultureExpanded;
-import com.mysticalagricultureexpanded.block.AugmentingTableBlock;
-import com.mysticalagricultureexpanded.block.entity.AugmentingTableBlockEntity;
-import com.mysticalagricultureexpanded.init.ModBlocks;
+import com.mysticalagricultureexpanded.feature.tinkering.AugmentingTableBlock;
+import com.mysticalagricultureexpanded.feature.tinkering.AugmentingTableBlockEntity;
 import com.mysticalagricultureexpanded.init.ModCreativeModeTabs;
-import com.mysticalagricultureexpanded.menu.AugmentingTableMenu;
+import com.mysticalagricultureexpanded.feature.tinkering.AugmentingTableMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -199,7 +199,7 @@ public final class AugmentingTableTests {
     }
 
     private static AugmentingTableBlockEntity place(GameTestHelper helper, Direction facing) {
-        helper.setBlock(TABLE, ModBlocks.AUGMENTING_TABLE.get().defaultBlockState().setValue(AugmentingTableBlock.FACING, facing));
+        helper.setBlock(TABLE, AugmentingTables.BLOCK.get().defaultBlockState().setValue(AugmentingTableBlock.FACING, facing));
         var table = helper.getBlockEntity(TABLE, AugmentingTableBlockEntity.class);
         helper.assertTrue(table != null, "the table facing " + facing + " has no block entity");
         return table;
@@ -220,7 +220,7 @@ public final class AugmentingTableTests {
         var tab = ModCreativeModeTabs.CREATIVE_TAB.get();
         var level = helper.getLevel();
         tab.buildContents(new CreativeModeTab.ItemDisplayParameters(level.enabledFeatures(), true, level.registryAccess()));
-        var table = ModBlocks.AUGMENTING_TABLE.get().asItem();
+        var table = AugmentingTables.BLOCK.get().asItem();
         return tab.getDisplayItems().stream().anyMatch(stack -> stack.is(table));
     }
 }

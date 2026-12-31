@@ -1,7 +1,7 @@
 package com.mysticalagricultureexpanded.config;
 
-import com.mysticalagricultureexpanded.init.ModBlocks;
-import com.mysticalagricultureexpanded.lib.DenseAcceleratorTier;
+import com.mysticalagricultureexpanded.feature.tinkering.AugmentingTables;
+import com.mysticalagricultureexpanded.feature.accelerator.AcceleratorBlocks;
 import com.mysticalagricultureexpanded.testing.TestItems;
 import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.BeforeAll;
@@ -25,7 +25,7 @@ class ModFeatureFlagsTest {
     @ParameterizedTest
     @EnumSource(DenseAcceleratorTier.class)
     void denseAcceleratorItemNeedsItsTiersFlag(DenseAcceleratorTier tier) {
-        var item = ModBlocks.DENSE_GROWTH_ACCELERATORS.get(tier).get().asItem();
+        var item = AcceleratorBlocks.DENSE_GROWTH_ACCELERATORS.get(tier).get().asItem();
         assertArrayEquals(new Object[] { ModFeatureFlags.denseAccelerator(tier) }, ModFeatureFlags.forItem(item));
     }
 
@@ -63,6 +63,6 @@ class ModFeatureFlagsTest {
 
     @Test
     void augmentingTableItemNeedsItsFlag() {
-        assertArrayEquals(new Object[] { ModFeatureFlags.AUGMENTING_TABLE }, ModFeatureFlags.forItem(ModBlocks.AUGMENTING_TABLE.get().asItem()));
+        assertArrayEquals(new Object[] { ModFeatureFlags.AUGMENTING_TABLE }, ModFeatureFlags.forItem(AugmentingTables.BLOCK.get().asItem()));
     }
 }

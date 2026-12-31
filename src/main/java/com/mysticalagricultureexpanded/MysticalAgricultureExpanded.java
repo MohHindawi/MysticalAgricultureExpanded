@@ -1,15 +1,14 @@
 package com.mysticalagricultureexpanded;
 
-import com.mysticalagricultureexpanded.client.AwakenedSupremiumTooltips;
-import com.mysticalagricultureexpanded.client.ModClientEvents;
-import com.mysticalagricultureexpanded.client.MachineTabEvents;
-import com.mysticalagricultureexpanded.client.SidesPanel;
-import com.mysticalagricultureexpanded.client.AugmentStackingTooltips;
-import com.mysticalagricultureexpanded.client.UpgradeTooltips;
-import com.mysticalagricultureexpanded.client.WorkingAreaRenderer;
 import com.mysticalagricultureexpanded.config.ConfigSections;
 import com.mysticalagricultureexpanded.config.ModConfigs;
 import com.mysticalagricultureexpanded.data.ModDataGenerators;
+import com.mysticalagricultureexpanded.feature.accelerator.AcceleratorFeature;
+import com.mysticalagricultureexpanded.feature.armor.ArmorFeature;
+import com.mysticalagricultureexpanded.feature.awakenedcolor.AwakenedColorFeature;
+import com.mysticalagricultureexpanded.feature.machine.MachineFeature;
+import com.mysticalagricultureexpanded.feature.tinkering.TinkeringFeature;
+import com.mysticalagricultureexpanded.feature.wateringcan.WateringCanFeature;
 import com.mysticalagricultureexpanded.init.ModAttachmentTypes;
 import com.mysticalagricultureexpanded.init.ModBlockEntities;
 import com.mysticalagricultureexpanded.init.ModBlocks;
@@ -20,21 +19,13 @@ import com.mysticalagricultureexpanded.init.ModMenuTypes;
 import com.mysticalagricultureexpanded.init.ModParticleTypes;
 import com.mysticalagricultureexpanded.init.ModRecipeSerializers;
 import com.mysticalagricultureexpanded.init.ModRecipeTypes;
-import com.mysticalagricultureexpanded.network.ModNetwork;
-import com.mysticalagricultureexpanded.lib.workingarea.WorkingAreaWatchers;
-import com.mysticalagricultureexpanded.lib.sides.MachineSideCapabilities;
-import com.mysticalagricultureexpanded.lib.HiddenTinkeringTable;
-import com.mysticalagricultureexpanded.lib.HighestAugmentWins;
-import com.mysticalagricultureexpanded.network.MachineSettingsSync;
 import net.minecraft.resources.Identifier;
-import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -62,10 +53,14 @@ public final class MysticalAgricultureExpanded {
 
         bus.register(this);
         bus.register(new ModDataGenerators());
-        bus.register(new ModNetwork());
-        bus.register(new MachineSideCapabilities());
-        HiddenTinkeringTable.register(bus);
-        HighestAugmentWins.register(NeoForge.EVENT_BUS);
+
+        // Each feature adds its content to the registers below, so this order is the creative tab's
+        AcceleratorFeature.register(bus);
+        MachineFeature.register(bus);
+        TinkeringFeature.register(bus);
+        WateringCanFeature.register(bus);
+        AwakenedColorFeature.register(bus);
+        ArmorFeature.register(bus);
 
         ModBlocks.REGISTRY.register(bus);
         ModItems.REGISTRY.register(bus);
@@ -77,19 +72,6 @@ public final class MysticalAgricultureExpanded {
         ModCreativeModeTabs.REGISTRY.register(bus);
         ModAttachmentTypes.REGISTRY.register(bus);
         ModParticleTypes.REGISTRY.register(bus);
-
-        NeoForge.EVENT_BUS.register(new MachineSettingsSync());
-        NeoForge.EVENT_BUS.register(WorkingAreaWatchers.class);
-
-        if (FMLEnvironment.getDist() == Dist.CLIENT) {
-            bus.register(new ModClientEvents());
-            NeoForge.EVENT_BUS.register(new MachineTabEvents());
-            NeoForge.EVENT_BUS.register(SidesPanel.class);
-            NeoForge.EVENT_BUS.register(new WorkingAreaRenderer());
-            AwakenedSupremiumTooltips.register(NeoForge.EVENT_BUS);
-            UpgradeTooltips.register(NeoForge.EVENT_BUS);
-            AugmentStackingTooltips.register(NeoForge.EVENT_BUS);
-        }
     }
 
     @SubscribeEvent

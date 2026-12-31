@@ -106,11 +106,11 @@ and starts again when it's replanted. MA's own accelerators do the same with thi
 
 ## Implementation notes
 
-- Code: `block/DenseGrowthAcceleratorBlock`, `lib/DenseAcceleratorStack` (plant and slot rules),
-  `lib/DenseAcceleratorTier` (tier list), `lib/DenseAcceleratorKind` (the dense rules for `lib/AcceleratorRun`,
-  which ticks a run and is shared with MA's accelerators), `lib/AcceleratorLight` (the light block states),
-  `lib/GrowthAccelerators` (other shared rules) and `mixin/GrowthAcceleratorBlockMixin` (makes MA's accelerators
-  skip boosted plants).
+- Code, in `feature/accelerator/`: `DenseGrowthAcceleratorBlock`, `AcceleratorBlocks` (registers one per tier),
+  `DenseAcceleratorStack` (plant and slot rules), `DenseAcceleratorKind` (the dense rules for `AcceleratorRun`, which
+  ticks a run and is shared with MA's accelerators), `AcceleratorLight` (the light block states), `GrowthAccelerators`
+  (other shared rules) and `mixin/GrowthAcceleratorBlockMixin` (makes MA's accelerators skip boosted plants). The
+  tier list, `DenseAcceleratorTier`, is in `config/`, since the config has an option per tier.
 - An unbroken run of dense accelerators is ticked as one unit. Only the top one (the head) has a scheduled tick. Once
   per cycle it searches the column once for the whole run, then gives the plant the random ticks of every block
   that reaches it, all at once. The blocks below have no scheduled tick until the block above them changes. Runs

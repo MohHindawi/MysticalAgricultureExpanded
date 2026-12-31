@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "package": "com.mysticalagricultureexpanded.feature.tinkering.mixin",
+  "plugin": "com.mysticalagricultureexpanded.feature.tinkering.TinkeringMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "AbsorptionAugmentAccessor",
+    "AbsorptionAugmentMixin",
+    "TinkeringTableSlotMixin"
+  ],
+  "client": [
+    "client.TinkeringTableScreenMixin"
+  ],
+  "minVersion": "0.8",
+  "mixinextras": {
+    "minVersion": "0.5.5"
+  },
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

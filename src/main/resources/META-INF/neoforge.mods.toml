@@ -14,20 +14,35 @@ license="${mod_license}"
 [[mixins]]
     config="${mod_id}.mixins.json"
 
+[[mixins]]
+    config="${mod_id}.accelerator.mixins.json"
+
+[[mixins]]
+    config="${mod_id}.machine.mixins.json"
+
 # Only applied when Mystical Automation is installed
 [[mixins]]
-    config="${mod_id}.automation.mixins.json"
+    config="${mod_id}.machine.automation.mixins.json"
     requiredMods=["mysticalautomation"]
 
 # Only applied when JEI is installed
 [[mixins]]
-    config="${mod_id}.jei.mixins.json"
+    config="${mod_id}.machine.jei.mixins.json"
     requiredMods=["jei"]
 
 # Only applied when both Mystical Automation and JEI are installed
 [[mixins]]
-    config="${mod_id}.automation.jei.mixins.json"
+    config="${mod_id}.machine.automation.jei.mixins.json"
     requiredMods=["mysticalautomation", "jei"]
+
+[[mixins]]
+    config="${mod_id}.tinkering.mixins.json"
+
+[[mixins]]
+    config="${mod_id}.wateringcan.mixins.json"
+
+[[mixins]]
+    config="${mod_id}.armor.mixins.json"
 
     [[dependencies.${mod_id}]]
         modId="neoforge"

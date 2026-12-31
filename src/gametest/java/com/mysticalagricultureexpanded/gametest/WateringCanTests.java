@@ -3,8 +3,8 @@ package com.mysticalagricultureexpanded.gametest;
 import com.blakebr0.cucumber.item.BaseWateringCanItem;
 import com.blakebr0.mysticalagriculture.init.ModDataComponentTypes;
 import com.blakebr0.mysticalagriculture.init.ModItems;
-import com.mysticalagricultureexpanded.init.ModParticleTypes;
-import com.mysticalagricultureexpanded.lib.watering.EmptyWateringCanMessage;
+import com.mysticalagricultureexpanded.feature.wateringcan.WateringCanParticles;
+import com.mysticalagricultureexpanded.feature.wateringcan.EmptyWateringCanMessage;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -331,7 +331,7 @@ public final class WateringCanTests {
         var plants = new HashSet<BlockPos>();
         var counts = new HashSet<Integer>();
         for (var packet : TestPlayers.packets(player))
-            if (packet instanceof ClientboundLevelParticlesPacket particles && particles.getParticle().getType() == ModParticleTypes.WATERING_CAN_GROWTH.get()) {
+            if (packet instanceof ClientboundLevelParticlesPacket particles && particles.getParticle().getType() == WateringCanParticles.GROWTH.get()) {
                 var pos = BlockPos.containing(particles.getX(), particles.getY(), particles.getZ());
                 if (inThisTest(helper, pos)) {
                     plants.add(pos);

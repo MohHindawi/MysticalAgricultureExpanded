@@ -2,14 +2,14 @@ package com.mysticalagricultureexpanded.gametest;
 
 import com.blakebr0.mysticalagriculture.init.ModBlocks;
 import com.blakebr0.mysticalagriculture.tileentity.EssenceFurnaceTileEntity;
-import com.mysticalagricultureexpanded.init.ModAttachmentTypes;
-import com.mysticalagricultureexpanded.lib.redstone.MachineRedstone;
-import com.mysticalagricultureexpanded.lib.redstone.PulseState;
-import com.mysticalagricultureexpanded.lib.redstone.RedstoneMode;
-import com.mysticalagricultureexpanded.lib.sides.MachineSides;
-import com.mysticalagricultureexpanded.lib.sides.RelativeSide;
-import com.mysticalagricultureexpanded.lib.sides.SideConfig;
-import com.mysticalagricultureexpanded.lib.sides.SideMode;
+import com.mysticalagricultureexpanded.feature.machine.MachineAttachments;
+import com.mysticalagricultureexpanded.feature.machine.redstone.MachineRedstone;
+import com.mysticalagricultureexpanded.feature.machine.redstone.PulseState;
+import com.mysticalagricultureexpanded.config.RedstoneMode;
+import com.mysticalagricultureexpanded.feature.machine.sides.MachineSides;
+import com.mysticalagricultureexpanded.feature.machine.sides.RelativeSide;
+import com.mysticalagricultureexpanded.feature.machine.sides.SideConfig;
+import com.mysticalagricultureexpanded.feature.machine.sides.SideMode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -41,14 +41,14 @@ public final class PersistenceTests {
     public static void machineKeepsItsSettingsWhenLoadedAgain(GameTestHelper helper) {
         var furnace = place(helper, MACHINE, ModBlocks.FURNACE.get(), Direction.NORTH);
         MachineRedstone.setMode(furnace, RedstoneMode.PULSE);
-        furnace.setData(ModAttachmentTypes.PULSE_STATE, new PulseState(true, true));
+        furnace.setData(MachineAttachments.PULSE_STATE, new PulseState(true, true));
         setSide(furnace, RelativeSide.TOP, SideMode.NONE, true, false);
         var config = MachineSides.config(furnace);
 
         var loaded = reload(helper, furnace);
 
-        Expect.equal(helper, loaded.getExistingDataOrNull(ModAttachmentTypes.REDSTONE_MODE), RedstoneMode.PULSE, "redstone mode");
-        Expect.equal(helper, loaded.getExistingDataOrNull(ModAttachmentTypes.PULSE_STATE), new PulseState(true, true), "pulse charge");
+        Expect.equal(helper, loaded.getExistingDataOrNull(MachineAttachments.REDSTONE_MODE), RedstoneMode.PULSE, "redstone mode");
+        Expect.equal(helper, loaded.getExistingDataOrNull(MachineAttachments.PULSE_STATE), new PulseState(true, true), "pulse charge");
         Expect.equal(helper, MachineSides.config(loaded), config, "side configuration");
         helper.succeed();
     }
@@ -94,7 +94,7 @@ public final class PersistenceTests {
         helper.assertBlockPresent(Blocks.AIR, MACHINE);
         var placed = (EssenceFurnaceTileEntity) place(helper, MACHINE, ModBlocks.FURNACE.get(), Direction.NORTH);
 
-        helper.assertTrue(placed.getExistingDataOrNull(ModAttachmentTypes.REDSTONE_MODE) == null, "the redstone mode was kept");
+        helper.assertTrue(placed.getExistingDataOrNull(MachineAttachments.REDSTONE_MODE) == null, "the redstone mode was kept");
         Expect.equal(helper, MachineSides.config(placed), SideConfig.DEFAULT, "side configuration");
         Expect.equal(helper, insert(handler(helper, MACHINE, Direction.UP), new ItemStack(Items.RAW_IRON, 64)), 64, "raw iron in from the top");
         placed.getEnergy().set(60_000);

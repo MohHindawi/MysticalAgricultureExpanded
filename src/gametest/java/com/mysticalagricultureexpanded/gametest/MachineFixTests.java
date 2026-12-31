@@ -3,7 +3,7 @@ package com.mysticalagricultureexpanded.gametest;
 import com.blakebr0.cucumber.tileentity.BaseTileEntity;
 import com.blakebr0.mysticalagriculture.init.ModBlocks;
 import com.blakebr0.mysticalagriculture.tileentity.HarvesterTileEntity;
-import com.mysticalagricultureexpanded.lib.MachineClientSync;
+import com.mysticalagricultureexpanded.feature.machine.MachineClientSync;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;

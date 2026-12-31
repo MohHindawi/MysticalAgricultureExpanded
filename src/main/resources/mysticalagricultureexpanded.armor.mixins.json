@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "package": "com.mysticalagricultureexpanded.feature.armor.mixin",
+  "plugin": "com.mysticalagricultureexpanded.feature.armor.ArmorMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "client.HumanoidArmorLayerAccessor",
+    "client.HumanoidArmorLayerMixin",
+    "client.LivingEntityRendererAccessor"
+  ],
+  "minVersion": "0.8",
+  "mixinextras": {
+    "minVersion": "0.5.5"
+  },
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

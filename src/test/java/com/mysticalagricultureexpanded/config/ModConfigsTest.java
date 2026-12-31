@@ -1,7 +1,6 @@
 package com.mysticalagricultureexpanded.config;
 
-import com.mysticalagricultureexpanded.lib.DenseAcceleratorTier;
-import com.mysticalagricultureexpanded.lib.redstone.RedstoneControl;
+import com.mysticalagricultureexpanded.feature.machine.redstone.RedstoneControl;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -124,12 +123,12 @@ class ModConfigsTest {
 
     @Test
     void redstoneControlIsTheFullestOneOn() {
-        assertEquals(RedstoneControl.FULL, ModConfigs.redstoneControl());
+        assertEquals(RedstoneControl.FULL, RedstoneControl.current());
         with(ModConfigs.MACHINE_FULL_REDSTONE_CONTROL, false, () -> {
-            assertEquals(RedstoneControl.BASIC, ModConfigs.redstoneControl());
-            with(ModConfigs.MACHINE_BASIC_REDSTONE_CONTROL, false, () -> assertEquals(RedstoneControl.NATIVE, ModConfigs.redstoneControl()));
+            assertEquals(RedstoneControl.BASIC, RedstoneControl.current());
+            with(ModConfigs.MACHINE_BASIC_REDSTONE_CONTROL, false, () -> assertEquals(RedstoneControl.NATIVE, RedstoneControl.current()));
         });
-        with(ModConfigs.MACHINE_CHANGES_ENABLED, false, () -> assertEquals(RedstoneControl.NATIVE, ModConfigs.redstoneControl()));
+        with(ModConfigs.MACHINE_CHANGES_ENABLED, false, () -> assertEquals(RedstoneControl.NATIVE, RedstoneControl.current()));
     }
 
     @Test
@@ -189,7 +188,7 @@ class ModConfigsTest {
             assertTrue(ModConfigs.growthAcceleratorChangesEnabled());
             assertFalse(ModConfigs.isDenseAcceleratorEnabled(DenseAcceleratorTier.TERTIUM));
             assertEquals(0, ModConfigs.maxDenseAcceleratorRange());
-            assertEquals(RedstoneControl.NATIVE, ModConfigs.redstoneControl());
+            assertEquals(RedstoneControl.NATIVE, RedstoneControl.current());
             assertFalse(ModConfigs.machinesPauseFarSpawnerAnimation());
             assertFalse(ModConfigs.tinkeringTableHidden());
             assertFalse(ModConfigs.tinkeringTableRejectsItemsWithoutSlots());
@@ -203,7 +202,7 @@ class ModConfigsTest {
         });
         with(ModConfigs.ONLY_ENABLE, List.of(ConfigSections.MACHINES), () -> {
             assertFalse(ModConfigs.growthAcceleratorChangesEnabled());
-            assertEquals(RedstoneControl.FULL, ModConfigs.redstoneControl());
+            assertEquals(RedstoneControl.FULL, RedstoneControl.current());
             assertTrue(ModConfigs.machinesPauseFarSpawnerAnimation());
         });
     }
