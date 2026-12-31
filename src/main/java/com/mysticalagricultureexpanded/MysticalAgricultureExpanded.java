@@ -8,6 +8,7 @@ import com.mysticalagricultureexpanded.feature.armor.ArmorFeature;
 import com.mysticalagricultureexpanded.feature.awakenedcolor.AwakenedColorFeature;
 import com.mysticalagricultureexpanded.feature.machine.MachineFeature;
 import com.mysticalagricultureexpanded.feature.tinkering.TinkeringFeature;
+import com.mysticalagricultureexpanded.feature.tooltipfullstops.TooltipFullStopsFeature;
 import com.mysticalagricultureexpanded.feature.wateringcan.WateringCanFeature;
 import com.mysticalagricultureexpanded.init.ModAttachmentTypes;
 import com.mysticalagricultureexpanded.init.ModBlockEntities;
@@ -60,6 +61,7 @@ public final class MysticalAgricultureExpanded {
         TinkeringFeature.register(bus);
         WateringCanFeature.register(bus);
         AwakenedColorFeature.register(bus);
+        TooltipFullStopsFeature.register(bus);
         ArmorFeature.register(bus);
 
         ModBlocks.REGISTRY.register(bus);

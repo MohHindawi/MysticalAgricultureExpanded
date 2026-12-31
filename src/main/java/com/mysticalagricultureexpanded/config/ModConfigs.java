@@ -9,6 +9,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
+import java.util.Set;
 
 /**
  * Registered as a STARTUP config ({@code config/mysticalagricultureexpanded-common.toml}), so values are readable during
@@ -75,6 +76,9 @@ public final class ModConfigs {
 
     public static final ModConfigSpec.BooleanValue AWAKENED_SUPREMIUM_ORANGE_ENABLED;
     public static final ModConfigSpec.ConfigValue<String> AWAKENED_SUPREMIUM_ORANGE_COLOR;
+
+    public static final ModConfigSpec.BooleanValue TOOLTIP_FULL_STOPS_ENABLED;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> TOOLTIP_FULL_STOPS_MODS;
 
     public static final ModConfigSpec.BooleanValue WATERING_CAN_CHANGES_ENABLED;
     public static final ModConfigSpec.BooleanValue WATERING_CAN_SHOW_FILLED;
@@ -348,6 +352,19 @@ public final class ModConfigs {
         AWAKENED_SUPREMIUM_ORANGE_COLOR = common
                 .comment("The color, as #RRGGBB. The default is the brightest orange of Awakened Supremium Essence.")
                 .define("color", "#E28400", value -> value instanceof String s && s.matches("#[0-9A-Fa-f]{6}"));
+        common.pop();
+
+        common.comment("Takes the full stop off the end of tooltip lines (\"Grants Strength I.\" reads \"Grants Strength I\"), as",
+                        "this mod writes its own. Full stops inside a line and an ellipsis at its end stay. Only changes how",
+                        "tooltips look, so it can differ between a server and its players.")
+                .push(ConfigSections.TOOLTIP_FULL_STOPS);
+        TOOLTIP_FULL_STOPS_ENABLED = common
+                .comment("Turns it on or off. When off, tooltip lines end as their mod wrote them.")
+                .define("enabled", true);
+        TOOLTIP_FULL_STOPS_MODS = common
+                .comment("The mods, by id, whose items' tooltip lines lose their full stop.")
+                .defineListAllowEmpty("mods", List.of("mysticalagriculture", "mysticalagradditions", "mysticalautomation"),
+                        () -> "mysticalagriculture", value -> value instanceof String s && s.matches("[a-z0-9_.-]+"));
         common.pop();
 
         common.comment("Changes to Mystical Agriculture's watering cans, the basic one and the six essence ones.")
@@ -684,6 +701,11 @@ public final class ModConfigs {
             return OptionalInt.empty();
 
         return OptionalInt.of(Integer.parseInt(AWAKENED_SUPREMIUM_ORANGE_COLOR.get().substring(1), 16));
+    }
+
+    /** The mods whose items' tooltip lines lose the full stop at their end, or none when the option is off. */
+    public static Set<String> tooltipFullStopMods() {
+        return on(TOOLTIP_FULL_STOPS_ENABLED) ? Set.copyOf(TOOLTIP_FULL_STOPS_MODS.get()) : Set.of();
     }
 
     /** Whether a filled watering can shows its water along the top (see {@code WateringCanFilled}). */

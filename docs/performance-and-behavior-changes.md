@@ -24,6 +24,7 @@ grow or are harvested.
 | Auto-input and auto-output | Behavior | The 13 fuel-powered machines of MA and Mystical Automation | `Machines.autoTransfer`, `autoTransferInterval`, `autoInputItems`, `autoOutputItems`, `autoTransferScalesWithUpgrades` | [Below](#auto-input-and-auto-output) |
 | Tinkering Table | Behavior | MA's Tinkering Table | `TinkeringTable.enabled`, `hideTable`, `rearrangeScreen`, `lockedSlotsTakeNoEssence`, `rejectItemsWithoutSlots` | [Below](#tinkering-table) |
 | Awakened Supremium color | Behavior | MA's Awakened Supremium items and blocks, and the Dense Awakened Supremium Growth Accelerator | `AwakenedSupremiumColor.enabled`, `color` | [Below](#awakened-supremium-color) |
+| Tooltip full stops | Behavior | The tooltips of the items of MA, Mystical Agradditions and Mystical Automation | `TooltipFullStops.enabled`, `mods` | [Below](#tooltip-full-stops) |
 | Augment stacking | Behavior | MA's augments | `AugmentStacking.enabled` | [Below](#augment-stacking) |
 | Higher augment works | Behavior | MA's Strength and Absorption augments | `AugmentStacking.highestWins` | [Below](#higher-augment-works) |
 | Watering cans | Behavior | MA's seven watering cans | `WateringCans.enabled`, `showFilled`, `growthParticles`, `particlesOnlyOnGrowingPlants`, `particlesPerPlant`, `particleSize`, `particleColor`, `softerSound`, `soundVolume`, `soundPitch`, `soundFadeInTicks`, `emptyCanMessage` | [Below](#watering-cans) |
@@ -397,6 +398,18 @@ Lines that are red as a whole, like a disabled warning, stay red too. Items of o
 Only the client's config matters, so players can turn it off for themselves.
 
 Options: `AwakenedSupremiumColor.enabled`, `AwakenedSupremiumColor.color`.
+
+### Tooltip full stops
+
+MA ends some of its tooltip lines with a full stop, such as its augment descriptions ("Grants Strength I.") and the
+Growth Accelerator's "Grows the plant above it faster.", while this mod's lines have none. The full stop at the end of
+each tooltip line of MA's, Mystical Agradditions' and Mystical Automation's items goes, so all the lines in a tooltip
+read alike: "Grants Strength I". Full stops inside a line, and an ellipsis at its end, stay. Other mods can be added to
+the list, or taken off it.
+
+Only the client's config matters, so players can turn it off for themselves.
+
+Options: `TooltipFullStops.enabled`, `TooltipFullStops.mods`.
 
 ### Augment stacking
 

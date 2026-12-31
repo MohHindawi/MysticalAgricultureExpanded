@@ -11,6 +11,9 @@ import com.blakebr0.mysticalagriculture.handler.TinkerableHandler;
 import net.neoforged.neoforge.common.NeoForge;
 import com.mysticalagricultureexpanded.feature.tinkering.AugmentingTableBlockEntity;
 import com.mysticalagricultureexpanded.feature.tinkering.AugmentingTableMenu;
+import com.mysticalagricultureexpanded.feature.tooltipfullstops.client.TrailingFullStops;
+import net.neoforged.bus.api.BusBuilder;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import com.mysticalagricultureexpanded.testing.DocCanvas;
 import com.mysticalagricultureexpanded.testing.DocModels;
 import com.mysticalagricultureexpanded.testing.TestClient;
@@ -140,6 +143,8 @@ class AugmentingTableImages {
         var slot = menu.getSlot(FIRST_AUGMENT);
         var lines = new ArrayList<>(itemTooltip(slot.getItem()));
         lines.addAll(AugmentingTableView.idleTooltip(menu, slot));
+        assertEquals("Grants Strength I", lines.get(2).getString(), "MA's description, without its full stop");
+        assertTrue(lines.stream().noneMatch(line -> line.getString().endsWith(".")), "no line ends in a full stop");
         var size = DocCanvas.tooltipSize(lines);
         int right = slot.x + 8 + 12 + size[0] + 4;
         var panel = DocCanvas.panel("Augmenting Table", "Strength I and III on an Awakened Supremium Sword: only the higher counts",
@@ -153,8 +158,10 @@ class AugmentingTableImages {
     void theStackingTooltips() {
         var augments = List.of(ModAugments.HEALTH_BOOST_V, ModAugments.STRENGTH_III, ModAugments.SPEED_III);
         var tooltips = augments.stream().map(augment -> itemTooltip(new ItemStack(augment.getItem()))).toList();
-        for (int i = 0; i < augments.size(); i++)
+        for (int i = 0; i < augments.size(); i++) {
             assertEquals(AugmentStackingTooltips.line(augments.get(i)), tooltips.get(i).getLast(), "the stacking line last");
+            assertTrue(tooltips.get(i).stream().noneMatch(line -> line.getString().endsWith(".")), "no line ends in a full stop");
+        }
         int w = 0, h = 0;
         for (var lines : tooltips) {
             var size = DocCanvas.tooltipSize(lines);
@@ -285,14 +292,13 @@ class AugmentingTableImages {
         return menu;
     }
 
-    /** The item's tooltip as the game shows it, with this mod's stacking line. */
+    /** The item's tooltip as the game shows it, with this mod's stacking line and without full stops at the line ends. */
     private static List<Component> itemTooltip(ItemStack stack) {
+        var bus = BusBuilder.builder().build();
+        AugmentStackingTooltips.register(bus);
+        TrailingFullStops.register(bus);
         var lines = new ArrayList<>(stack.getTooltipLines(Item.TooltipContext.EMPTY, null, TooltipFlag.NORMAL));
-        if (stack.getItem() instanceof com.blakebr0.mysticalagriculture.api.tinkering.IAugmentProvider provider) {
-            var line = AugmentStackingTooltips.line(provider.getAugment());
-            if (line != null)
-                lines.add(line);
-        }
+        bus.post(new ItemTooltipEvent(stack, null, lines, TooltipFlag.NORMAL, Item.TooltipContext.EMPTY));
         return lines;
     }
 

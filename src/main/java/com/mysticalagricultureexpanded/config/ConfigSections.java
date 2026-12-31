@@ -20,12 +20,13 @@ public final class ConfigSections {
     public static final String AUGMENTING_TABLE = "AugmentingTable";
     public static final String AUGMENT_STACKING = "AugmentStacking";
     public static final String AWAKENED_SUPREMIUM_COLOR = "AwakenedSupremiumColor";
+    public static final String TOOLTIP_FULL_STOPS = "TooltipFullStops";
     public static final String WATERING_CANS = "WateringCans";
     public static final String DETAILED_ARMOR = "DetailedArmor";
 
     /** Every feature's section, in the order of the file. */
     public static final List<String> FEATURES = List.of(GROWTH_ACCELERATORS, DENSE_GROWTH_ACCELERATORS, MACHINES, TINKERING_TABLE,
-            AUGMENTING_TABLE, AUGMENT_STACKING, AWAKENED_SUPREMIUM_COLOR, WATERING_CANS, DETAILED_ARMOR);
+            AUGMENTING_TABLE, AUGMENT_STACKING, AWAKENED_SUPREMIUM_COLOR, TOOLTIP_FULL_STOPS, WATERING_CANS, DETAILED_ARMOR);
 
     private ConfigSections() { }
 

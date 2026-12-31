@@ -68,6 +68,7 @@ Changes to existing blocks of Mystical Agriculture and Mystical Automation. Each
 | [Cached redstone signal](#performance) | Performance | Machines whose work depends on redstone |
 | [Tinkering Table](#tinkering-table) | Behavior | Tinkering Table |
 | [Awakened Supremium color](#awakened-supremium-color) | Behavior | Awakened Supremium items and blocks |
+| [Tooltip full stops](#tooltip-full-stops) | Behavior | Tooltips of MA, Agradditions and Automation items |
 | [Augment stacking](#augment-stacking) | Behavior | MA's augments |
 | [Higher augment works](#higher-augment-works) | Behavior | MA's Strength and Absorption augments |
 | [Watering cans](#watering-cans) | Behavior | MA's watering cans |
@@ -219,6 +220,12 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
   Scythe, the machine upgrade's stats and the Dense Awakened Supremium Growth Accelerator's values. Tiers stay red,
   since Awakened Supremium is still tier 5. The color can be changed in the config.
 
+### [Tooltip full stops](docs/performance-and-behavior-changes.md#tooltip-full-stops)
+
+- **No full stop at the end**: MA's tooltip lines lose the full stop at their end, as this mod's have none:
+  "Grants Strength I", not "Grants Strength I.". Full stops inside a line stay. Mystical Agradditions' and Mystical
+  Automation's items too, and other mods can be added in the config.
+
 ### [Augment stacking](docs/performance-and-behavior-changes.md#augment-stacking)
 
 ![The tooltips of three augments, each ending in a new line. Health Boost V: "Doesn't stack: one across all your armor is enough", in amber. Strength III: "Doesn't stack: one per tool is enough", in amber. Speed III: "Stacks: each one adds more", in green](docs/images/augment-stacking.png)
@@ -349,6 +356,10 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 [AwakenedSupremiumColor]
 	enabled = true                    # orange values in Awakened Supremium tooltips
 	color = "#E28400"
+
+[TooltipFullStops]
+	enabled = true                    # no full stop at the end of MA's tooltip lines
+	mods = ["mysticalagriculture", "mysticalagradditions", "mysticalautomation"]
 
 [AugmentStacking]
 	enabled = true                    # augment tooltips say whether they stack
