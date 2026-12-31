@@ -8,6 +8,7 @@ and its players the same file. Every value is commented and range-checked in the
 
 | Key | Default | What it does |
 |---|---|---|
+| `General.onlyEnable` | `[]` | Leave empty to turn each feature on or off with its own section's `enabled` switch. To have only a few features, list their sections, e.g. `["Machines", "WateringCans"]`: every section not listed is then off, including ones a later version adds. A listed section still follows its own switches, so `DetailedArmor` also needs `DetailedArmor.enabled`. Names are case-sensitive; one that isn't a section is logged as a warning at launch. Sections: `GrowthAccelerators`, `DenseGrowthAccelerators`, `Machines`, `TinkeringTable`, `AugmentingTable`, `AugmentStacking`, `AwakenedSupremiumColor`, `WateringCans`, `DetailedArmor` |
 | `GrowthAccelerators.enabled` | `true` | Master switch for the [changes to MA's Growth Accelerators](growth-accelerator-changes.md). Off = they tick exactly as in MA, apart from `overrideNormalAccelerators` |
 | `GrowthAccelerators.groupRuns` | `true` | An unbroken run is ticked as one unit by its top block |
 | `GrowthAccelerators.skipGrownPlants` | `true` | No random ticks for fully grown plants |
@@ -81,6 +82,13 @@ Turning a feature or tier off:
   brings them back to life.
 
 The "uncraft into 9" recipes always stay, so players can get their accelerators back.
+
+A feature that's off also leaves MA's and Mystical Automation's code alone: its mixins aren't applied, so it can't clash
+with another mod changing the same code. Each side does this from its own file at launch. A mixin is only left out
+when everything it serves is off, so this changes nothing in how the game plays. A few are always applied, as they do
+nothing on their own: the block states MA's Growth Accelerators get for their glow (a server and its players need the
+same ones), the machine screens' tabs and JEI's click areas, which follow the server's settings, and the fields other
+code reads.
 
 The `GrowthAccelerators`, `Machines`, `TinkeringTable`, `AwakenedSupremiumColor`, `AugmentStacking` and `WateringCans` options only change how existing blocks and items of MA and Mystical Automation behave,
 so they have no recipes or feature flags of their own, apart from `TinkeringTable.hideTable`, which gates the Tinkering Table's recipe.

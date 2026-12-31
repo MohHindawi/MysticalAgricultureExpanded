@@ -1,6 +1,7 @@
 {
   "required": true,
   "package": "com.mysticalagricultureexpanded.compat.jei.mixin",
+  "plugin": "com.mysticalagricultureexpanded.config.FeatureMixinPlugin",
   "compatibilityLevel": "JAVA_25",
   "client": [
     "MysticalAgricultureJeiMixin"

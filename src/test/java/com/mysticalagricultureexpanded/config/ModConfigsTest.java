@@ -151,4 +151,81 @@ class ModConfigsTest {
         with(ModConfigs.MACHINE_AUTO_OUTPUT_ITEMS, 5, () -> assertEquals(5, ModConfigs.autoOutputItems()));
         with(ModConfigs.MACHINE_AUTO_TRANSFER_SCALES_WITH_UPGRADES, false, () -> assertFalse(ModConfigs.autoTransferScalesWithUpgrades()));
     }
+
+    private static String sectionOf(Feature feature) {
+        return feature.switches.getFirst().getPath().getFirst();
+    }
+
+    private static String otherSection(String section) {
+        return ConfigSections.FEATURES.stream().filter(name -> !name.equals(section)).findFirst().orElseThrow();
+    }
+
+    @ParameterizedTest
+    @MethodSource("features")
+    void isOffWithItsSectionNotInOnlyEnable(Feature feature) {
+        var section = sectionOf(feature);
+        with(ModConfigs.ONLY_ENABLE, List.of(otherSection(section)), () -> assertFalse(feature.on.getAsBoolean(), section + " not listed"));
+        with(ModConfigs.ONLY_ENABLE, List.of(otherSection(section), section), () -> {
+            assertTrue(feature.on.getAsBoolean(), section + " listed");
+            for (var value : feature.switches)
+                with(value, false, () -> assertFalse(feature.on.getAsBoolean(), "listed, with " + value.getPath() + " off"));
+        });
+    }
+
+    @ParameterizedTest
+    @MethodSource("detailedArmor")
+    void detailedArmorListedStillNeedsItsSwitch(Feature feature) {
+        with(ModConfigs.ONLY_ENABLE, List.of(ConfigSections.DETAILED_ARMOR), () -> {
+            assertFalse(feature.on.getAsBoolean(), "listing a section doesn't turn it on");
+            with(ModConfigs.DETAILED_ARMOR_ENABLED, true, () -> assertTrue(feature.on.getAsBoolean()));
+        });
+        with(ModConfigs.DETAILED_ARMOR_ENABLED, true, () ->
+                with(ModConfigs.ONLY_ENABLE, List.of(ConfigSections.MACHINES), () -> assertFalse(feature.on.getAsBoolean())));
+    }
+
+    @Test
+    void onlyEnableCoversEveryAccessor() {
+        with(ModConfigs.ONLY_ENABLE, List.of(ConfigSections.GROWTH_ACCELERATORS), () -> {
+            assertTrue(ModConfigs.growthAcceleratorChangesEnabled());
+            assertFalse(ModConfigs.isDenseAcceleratorEnabled(DenseAcceleratorTier.TERTIUM));
+            assertEquals(0, ModConfigs.maxDenseAcceleratorRange());
+            assertEquals(RedstoneControl.NATIVE, ModConfigs.redstoneControl());
+            assertFalse(ModConfigs.machinesPauseFarSpawnerAnimation());
+            assertFalse(ModConfigs.tinkeringTableHidden());
+            assertFalse(ModConfigs.tinkeringTableRejectsItemsWithoutSlots());
+            assertFalse(ModConfigs.tinkeringTableLockedSlotsTakeNoEssence());
+            assertFalse(ModConfigs.tinkeringTableRearrangesScreen());
+            assertFalse(ModConfigs.augmentingTableEnabled());
+            assertFalse(ModConfigs.augmentingTableWarnsUnfillableSlots());
+            assertFalse(ModConfigs.augmentingTableWarnsNonStacking());
+            assertFalse(ModConfigs.augmentStackingTooltipsEnabled());
+            assertFalse(ModConfigs.highestAugmentWins(), "highestWins is in AugmentStacking, though not under its enabled");
+        });
+        with(ModConfigs.ONLY_ENABLE, List.of(ConfigSections.MACHINES), () -> {
+            assertFalse(ModConfigs.growthAcceleratorChangesEnabled());
+            assertEquals(RedstoneControl.FULL, ModConfigs.redstoneControl());
+            assertTrue(ModConfigs.machinesPauseFarSpawnerAnimation());
+        });
+    }
+
+    @Test
+    void highestAugmentWinsFollowsItsSwitchAndListing() {
+        assertTrue(ModConfigs.highestAugmentWins());
+        with(ModConfigs.AUGMENT_STACKING_ENABLED, false, () -> assertTrue(ModConfigs.highestAugmentWins(), "enabled is only the tooltips"));
+        with(ModConfigs.AUGMENT_HIGHEST_WINS, false, () -> assertFalse(ModConfigs.highestAugmentWins()));
+        with(ModConfigs.ONLY_ENABLE, List.of(ConfigSections.AUGMENT_STACKING), () -> assertTrue(ModConfigs.highestAugmentWins()));
+    }
+
+    @Test
+    void onlyEnableIsEmptyByDefault() {
+        assertEquals(List.of(), ModConfigs.ONLY_ENABLE.getDefault());
+        assertTrue(ConfigSections.FEATURES.stream().allMatch(ModConfigs::listed));
+    }
+
+    @Test
+    void unknownSectionsInOnlyEnableAreFound() {
+        assertEquals(List.of(), ModConfigs.unknownOnlyEnableSections());
+        with(ModConfigs.ONLY_ENABLE, List.of(ConfigSections.MACHINES, "Wateringcans", "Armor"), () ->
+                assertEquals(List.of("Wateringcans", "Armor"), ModConfigs.unknownOnlyEnableSections()));
+    }
 }

@@ -114,6 +114,8 @@ neoForge {
             sourceSet = sourceSets.gametest
             gameDirectory = file('run/gametest')
             programArguments.addAll '--tests', "${mod_id}:*", '--report', new File(gametestReportDir, 'report.xml').absolutePath
+            // GameTests turn features on and off at runtime, so their mixins are applied whatever run/gametest's config says
+            systemProperty 'mysticalagricultureexpanded.applyAllMixins', 'true'
             taskBefore jacocoAgentJar
             jvmArgument "-javaagent:${jacocoAgentPath}=destfile=${gametestExecPath},append=false,includes=com.mysticalagricultureexpanded.*"
         }
@@ -223,6 +225,8 @@ jacoco {
 
 tasks.named('test', Test) {
     useJUnitPlatform()
+    // Tests turn features on and off at runtime, so their mixins are applied whatever the test config says
+    systemProperty 'mysticalagricultureexpanded.applyAllMixins', 'true'
     jacoco {
         includes = ['com.mysticalagricultureexpanded.*']
     }

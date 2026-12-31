@@ -97,6 +97,9 @@ Limits of the unit tests:
 - They run as a dedicated server (FML's JUnit support), so client mixins aren't applied and client event handlers
   have to be registered by the test itself.
 - Config values are their defaults unless a test changes them with `TestConfig`.
+- They and the GameTests run with the system property `mysticalagricultureexpanded.applyAllMixins=true` (set in
+  `build.gradle`), so every mixin is applied whatever the config file says, as they turn features on and off at
+  runtime.
 - To run one package, give `--tests` the package (`--tests 'com.mysticalagricultureexpanded.client.*'`). On Windows a
   pattern like `'*client*'` gets expanded to a file name.
 
@@ -117,6 +120,7 @@ Paths are under `src/main/java/com/mysticalagricultureexpanded/`.
 | `config/ModConfigs.java` | STARTUP config, see [configuration](configuration.md) |
 | `config/FeatureGated.java` | Marks blocks/items that a config switch can turn off (creative tab + JEI hide them) |
 | `config/ModFeatureFlags.java` | Cucumber feature flags: config toggles usable in creative tabs and recipe conditions (`cucumber:feature_flag`) |
+| `config/FeatureMixinPlugin`, `MixinGates`, `StartupConfigFile`, `ConfigSections` | Leaves out the mixins of features that are off. Mixins are applied before NeoForge loads the config, so `StartupConfigFile` reads the file itself; `MixinGates` says which switches each mixin serves. A mixin is left out only when the file sets one of its required switches false, or all its any-of switches, or `General.onlyEnable` doesn't list its section. Every new mixin needs an entry there (`MixinGatesTest` fails otherwise): gate it only on switches with which it does nothing, else use `ALWAYS` |
 | `mixin/` | Mixins into Mystical Agriculture and Cucumber: `GrowthAcceleratorBlockMixin` ([changes to MA's Growth Accelerators](growth-accelerator-changes.md)) and `GrowthAcceleratorBlockAccessor` (reads a block's range); `HarvesterTileEntityMixin` (Harvester duplication fix) and `HarvesterTileEntityAccessor` (the block it checked last, for its working area); `BaseTileEntityMixin` (Cucumber's `BaseTileEntity`) and `SouliumSpawnerTileEntityMixin` ([machine client sync](performance-and-behavior-changes.md#machines), and pausing its [animation](performance-and-behavior-changes.md#soulium-spawner-animation)); `MachineRedstoneControlMixin` (pauses MA's fuel machines on redstone through their `energy >= fuel usage` check, a MixinExtras `@Expression`), `MachineRedstoneSignalMixin` (Harvester and Soulium Spawner read the cached signal), `BaseTileEntityRedstoneMixin` (the cache on every Cucumber block entity) and `BaseTileEntityBlockMixin` (adds `neighborChanged` to Cucumber's `BaseTileEntityBlock` to drop it) ([redstone control](performance-and-behavior-changes.md#redstone-control)) |
 | `lib/MachineClientSync`, `RecipeSyncTracker` | Which of MA's machines skip their per-tick client updates, and how the Soulium Spawner tells its recipe changed |
 | `lib/SpawnerAnimation` | Whether a Soulium Spawner animates: with a player near, or with the pause off |

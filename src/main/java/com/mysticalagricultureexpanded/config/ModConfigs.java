@@ -9,6 +9,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
 
@@ -18,7 +19,8 @@ import java.util.OptionalInt;
  * <p>
  * Every feature has its own section with an {@code enabled} switch. Turning a feature off removes its recipes and hides
  * its items (creative tab and JEI); blocks already placed stop working but are kept, so worlds aren't damaged and
- * turning it back on restores them.
+ * turning it back on restores them. {@code General.onlyEnable} can turn off every feature it doesn't list; each
+ * accessor checks it. The mixins of a feature the file turns off aren't applied at all ({@link FeatureMixinPlugin}).
  */
 public final class ModConfigs {
     /** Upper bound for the configurable range of a Dense Growth Accelerator tier, in blocks. */
@@ -26,6 +28,7 @@ public final class ModConfigs {
 
     public static final ModConfigSpec COMMON;
 
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> ONLY_ENABLE;
     public static final ModConfigSpec.BooleanValue GROWTH_ACCELERATOR_CHANGES_ENABLED;
     public static final ModConfigSpec.BooleanValue GROWTH_ACCELERATOR_GROUP_RUNS;
     public static final ModConfigSpec.BooleanValue GROWTH_ACCELERATOR_SKIP_GROWN_PLANTS;
@@ -100,9 +103,18 @@ public final class ModConfigs {
     static {
         final var common = new ModConfigSpec.Builder();
 
+        common.comment("Settings for the whole mod.").push(ConfigSections.GENERAL);
+        ONLY_ENABLE = common
+                .comment("Leave empty to set each feature with its own section's enabled switch. To have only a few features,",
+                        "list their sections, e.g. [\"Machines\", \"WateringCans\"]: every section not listed is then off, including",
+                        "ones a later version adds. A listed section still follows its own switches. Sections: "
+                                + String.join(", ", ConfigSections.FEATURES) + ".")
+                .defineListAllowEmpty(ConfigSections.ONLY_ENABLE, List.of(), () -> ConfigSections.MACHINES, value -> value instanceof String);
+        common.pop();
+
         common.comment("Performance and quality-of-life changes to Mystical Agriculture's own Growth Accelerators. Growth",
                         "speed is unchanged.")
-                .push("GrowthAccelerators");
+                .push(ConfigSections.GROWTH_ACCELERATORS);
         GROWTH_ACCELERATOR_CHANGES_ENABLED = common
                 .comment("Turns all of these changes on or off. When off, MA's Growth Accelerators work exactly as in MA",
                         "(apart from DenseGrowthAccelerators.overrideNormalAccelerators).")
@@ -126,7 +138,7 @@ public final class ModConfigs {
         common.pop();
 
         common.comment("Dense Growth Accelerators: 9 of MA's Growth Accelerators of one tier in a single block, with 1/9 of the range.")
-                .push("DenseGrowthAccelerators");
+                .push(ConfigSections.DENSE_GROWTH_ACCELERATORS);
         DENSE_ACCELERATORS_ENABLED = common
                 .comment("Turns all Dense Growth Accelerators on or off. When off, their recipes are removed, they're hidden",
                         "from the creative tab and JEI, and placed ones stop working (they can still be uncrafted).")
@@ -147,7 +159,7 @@ public final class ModConfigs {
 
         common.comment("Performance, bug fixes, redstone control and working areas for the machines of Mystical Agriculture",
                         "and Mystical Automation.")
-                .push("Machines");
+                .push(ConfigSections.MACHINES);
         MACHINE_CHANGES_ENABLED = common
                 .comment("Turns all of these changes on or off. When off, the machines work exactly as in their own mods.")
                 .define("enabled", true);
@@ -257,7 +269,7 @@ public final class ModConfigs {
         common.pop();
 
         common.comment("Changes to Mystical Agriculture's Tinkering Table.")
-                .push("TinkeringTable");
+                .push(ConfigSections.TINKERING_TABLE);
         TINKERING_TABLE_CHANGES_ENABLED = common
                 .comment("Turns all of these changes on or off. When off, the Tinkering Table works exactly as in MA.")
                 .define("enabled", true);
@@ -285,7 +297,7 @@ public final class ModConfigs {
         common.pop();
 
         common.comment("The Augmenting Table: puts augments on tools and armor, and takes them off.")
-                .push("AugmentingTable");
+                .push(ConfigSections.AUGMENTING_TABLE);
         AUGMENTING_TABLE_ENABLED = common
                 .comment("Turns the table on or off. When off, it has no recipe and is gone from the creative tab and JEI,",
                         "and placed tables don't open. Whatever is in one stays in it.")
@@ -303,7 +315,7 @@ public final class ModConfigs {
         common.pop();
 
         common.comment("How Mystical Agriculture's augments of one kind that don't stack behave, and what their tooltips say about it.")
-                .push("AugmentStacking");
+                .push(ConfigSections.AUGMENT_STACKING);
         AUGMENT_STACKING_ENABLED = common
                 .comment("Turns the line on or off. Armor augments that don't stack count once across all the armor a player",
                         "wears; tool augments that don't stack count once per tool; Speed and Attack AOE add up. Only changes",
@@ -321,7 +333,7 @@ public final class ModConfigs {
                         "stats) in Awakened Supremium's orange instead of Supremium's red. Tiers stay red, since Awakened",
                         "Supremium is still tier 5. Only changes how tooltips look, so it can differ between a server and",
                         "its players.")
-                .push("AwakenedSupremiumColor");
+                .push(ConfigSections.AWAKENED_SUPREMIUM_COLOR);
         AWAKENED_SUPREMIUM_ORANGE_ENABLED = common
                 .comment("Turns the orange on or off. When off, these values are red as in Mystical Agriculture.")
                 .define("enabled", true);
@@ -331,7 +343,7 @@ public final class ModConfigs {
         common.pop();
 
         common.comment("Changes to Mystical Agriculture's watering cans, the basic one and the six essence ones.")
-                .push("WateringCans");
+                .push(ConfigSections.WATERING_CANS);
         WATERING_CAN_CHANGES_ENABLED = common
                 .comment("Turns all of these changes on or off. When off, the watering cans work exactly as in MA.")
                 .define("enabled", true);
@@ -379,7 +391,7 @@ public final class ModConfigs {
 
         common.comment("Detailed armor: more detailed models for Mystical Agriculture's armor as worn. They only change how armor",
                         "looks, so each player's config decides. Off by default.")
-                .push("DetailedArmor");
+                .push(ConfigSections.DETAILED_ARMOR);
         DETAILED_ARMOR_ENABLED = common
                 .comment("Turns all of these changes on or off. Off by default: then worn armor looks exactly as in MA. When on,",
                         "each change below is on unless turned off.")
@@ -423,6 +435,29 @@ public final class ModConfigs {
 
     private ModConfigs() { }
 
+    /**
+     * Whether a feature's section is allowed on by {@code General.onlyEnable}. Every accessor of a feature checks it,
+     * through {@link #on}, so a section left out of a non-empty list is off whatever its own switches say.
+     */
+    public static boolean listed(String section) {
+        return ConfigSections.listed(ONLY_ENABLE.get(), section);
+    }
+
+    /** Whether a feature's {@code enabled} switch is on and its section is {@link #listed}. */
+    private static boolean on(ModConfigSpec.BooleanValue enabled) {
+        return enabled.get() && listed(enabled.getPath().getFirst());
+    }
+
+    /** The names in {@code General.onlyEnable} that aren't a feature's section, such as a misspelled one. */
+    public static List<String> unknownOnlyEnableSections() {
+        return ONLY_ENABLE.get().stream().map(String::valueOf).filter(name -> !ConfigSections.FEATURES.contains(name)).toList();
+    }
+
+    /** Whether the changes to MA's own Growth Accelerators are on (see {@code GrowthAcceleratorBlockMixin}). */
+    public static boolean growthAcceleratorChangesEnabled() {
+        return on(GROWTH_ACCELERATOR_CHANGES_ENABLED);
+    }
+
     private static Map<DenseAcceleratorTier, DenseAcceleratorTierConfig> defineDenseAcceleratorTiers(ModConfigSpec.Builder common) {
         var tiers = new EnumMap<DenseAcceleratorTier, DenseAcceleratorTierConfig>(DenseAcceleratorTier.class);
 
@@ -448,7 +483,7 @@ public final class ModConfigs {
 
     /** Whether this Dense Growth Accelerator tier is on: both the feature and the tier are enabled. */
     public static boolean isDenseAcceleratorEnabled(DenseAcceleratorTier tier) {
-        return DENSE_ACCELERATORS_ENABLED.get() && denseAccelerator(tier).enabled().get();
+        return on(DENSE_ACCELERATORS_ENABLED) && denseAccelerator(tier).enabled().get();
     }
 
     /** The longest range of any enabled Dense Growth Accelerator tier, or 0 if none is enabled. */
@@ -462,22 +497,22 @@ public final class ModConfigs {
 
     /** Whether MA's normal Growth Accelerators should check for Dense ones boosting their plant. */
     public static boolean denseAcceleratorsOverrideNormal() {
-        return DENSE_ACCELERATORS_ENABLED.get() && DENSE_ACCELERATOR_OVERRIDES_NORMAL.get();
+        return on(DENSE_ACCELERATORS_ENABLED) && DENSE_ACCELERATOR_OVERRIDES_NORMAL.get();
     }
 
     /** Whether MA's Growth Accelerators are ticked a run at a time (see {@code GrowthAcceleratorBlockMixin}). */
     public static boolean groupsAcceleratorRuns() {
-        return GROWTH_ACCELERATOR_CHANGES_ENABLED.get() && GROWTH_ACCELERATOR_GROUP_RUNS.get();
+        return on(GROWTH_ACCELERATOR_CHANGES_ENABLED) && GROWTH_ACCELERATOR_GROUP_RUNS.get();
     }
 
     /** Whether MA's Growth Accelerators stop giving random ticks to fully grown plants. */
     public static boolean acceleratorsSkipGrownPlants() {
-        return GROWTH_ACCELERATOR_CHANGES_ENABLED.get() && GROWTH_ACCELERATOR_SKIP_GROWN_PLANTS.get();
+        return on(GROWTH_ACCELERATOR_CHANGES_ENABLED) && GROWTH_ACCELERATOR_SKIP_GROWN_PLANTS.get();
     }
 
     /** Whether MA's Growth Accelerators light up while they have a plant in range. */
     public static boolean acceleratorsGlow() {
-        return GROWTH_ACCELERATOR_CHANGES_ENABLED.get() && GROWTH_ACCELERATOR_GLOW.get();
+        return on(GROWTH_ACCELERATOR_CHANGES_ENABLED) && GROWTH_ACCELERATOR_GLOW.get();
     }
 
     /** How often the blocks below the top of a run of MA's Growth Accelerators check in, in ticks. */
@@ -487,17 +522,17 @@ public final class ModConfigs {
 
     /** Whether MA's Harvester puts only the rest of a split drop into an empty slot (see {@code HarvesterTileEntityMixin}). */
     public static boolean harvesterFixesDuplication() {
-        return MACHINE_CHANGES_ENABLED.get() && HARVESTER_FIX_DUPLICATION.get();
+        return on(MACHINE_CHANGES_ENABLED) && HARVESTER_FIX_DUPLICATION.get();
     }
 
     /** Whether machine screens keep their progress arrows and bars inside their frame (see {@code ProgressScaleMixin}). */
     public static boolean machinesFixProgressOverflow() {
-        return MACHINE_CHANGES_ENABLED.get() && MACHINE_FIX_PROGRESS_OVERFLOW.get();
+        return on(MACHINE_CHANGES_ENABLED) && MACHINE_FIX_PROGRESS_OVERFLOW.get();
     }
 
     /** Whether MA's machine screens use the layout of {@code MachineScreenLayout}. */
     public static boolean machinesRearrangeScreens() {
-        return MACHINE_CHANGES_ENABLED.get() && MACHINE_REARRANGE_SCREENS.get();
+        return on(MACHINE_CHANGES_ENABLED) && MACHINE_REARRANGE_SCREENS.get();
     }
 
     /** Whether the rearranged Infuser screen leaves out its Insanium slot when it can't make Insanium essence. */
@@ -507,12 +542,12 @@ public final class ModConfigs {
 
     /** Whether MA's machines skip the client updates nothing reads (see {@code MachineClientSync}). */
     public static boolean machinesSkipUnusedClientSync() {
-        return MACHINE_CHANGES_ENABLED.get() && MACHINE_SKIP_CLIENT_SYNC.get();
+        return on(MACHINE_CHANGES_ENABLED) && MACHINE_SKIP_CLIENT_SYNC.get();
     }
 
     /** Whether the Soulium Spawner stops animating with no player near (see {@code SouliumSpawnerTileEntityMixin}). */
     public static boolean machinesPauseFarSpawnerAnimation() {
-        return MACHINE_CHANGES_ENABLED.get() && MACHINE_PAUSE_FAR_SPAWNER_ANIMATION.get();
+        return on(MACHINE_CHANGES_ENABLED) && MACHINE_PAUSE_FAR_SPAWNER_ANIMATION.get();
     }
 
     /** How near, in blocks, a player has to be for the Soulium Spawner to animate. */
@@ -522,7 +557,7 @@ public final class ModConfigs {
 
     /** Which redstone control the machines have (see {@code MachineRedstone}). */
     public static RedstoneControl redstoneControl() {
-        if (!MACHINE_CHANGES_ENABLED.get())
+        if (!on(MACHINE_CHANGES_ENABLED))
             return RedstoneControl.NATIVE;
 
         if (MACHINE_FULL_REDSTONE_CONTROL.get())
@@ -538,22 +573,22 @@ public final class ModConfigs {
 
     /** Whether machines remember their redstone signal between neighbor changes (see {@code MachineRedstone}). */
     public static boolean machinesCacheRedstoneSignal() {
-        return MACHINE_CHANGES_ENABLED.get() && MACHINE_CACHE_REDSTONE_SIGNAL.get();
+        return on(MACHINE_CHANGES_ENABLED) && MACHINE_CACHE_REDSTONE_SIGNAL.get();
     }
 
     /** Whether machine screens get the Show Working Area tab (see {@code WorkingAreaWatchers}). */
     public static boolean machinesShowWorkingArea() {
-        return MACHINE_CHANGES_ENABLED.get() && MACHINE_SHOW_WORKING_AREA.get();
+        return on(MACHINE_CHANGES_ENABLED) && MACHINE_SHOW_WORKING_AREA.get();
     }
 
     /** Whether machine upgrade tooltips show what they do on the open machine (see {@code UpgradeTooltips}). */
     public static boolean machinesShowUpgradeEffects() {
-        return MACHINE_CHANGES_ENABLED.get() && MACHINE_SHOW_UPGRADE_EFFECTS.get();
+        return on(MACHINE_CHANGES_ENABLED) && MACHINE_SHOW_UPGRADE_EFFECTS.get();
     }
 
     /** Whether machine sides can be configured (see {@code MachineSides}). */
     public static boolean machinesSideConfiguration() {
-        return MACHINE_CHANGES_ENABLED.get() && MACHINE_SIDE_CONFIGURATION.get();
+        return on(MACHINE_CHANGES_ENABLED) && MACHINE_SIDE_CONFIGURATION.get();
     }
 
     /** Whether machines can move items in and out of their configured sides by themselves (see {@code AutoTransfer}). */
@@ -583,52 +618,52 @@ public final class ModConfigs {
 
     /** Whether the Tinkering Table's padlocked essence slots refuse essence (see {@code TinkeringTableRules}). */
     public static boolean tinkeringTableLockedSlotsTakeNoEssence() {
-        return TINKERING_TABLE_CHANGES_ENABLED.get() && TINKERING_TABLE_LOCKED_SLOTS_TAKE_NO_ESSENCE.get();
+        return on(TINKERING_TABLE_CHANGES_ENABLED) && TINKERING_TABLE_LOCKED_SLOTS_TAKE_NO_ESSENCE.get();
     }
 
     /** Whether the Tinkering Table keeps out items with nothing to put in them (see {@code TinkeringTableRules}). */
     public static boolean tinkeringTableRejectsItemsWithoutSlots() {
-        return TINKERING_TABLE_CHANGES_ENABLED.get() && TINKERING_TABLE_REJECT_ITEMS_WITHOUT_SLOTS.get();
+        return on(TINKERING_TABLE_CHANGES_ENABLED) && TINKERING_TABLE_REJECT_ITEMS_WITHOUT_SLOTS.get();
     }
 
     /** Whether the Tinkering Table's screen is laid out anew (see {@code TinkeringTableLayout}). */
     public static boolean tinkeringTableRearrangesScreen() {
-        return TINKERING_TABLE_CHANGES_ENABLED.get() && TINKERING_TABLE_REARRANGE_SCREEN.get();
+        return on(TINKERING_TABLE_CHANGES_ENABLED) && TINKERING_TABLE_REARRANGE_SCREEN.get();
     }
 
     /** Whether MA's Tinkering Table is taken out of the game (see {@code HiddenTinkeringTable}). */
     public static boolean tinkeringTableHidden() {
-        return TINKERING_TABLE_CHANGES_ENABLED.get() && TINKERING_TABLE_HIDE_TABLE.get();
+        return on(TINKERING_TABLE_CHANGES_ENABLED) && TINKERING_TABLE_HIDE_TABLE.get();
     }
 
     /** Whether the Augmenting Table is in the game and placed ones open. */
     public static boolean augmentingTableEnabled() {
-        return AUGMENTING_TABLE_ENABLED.get();
+        return on(AUGMENTING_TABLE_ENABLED);
     }
 
     /** Whether the Augmenting Table shows the augment slots no augment can usefully fill in red. */
     public static boolean augmentingTableWarnsUnfillableSlots() {
-        return AUGMENTING_TABLE_ENABLED.get() && AUGMENTING_TABLE_WARN_UNFILLABLE.get();
+        return on(AUGMENTING_TABLE_ENABLED) && AUGMENTING_TABLE_WARN_UNFILLABLE.get();
     }
 
     /** Whether the Augmenting Table shows the augments that do nothing, since they don't stack with another on, in amber. */
     public static boolean augmentingTableWarnsNonStacking() {
-        return AUGMENTING_TABLE_ENABLED.get() && AUGMENTING_TABLE_WARN_NON_STACKING.get();
+        return on(AUGMENTING_TABLE_ENABLED) && AUGMENTING_TABLE_WARN_NON_STACKING.get();
     }
 
     /** Whether augment tooltips say whether their kind stacks (see {@code AugmentStackingTooltips}). */
     public static boolean augmentStackingTooltipsEnabled() {
-        return AUGMENT_STACKING_ENABLED.get();
+        return on(AUGMENT_STACKING_ENABLED);
     }
 
     /** Whether, of two Strength or two Absorption augments, the higher one works rather than the earlier one. */
     public static boolean highestAugmentWins() {
-        return AUGMENT_HIGHEST_WINS.get();
+        return listed(ConfigSections.AUGMENT_STACKING) && AUGMENT_HIGHEST_WINS.get();
     }
 
     /** The color of the values in Awakened Supremium tooltips, as RGB, or empty to leave them red. */
     public static OptionalInt awakenedSupremiumTooltipColor() {
-        if (!AWAKENED_SUPREMIUM_ORANGE_ENABLED.get())
+        if (!on(AWAKENED_SUPREMIUM_ORANGE_ENABLED))
             return OptionalInt.empty();
 
         return OptionalInt.of(Integer.parseInt(AWAKENED_SUPREMIUM_ORANGE_COLOR.get().substring(1), 16));
@@ -636,12 +671,12 @@ public final class ModConfigs {
 
     /** Whether a filled watering can shows its water along the top (see {@code WateringCanFilled}). */
     public static boolean wateringCansShowFilled() {
-        return WATERING_CAN_CHANGES_ENABLED.get() && WATERING_CAN_SHOW_FILLED.get();
+        return on(WATERING_CAN_CHANGES_ENABLED) && WATERING_CAN_SHOW_FILLED.get();
     }
 
     /** Whether watering cans show sparkles on the plants they tick (see {@code WateringCanGrowthParticles}). */
     public static boolean wateringCansShowGrowthParticles() {
-        return WATERING_CAN_CHANGES_ENABLED.get() && WATERING_CAN_GROWTH_PARTICLES.get();
+        return on(WATERING_CAN_CHANGES_ENABLED) && WATERING_CAN_GROWTH_PARTICLES.get();
     }
 
     /** Whether the sparkles leave out fully grown plants and ground blocks such as grass. */
@@ -666,7 +701,7 @@ public final class ModConfigs {
 
     /** Whether the watering sound plays softer (see {@code WateringCanSoundLevels}). */
     public static boolean wateringCansSofterSound() {
-        return WATERING_CAN_CHANGES_ENABLED.get() && WATERING_CAN_SOFTER_SOUND.get();
+        return on(WATERING_CAN_CHANGES_ENABLED) && WATERING_CAN_SOFTER_SOUND.get();
     }
 
     /** Volume of the softer watering sound. */
@@ -686,37 +721,37 @@ public final class ModConfigs {
 
     /** Whether using an empty watering can says to fill it first (see {@code EmptyWateringCanMessage}). */
     public static boolean wateringCansShowEmptyMessage() {
-        return WATERING_CAN_CHANGES_ENABLED.get() && WATERING_CAN_EMPTY_MESSAGE.get();
+        return on(WATERING_CAN_CHANGES_ENABLED) && WATERING_CAN_EMPTY_MESSAGE.get();
     }
 
     /** Whether the worn Awakened Supremium chestplate has shoulder plates (see {@code ShoulderPlateLayer}). */
     public static boolean awakenedSupremiumShoulderPlates() {
-        return DETAILED_ARMOR_ENABLED.get() && DETAILED_ARMOR_SHOULDER_PLATES.get();
+        return on(DETAILED_ARMOR_ENABLED) && DETAILED_ARMOR_SHOULDER_PLATES.get();
     }
 
     /** Whether the worn Awakened Supremium helmet is drawn reshaped (see {@code RingedHelmetLayer}). */
     public static boolean awakenedSupremiumRingedHelmet() {
-        return DETAILED_ARMOR_ENABLED.get() && DETAILED_ARMOR_RINGED_HELMET.get();
+        return on(DETAILED_ARMOR_ENABLED) && DETAILED_ARMOR_RINGED_HELMET.get();
     }
 
     /** Whether the worn Awakened Supremium chestplate is drawn reshaped (see {@code ChainmailChestplateLayer}). */
     public static boolean awakenedSupremiumChainmailChestplate() {
-        return DETAILED_ARMOR_ENABLED.get() && DETAILED_ARMOR_CHAINMAIL_CHESTPLATE.get();
+        return on(DETAILED_ARMOR_ENABLED) && DETAILED_ARMOR_CHAINMAIL_CHESTPLATE.get();
     }
 
     /** Whether the worn Awakened Supremium leggings are drawn reshaped (see {@code PlatedLeggingsLayer}). */
     public static boolean awakenedSupremiumPlatedLeggings() {
-        return DETAILED_ARMOR_ENABLED.get() && DETAILED_ARMOR_PLATED_LEGGINGS.get();
+        return on(DETAILED_ARMOR_ENABLED) && DETAILED_ARMOR_PLATED_LEGGINGS.get();
     }
 
     /** Whether the worn Awakened Supremium boots are drawn reshaped (see {@code RingedBootsLayer}). */
     public static boolean awakenedSupremiumRingedBoots() {
-        return DETAILED_ARMOR_ENABLED.get() && DETAILED_ARMOR_RINGED_BOOTS.get();
+        return on(DETAILED_ARMOR_ENABLED) && DETAILED_ARMOR_RINGED_BOOTS.get();
     }
 
     /** Whether the worn Awakened Supremium helmet has horns (see {@code HelmetHornLayer}). */
     public static boolean awakenedSupremiumHorns() {
-        return DETAILED_ARMOR_ENABLED.get() && DETAILED_ARMOR_HORNS.get();
+        return on(DETAILED_ARMOR_ENABLED) && DETAILED_ARMOR_HORNS.get();
     }
 
     public static boolean isAgradditionsInstalled() {

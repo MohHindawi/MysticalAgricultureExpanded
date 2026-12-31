@@ -286,6 +286,9 @@ Fixes to bugs in Mystical Agriculture. Each one has its own config option.
 `config/mysticalagricultureexpanded-common.toml` (restart to apply):
 
 ```toml
+[General]
+	onlyEnable = []                   # e.g. ["Machines", "WateringCans"]: only those sections, the rest off
+
 [GrowthAccelerators]
 	enabled = true                    # all behavior changes on/off
 	groupRuns = true

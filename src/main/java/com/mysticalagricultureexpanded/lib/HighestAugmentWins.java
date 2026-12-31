@@ -8,6 +8,7 @@ import com.mysticalagricultureexpanded.config.ModConfigs;
 import com.mysticalagricultureexpanded.mixin.AbsorptionAugmentAccessor;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 
@@ -23,6 +24,12 @@ import java.util.List;
  * first to tick sets it.
  */
 public final class HighestAugmentWins {
+    /** Listens on the game bus while {@link ModConfigs#highestAugmentWins()} is on. */
+    public static void register(IEventBus bus) {
+        if (ModConfigs.highestAugmentWins())
+            bus.register(new HighestAugmentWins());
+    }
+
     /**
      * Swaps the attribute modifier MA added for an item's augments, where two of its augments give one with the same
      * id, for the largest of them. Runs after MA's handler has added them, in slot order.

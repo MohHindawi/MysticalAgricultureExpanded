@@ -69,7 +69,7 @@ public abstract class GrowthAcceleratorBlockMixin extends BaseBlock {
     private void mysticalagricultureexpanded$tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
         var grouped = ModConfigs.groupsAcceleratorRuns();
 
-        if (!ModConfigs.GROWTH_ACCELERATOR_CHANGES_ENABLED.get() && !ModConfigs.denseAcceleratorsOverrideNormal()) {
+        if (!ModConfigs.growthAcceleratorChangesEnabled() && !ModConfigs.denseAcceleratorsOverrideNormal()) {
             // MA's own tick runs; turn off a light left on from before the changes were turned off
             if (state.getValue(AcceleratorLight.ACTIVE)) {
                 AcceleratorLight.set(level, pos, state, false);

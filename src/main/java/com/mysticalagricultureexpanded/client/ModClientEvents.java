@@ -1,5 +1,6 @@
 package com.mysticalagricultureexpanded.client;
 
+import com.mysticalagricultureexpanded.config.ModConfigs;
 import com.mysticalagricultureexpanded.init.ModBlockEntities;
 import com.mysticalagricultureexpanded.init.ModMenuTypes;
 import com.mysticalagricultureexpanded.init.ModParticleTypes;
@@ -35,14 +36,21 @@ public final class ModClientEvents {
         event.registerLayerDefinition(RingedBoots.LAYER, RingedBoots::createLayer);
     }
 
+    /** Only the layers of the detailed armor that's on: each draws nothing while its part is off. */
     @SubscribeEvent
     public void onAddLayers(EntityRenderersEvent.AddLayers event) {
-        ShoulderPlateLayer.addTo(event);
-        RingedHelmetLayer.addTo(event);
-        ChainmailChestplateLayer.addTo(event);
-        PlatedLeggingsLayer.addTo(event);
-        RingedBootsLayer.addTo(event);
-        HelmetHornLayer.addTo(event);
+        if (ModConfigs.awakenedSupremiumShoulderPlates())
+            ShoulderPlateLayer.addTo(event);
+        if (ModConfigs.awakenedSupremiumRingedHelmet())
+            RingedHelmetLayer.addTo(event);
+        if (ModConfigs.awakenedSupremiumChainmailChestplate())
+            ChainmailChestplateLayer.addTo(event);
+        if (ModConfigs.awakenedSupremiumPlatedLeggings())
+            PlatedLeggingsLayer.addTo(event);
+        if (ModConfigs.awakenedSupremiumRingedBoots())
+            RingedBootsLayer.addTo(event);
+        if (ModConfigs.awakenedSupremiumHorns())
+            HelmetHornLayer.addTo(event);
     }
 
     @SubscribeEvent

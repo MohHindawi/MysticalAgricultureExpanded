@@ -7,6 +7,7 @@ import com.mysticalagricultureexpanded.client.SidesPanel;
 import com.mysticalagricultureexpanded.client.AugmentStackingTooltips;
 import com.mysticalagricultureexpanded.client.UpgradeTooltips;
 import com.mysticalagricultureexpanded.client.WorkingAreaRenderer;
+import com.mysticalagricultureexpanded.config.ConfigSections;
 import com.mysticalagricultureexpanded.config.ModConfigs;
 import com.mysticalagricultureexpanded.data.ModDataGenerators;
 import com.mysticalagricultureexpanded.init.ModAttachmentTypes;
@@ -54,14 +55,17 @@ public final class MysticalAgricultureExpanded {
     public MysticalAgricultureExpanded(IEventBus bus, ModContainer mod) {
         // STARTUP configs are loaded immediately, so values are usable from here on, during registration and in plugin
         // callbacks
-        mod.registerConfig(ModConfig.Type.STARTUP, ModConfigs.COMMON, MOD_ID + "-common.toml");
+        mod.registerConfig(ModConfig.Type.STARTUP, ModConfigs.COMMON, ConfigSections.FILE_NAME);
+        var unknown = ModConfigs.unknownOnlyEnableSections();
+        if (!unknown.isEmpty())
+            LOGGER.warn("General.onlyEnable lists sections that don't exist (misspelled?): {}", unknown);
 
         bus.register(this);
         bus.register(new ModDataGenerators());
         bus.register(new ModNetwork());
         bus.register(new MachineSideCapabilities());
-        bus.register(new HiddenTinkeringTable());
-        NeoForge.EVENT_BUS.register(new HighestAugmentWins());
+        HiddenTinkeringTable.register(bus);
+        HighestAugmentWins.register(NeoForge.EVENT_BUS);
 
         ModBlocks.REGISTRY.register(bus);
         ModItems.REGISTRY.register(bus);
