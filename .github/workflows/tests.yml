@@ -1,0 +1,61 @@
+name: Tests
+
+# Runs on every push to main and every pull request, and is called by the Publish workflow, which only publishes once
+# both jobs here pass.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew test
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: unit-test-report
+          path: build/reports/tests/test
+
+  gametests:
+    name: GameTests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+      # The server logs at debug level, so the log goes to a file (uploaded below) and only the result is printed.
+      # runGameTestServer fails when a required test fails.
+      - run: |
+          mkdir -p build
+          status=0
+          ./gradlew runGameTestServer > build/gametest.log 2>&1 || status=$?
+          grep -E "required tests passed" build/gametest.log || true
+          if [ "$status" -ne 0 ]; then
+            grep -A 40 "required tests failed" build/gametest.log || tail -n 60 build/gametest.log
+          fi
+          exit "$status"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gametest-results
+          path: |
+            build/gametest.log
+            build/gametest/report.xml

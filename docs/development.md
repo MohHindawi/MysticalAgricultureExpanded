@@ -106,6 +106,18 @@ Limits of the unit tests:
 Anything a test can't reach, such as real rendering, a dedicated server against a client, or other mods' pipes, still
 needs checking in game.
 
+## CI and releases
+
+The GitHub Actions workflows are in `.github/workflows/`:
+
+| Workflow | When it runs | What it does |
+|---|---|---|
+| Tests | Every push to `main`, every pull request, and as part of Publish | `./gradlew test` and `./gradlew runGameTestServer`, as two jobs. A failed run uploads the unit test report, and every run uploads the GameTest log and report |
+| Build | Every push to `main`, every pull request | `./gradlew assemble`, and uploads the jars |
+| Publish | Only by hand: Actions > Publish > Run workflow, on `main` | Checks that the version in `gradle.properties` isn't released yet, runs Tests, and only if both jobs pass, creates the GitHub release `<minecraft_version>-<mod_version>` with the jars |
+
+To publish a new version, raise `mod_version` in `gradle.properties`, push, then run Publish.
+
 ## Layout
 
 Paths are under `src/main/java/com/mysticalagricultureexpanded/`. Each feature lives in its own package under

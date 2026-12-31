@@ -1,0 +1,70 @@
+name: Publish
+
+# Only run by hand (Actions > Publish > Run workflow, on main). Publishes the version in gradle.properties as a GitHub
+# release, once every test passes on the commit being published.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One publish at a time, and never cancelled halfway
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Check the version
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - name: Only from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Publish only runs on main, not ${GITHUB_REF}"
+          exit 1
+      - uses: actions/checkout@v7
+      - id: version
+        name: Read the version and check it isn't released yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prop() { grep -E "^$1=" gradle.properties | cut -d= -f2- | tr -d '\r'; }
+          tag="$(prop minecraft_version)-$(prop mod_version)"
+          if gh release view "$tag" > /dev/null 2>&1 || git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+            echo "::error::$tag is already released. Raise mod_version in gradle.properties first."
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Publishing $tag"
+
+  tests:
+    name: Tests
+    needs: prepare
+    uses: ./.github/workflows/tests.yml
+
+  publish:
+    name: Publish
+    needs: [prepare, tests]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew assemble
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          gh release create "$TAG" build/libs/*.jar \
+            --target "$GITHUB_SHA" \
+            --title "Mystical Agriculture: Expanded $TAG" \
+            --generate-notes
