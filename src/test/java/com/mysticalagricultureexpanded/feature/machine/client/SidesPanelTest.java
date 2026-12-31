@@ -349,7 +349,7 @@ class SidesPanelTest {
     void explainsResetOnHover() {
         var reset = reset(panelWidgets(this.open(EssenceFurnaceScreen.class)));
         var tooltip = TestGui.drawResting(reset, reset.getX() + 2, reset.getY() + 2).tooltip();
-        assertEquals("Puts every side back to how the machine normally works.", String.join(" ", tooltip));
+        assertEquals("Puts every side back to how the machine normally works", String.join(" ", tooltip));
     }
 
     /** Shows the screen and opens the panel on it. */

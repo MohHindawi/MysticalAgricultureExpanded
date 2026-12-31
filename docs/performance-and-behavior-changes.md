@@ -151,7 +151,7 @@ Machines nobody has picked a mode for use `defaultRedstoneMode`, so changing tha
 Breaking a machine resets its mode. The server only accepts a change from a player who has that machine's screen
 open, and the tab only shows when the server has full redstone control on, whatever the client's own config says.
 
-![The Essence Furnace's rearranged screen with the redstone mode tab on top, showing a redstone torch, and its tooltip: "Redstone: Pause When Powered. Works until it gets a redstone signal. Left-click: next mode, right-click: previous". Beside it, whether the machine works unpowered and powered in each mode: Ignore Redstone yes and yes, Pause When Powered yes and no, Run When Powered no and yes, Pulse no and once per pulse, Always Off no and no](images/full-redstone-control.png)
+![The Essence Furnace's rearranged screen with the redstone mode tab on top, showing a redstone torch, and its tooltip: "Redstone: Pause When Powered", then "Works until it gets a redstone signal" and "Left-click: next mode, right-click: previous". Beside it, whether the machine works unpowered and powered in each mode: Ignore Redstone yes and yes, Pause When Powered yes and no, Run When Powered no and yes, Pulse no and once per pulse, Always Off no and no](images/full-redstone-control.png)
 
 #### Basic redstone control
 
@@ -185,7 +185,7 @@ is in their slots, so they have no tab.
 The server works out the area, since only it knows the machine's upgrade for sure, and sends a player an update only
 when it changes. The tab only shows when the server has this option on, whatever the client's own config says.
 
-![The top of the Harvester's screen with the Show Working Area tab forward, showing an Eye of Ender, left of the redstone mode tab, and its tooltip: "Show Working Area: On. Shows the blocks this machine works on in white. The block it works on next is green." Below, a Harvester facing a 5 by 5 field of Inferium crops, with a white see-through box over the field and a green box over the next block it checks; the crops before it are harvested and replanted. Beside the field, the tab while off, showing a spyglass](images/working-area.png)
+![The top of the Harvester's screen with the Show Working Area tab forward, showing an Eye of Ender, left of the redstone mode tab, and its tooltip: "Show Working Area: On", then "Shows the blocks this machine works on in white" and "The block it works on next is green" Below, a Harvester facing a 5 by 5 field of Inferium crops, with a white see-through box over the field and a green box over the next block it checks; the crops before it are harvested and replanted. Beside the field, the tab while off, showing a spyglass](images/working-area.png)
 
 Option: `Machines.showWorkingArea`.
 

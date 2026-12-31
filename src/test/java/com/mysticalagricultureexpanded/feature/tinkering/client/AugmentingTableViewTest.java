@@ -516,11 +516,11 @@ class AugmentingTableViewTest {
     void equipmentNoAugmentGoesOnOrAtTooLowATierIsRedInEverySlot() {
         var bow = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_BOW.get()));
         assertFrames(background(bow, 0), bow, Frame.OPEN, Frame.UNFILLABLE, Frame.UNFILLABLE);
-        assertEquals(List.of("No augment exists for this slot", "No augment goes on this item."), tooltip(bow, FIRST_AUGMENT + 1));
+        assertEquals(List.of("No augment exists for this slot", "No augment goes on this item"), tooltip(bow, FIRST_AUGMENT + 1));
 
         var sword = menu(new ItemStack(ModItems.INFERIUM_SWORD.get()));
         assertFrames(background(sword, 0), sword, Frame.OPEN, Frame.UNFILLABLE, Frame.LOCKED);
-        assertEquals(List.of("No augment exists for this slot", "Its augments start at tier 3."), tooltip(sword, FIRST_AUGMENT));
+        assertEquals(List.of("No augment exists for this slot", "Its augments start at tier 3"), tooltip(sword, FIRST_AUGMENT));
     }
 
     @Test
@@ -528,9 +528,9 @@ class AugmentingTableViewTest {
         var menu = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_AXE.get()));
         try {
             ModAugments.MINING_AOE_I.setEnabled(false);
-            assertEquals("1 more is turned off in this pack.", tooltip(menu, FIRST_AUGMENT + 1).getLast());
+            assertEquals("1 more is turned off in this pack", tooltip(menu, FIRST_AUGMENT + 1).getLast());
             ModAugments.MINING_AOE_II.setEnabled(false);
-            assertEquals("2 more are turned off in this pack.", tooltip(menu, FIRST_AUGMENT + 1).getLast());
+            assertEquals("2 more are turned off in this pack", tooltip(menu, FIRST_AUGMENT + 1).getLast());
         } finally {
             ModAugments.MINING_AOE_I.setEnabled(true);
             ModAugments.MINING_AOE_II.setEnabled(true);
@@ -576,7 +576,7 @@ class AugmentingTableViewTest {
         menu.getSlot(FIRST_AUGMENT + 1).set(new ItemStack(ModAugments.HEALTH_BOOST_V.getItem()));
 
         assertFrames(background(menu, 0), menu, Frame.OPEN, Frame.IDLE, Frame.OPEN);
-        assertEquals(List.of("Doesn't stack with " + name(ModAugments.HEALTH_BOOST_V) + " in Augment II", "Only the higher tier augment applies."),
+        assertEquals(List.of("Doesn't stack with " + name(ModAugments.HEALTH_BOOST_V) + " in Augment II", "Only the higher tier augment applies"),
                 idleTooltip(menu, FIRST_AUGMENT));
         assertEquals(List.of(), idleTooltip(menu, FIRST_AUGMENT + 1));
     }
@@ -589,7 +589,7 @@ class AugmentingTableViewTest {
         picture(menu, "augmenting_table_non_stacking_strength");
 
         assertFrames(background(menu, 0), menu, Frame.OPEN, Frame.IDLE, Frame.OPEN);
-        assertEquals(List.of("Doesn't stack with " + name(ModAugments.STRENGTH_III) + " in Augment II", "Only the higher tier augment applies."),
+        assertEquals(List.of("Doesn't stack with " + name(ModAugments.STRENGTH_III) + " in Augment II", "Only the higher tier augment applies"),
                 idleTooltip(menu, FIRST_AUGMENT));
         assertEquals(List.of(), idleTooltip(menu, FIRST_AUGMENT + 1));
     }
@@ -603,7 +603,7 @@ class AugmentingTableViewTest {
 
             assertFrames(background(menu, 0), menu, Frame.OPEN, Frame.OPEN, Frame.IDLE);
             assertEquals(List.of("Doesn't stack with " + name(ModAugments.STRENGTH_I) + " in Augment I",
-                    "Only the one in Augment I does anything, even if lower.", "Swap them to use this one."), idleTooltip(menu, FIRST_AUGMENT + 1));
+                    "Only the one in Augment I does anything, even if lower", "Swap them to use this one"), idleTooltip(menu, FIRST_AUGMENT + 1));
         });
     }
 
@@ -664,13 +664,13 @@ class AugmentingTableViewTest {
         var menu = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get()));
         menu.getSlot(FIRST_AUGMENT).set(new ItemStack(ModAugments.STRENGTH_II.getItem()));
 
-        assertEquals(List.of("Applicable Augments:", "  Attack AOE I, II, III", "  Strength III", "2 more fit but won't stack with current augment."),
+        assertEquals(List.of("Applicable Augments:", "  Attack AOE I, II, III", "  Strength III", "2 more fit but won't stack with equipped augments"),
                 tooltip(menu, FIRST_AUGMENT + 1));
         assertEquals(List.of(), tooltip(menu, FIRST_AUGMENT), "a filled slot shows the augment's own tooltip");
 
         var helmet = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_HELMET.get()));
         helmet.getSlot(FIRST_AUGMENT).set(new ItemStack(ModAugments.NIGHT_VISION.getItem()));
-        assertEquals("1 more fits but won't stack with current augment.", tooltip(helmet, FIRST_AUGMENT + 1).getLast());
+        assertEquals("1 more fits but won't stack with equipped augments", tooltip(helmet, FIRST_AUGMENT + 1).getLast());
         assertFalse(tooltip(helmet, FIRST_AUGMENT + 1).contains("  " + name(ModAugments.NIGHT_VISION)));
     }
 
@@ -679,7 +679,7 @@ class AugmentingTableViewTest {
         TestConfig.with(ModConfigs.AUGMENTING_TABLE_LIST_IDLE_AUGMENTS, true, () -> {
             var menu = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get()));
             menu.getSlot(FIRST_AUGMENT).set(new ItemStack(ModAugments.STRENGTH_II.getItem()));
-            assertEquals(List.of("Applicable Augments:", "  Attack AOE I, II, III", "  Strength III", "Won't stack with current augment:", "  Strength I, II"),
+            assertEquals(List.of("Applicable Augments:", "  Attack AOE I, II, III", "  Strength III", "Won't stack with equipped augments:", "  Strength I, II"),
                     tooltip(menu, FIRST_AUGMENT + 1));
 
             var empty = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get()));
@@ -692,10 +692,10 @@ class AugmentingTableViewTest {
         var menu = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_SWORD.get()));
         try {
             ModAugments.ATTACK_AOE_II.setEnabled(false);
-            assertEquals(List.of("Applicable Augments:", "  Strength I, II, III", "  Attack AOE I, III", "1 more is turned off in this pack."), tooltip(menu, FIRST_AUGMENT));
+            assertEquals(List.of("Applicable Augments:", "  Strength I, II, III", "  Attack AOE I, III", "1 more is turned off in this pack"), tooltip(menu, FIRST_AUGMENT));
             ModAugments.ATTACK_AOE_I.setEnabled(false);
             ModAugments.ATTACK_AOE_III.setEnabled(false);
-            assertEquals(List.of("Applicable Augments:", "  Strength I, II, III", "3 more are turned off in this pack."), tooltip(menu, FIRST_AUGMENT));
+            assertEquals(List.of("Applicable Augments:", "  Strength I, II, III", "3 more are turned off in this pack"), tooltip(menu, FIRST_AUGMENT));
         } finally {
             List.of(ModAugments.ATTACK_AOE_I, ModAugments.ATTACK_AOE_II, ModAugments.ATTACK_AOE_III).forEach(augment -> augment.setEnabled(true));
         }
@@ -711,7 +711,7 @@ class AugmentingTableViewTest {
         var axe = menu(new ItemStack(ModItems.AWAKENED_SUPREMIUM_AXE.get()));
         axe.getSlot(FIRST_AUGMENT).set(new ItemStack(ModAugments.MINING_AOE_IV.getItem()));
         TestConfig.with(ModConfigs.AUGMENTING_TABLE_WARN_UNFILLABLE, false,
-                () -> assertEquals(List.of("Applicable Augments:", "  None", "4 more fit but won't stack with current augment."), tooltip(axe, FIRST_AUGMENT + 1)));
+                () -> assertEquals(List.of("Applicable Augments:", "  None", "4 more fit but won't stack with equipped augments"), tooltip(axe, FIRST_AUGMENT + 1)));
     }
 
     @Test

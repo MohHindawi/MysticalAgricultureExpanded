@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class SidesTabTest {
     private static final int X = 100;
     private static final int Y = 40;
-    private static final String DESCRIPTION = "Choose what each side lets in and out, and whether the machine moves items itself.";
+    private static final String DESCRIPTION = "Choose what each side lets in and out, and whether the machine moves items itself";
 
     private EssenceFurnaceTileEntity tile;
     private SidesTab tab;

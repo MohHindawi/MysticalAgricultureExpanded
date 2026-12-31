@@ -51,16 +51,16 @@ An empty augment slot that no augment can usefully fill is red, with "None exist
 every augment in the game (or the modpack), not just the ones you carry, so there's no point crafting more to try.
 Hovering over it says "No augment exists for this slot", and why:
 
-![An Awakened Supremium Bow in the table: both augment slots red with "None exist" under them, and the tooltip over Augment I: "No augment exists for this slot", then "No augment goes on this item."](images/augmenting-table-no-augment.png)
+![An Awakened Supremium Bow in the table: both augment slots red with "None exist" under them, and the tooltip over Augment I: "No augment exists for this slot", then "No augment goes on this item"](images/augmenting-table-no-augment.png)
 
-- **No augment goes on this item.** No augment that is turned on is for this kind of equipment. In Mystical
+- **No augment goes on this item**: No augment that is turned on is for this kind of equipment. In Mystical
   Agriculture that's bows, crossbows, spears, shears, fishing rods, sickles, scythes and staffs.
-- **Its augments start at tier N.** Augments go on this kind of equipment, but none at its tier. An Inferium Sword
+- **Its augments start at tier N**: Augments go on this kind of equipment, but none at its tier. An Inferium Sword
   can't take Strength or Attack AOE, which start at tier 3.
-- **Its augments don't stack with each other.** Every augment that fits is of one kind, and two of a kind don't add
+- **Its augments don't stack with each other**: Every augment that fits is of one kind, and two of a kind don't add
   up, so the slots after the first can't add anything. The tooltip lists what the item takes. An Awakened Supremium
   Pickaxe, Axe or Hoe only takes Mining AOE (or Tilling AOE), so its second slot is red.
-- **Its other augments don't stack with these.** Every augment that fits is of the kind of an augment already on, and
+- **Its other augments don't stack with these**: Every augment that fits is of the kind of an augment already on, and
   lists those.
 
 If a modpack turns augments off (with Mystical Customization), they don't count, and the tooltip says how many more
@@ -77,9 +77,9 @@ other augments than the server's, the warning follows the player's.
 ## Applicable augments
 
 Hovering over an empty augment slot, with nothing carried, lists the augments applicable to the equipment: those that
-fit it at its tier, are turned on, and stack with its current augment. Each kind gets one line.
+fit it at its tier, are turned on, and stack with its equipped augments. Each kind gets one line.
 
-![An Awakened Supremium Sword with Strength II in Augment I, hovering the empty Augment II: "Applicable Augments:", then "Attack AOE I, II, III" and "Strength III", then "2 more fit but won't stack with current augment."](images/augmenting-table-applicable.png)
+![An Awakened Supremium Sword with Strength II in Augment I, hovering the empty Augment II: "Applicable Augments:", then "Attack AOE I, II, III" and "Strength III", then "2 more fit but won't stack with equipped augments"](images/augmenting-table-applicable.png)
 
 - Augments that fit but would do nothing, like Strength I and II next to a Strength II, are only counted. With
   `AugmentingTable.listAugmentsThatDoNothing` on, they're listed under the others instead.
@@ -100,7 +100,7 @@ and an amber heading. Hovering over it adds to its tooltip which augment it does
   instead (`AugmentStacking.highestWins`). With that off, a higher one after a lower one is amber, and its tooltip
   says to swap them.
 
-![An Awakened Supremium Sword with Strength I in Augment I and Strength III in Augment II: Augment I is amber, and its tooltip ends "Doesn't stack with Strength III in Augment II. Only the higher tier augment applies."](images/augmenting-table-non-stacking.png)
+![An Awakened Supremium Sword with Strength I in Augment I and Strength III in Augment II: Augment I is amber, and its tooltip ends "Doesn't stack with Strength III in Augment II", then "Only the higher tier augment applies"](images/augmenting-table-non-stacking.png)
 
 Speed and Attack AOE add up, so two of them are never amber. Augments of different kinds never clash. Nothing stops
 you putting the second one in: it's a warning, not a lock.

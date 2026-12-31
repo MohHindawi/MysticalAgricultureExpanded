@@ -34,8 +34,8 @@ class DenseGrowthAcceleratorBlockTest {
     void tooltipGivesTheSpeedRangeAndOverride() {
         var tooltip = tooltip(DenseAcceleratorTier.TERTIUM);
 
-        assertEquals(List.of("Grows the plant above it 9x as fast as a Growth Accelerator.", "Range: 3 Blocks",
-                "Normal Growth Accelerators stop affecting plants this boosts."), text(tooltip));
+        assertEquals(List.of("Grows the plant above it 9x as fast as a Growth Accelerator", "Range: 3 Blocks",
+                "Normal Growth Accelerators stop affecting plants this boosts"), text(tooltip));
         assertEquals(ChatFormatting.GRAY.getColor(), color(tooltip.get(0)));
         assertEquals(ChatFormatting.GRAY.getColor(), color(tooltip.get(1)));
         assertEquals(ChatFormatting.DARK_GRAY.getColor(), color(tooltip.get(2)));
@@ -52,7 +52,7 @@ class DenseGrowthAcceleratorBlockTest {
     @Test
     void tooltipGivesTheSpeedFromTheConfig() {
         TestConfig.with(ModConfigs.DENSE_ACCELERATOR_RANDOM_TICKS, 4, () ->
-                assertEquals("Grows the plant above it 4x as fast as a Growth Accelerator.", text(tooltip(DenseAcceleratorTier.INFERIUM)).getFirst()));
+                assertEquals("Grows the plant above it 4x as fast as a Growth Accelerator", text(tooltip(DenseAcceleratorTier.INFERIUM)).getFirst()));
     }
 
     @Test
@@ -65,7 +65,7 @@ class DenseGrowthAcceleratorBlockTest {
     void tooltipSaysWhenItIsDisabled() {
         TestConfig.with(ModConfigs.DENSE_ACCELERATORS_ENABLED, false, () -> {
             var tooltip = tooltip(DenseAcceleratorTier.INFERIUM);
-            assertEquals(List.of("Disabled in the config."), text(tooltip));
+            assertEquals(List.of("Disabled in the config"), text(tooltip));
             assertEquals(ChatFormatting.RED.getColor(), color(tooltip.getFirst()));
         });
     }

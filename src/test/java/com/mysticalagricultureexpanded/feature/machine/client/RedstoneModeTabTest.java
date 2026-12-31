@@ -71,7 +71,7 @@ class RedstoneModeTabTest {
 
     @Test
     void namesAndDescribesTheModeOnHover() {
-        assertEquals(List.of("Redstone: Pause When Powered", "Works until it gets a redstone signal.",
+        assertEquals(List.of("Redstone: Pause When Powered", "Works until it gets a redstone signal",
                 "Left-click: next mode, right-click: previous"), TestGui.draw(this.tab, X + 5, Y + 5).tooltip());
     }
 
@@ -79,7 +79,7 @@ class RedstoneModeTabTest {
     void narratesTheMode() {
         var narration = TestGui.narration(this.tab);
         assertEquals("Redstone: Pause When Powered", narration.get(NarratedElementType.TITLE));
-        assertEquals("Works until it gets a redstone signal.", narration.get(NarratedElementType.USAGE));
+        assertEquals("Works until it gets a redstone signal", narration.get(NarratedElementType.USAGE));
     }
 
     @Test

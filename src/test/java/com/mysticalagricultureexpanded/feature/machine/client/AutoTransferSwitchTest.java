@@ -107,8 +107,8 @@ class AutoTransferSwitchTest {
         var tooltip = TestGui.drawResting(button(kind, on), X + 5, Y + 5).tooltip();
 
         assertEquals(status, tooltip.getFirst());
-        var description = kind == Kind.AUTO_INPUT ? "Pulls inputs and fuel from the blocks next to the sides that take them."
-                : "Pushes what the machine made into the blocks next to the sides that give it.";
+        var description = kind == Kind.AUTO_INPUT ? "Pulls inputs and fuel from the blocks next to the sides that take them"
+                : "Pushes what the machine made into the blocks next to the sides that give it";
         assertEquals(description, String.join(" ", tooltip.subList(1, tooltip.size())));
     }
 

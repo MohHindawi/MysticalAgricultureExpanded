@@ -313,12 +313,12 @@ public final class ModConfigs {
                 .define("warnNonStackingAugments", true);
         AUGMENTING_TABLE_LIST_AUGMENTS = common
                 .comment("Hovering over an empty augment slot lists the augments applicable to the equipment: those it takes at its",
-                        "tier, turned on, and that stack with its current augment.",
+                        "tier, turned on, and that stack with its equipped augments.",
                         "Only changes how the screen looks, so it can differ between a server and its players.")
                 .define("listAugments", true);
         AUGMENTING_TABLE_LIST_IDLE_AUGMENTS = common
-                .comment("Also lists, under the applicable ones, the augments that fit but won't stack with the equipment's current",
-                        "augment. Off = they're only counted. Needs listAugments.")
+                .comment("Also lists, under the applicable ones, the augments that fit but won't stack with the equipment's",
+                        "equipped augments. Off = they're only counted. Needs listAugments.")
                 .define("listAugmentsThatDoNothing", false);
         common.pop();
 

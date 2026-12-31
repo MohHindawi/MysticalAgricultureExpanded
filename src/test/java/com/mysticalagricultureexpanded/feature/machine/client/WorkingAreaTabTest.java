@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class WorkingAreaTabTest {
     private static final int X = 100;
     private static final int Y = 40;
-    private static final String DESCRIPTION = "Shows the blocks this machine works on in white.";
+    private static final String DESCRIPTION = "Shows the blocks this machine works on in white";
 
     private WorkingAreaTab tab;
 
@@ -53,7 +53,7 @@ class WorkingAreaTabTest {
     void isOffAtFirst() {
         var drawn = TestGui.draw(this.tab, X + 5, Y + 5);
         assertEquals(Items.SPYGLASS, TestGui.Drawn.item(drawn.items().getFirst()));
-        assertEquals(List.of("Show Working Area: Off", DESCRIPTION, "The block it works on next is green."), drawn.tooltip());
+        assertEquals(List.of("Show Working Area: Off", DESCRIPTION, "The block it works on next is green"), drawn.tooltip());
         assertEquals("Show Working Area: Off", TestGui.narration(this.tab).get(NarratedElementType.TITLE));
     }
 

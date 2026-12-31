@@ -119,7 +119,7 @@ class AugmentingTableImages {
         AugmentUtils.addAugment(sword, ModAugments.STRENGTH_II, 0);
         var menu = menu(sword);
         var lines = AugmentingTableView.applicableTooltip(menu, 1);
-        assertEquals(List.of("Applicable Augments:", "  Attack AOE I, II, III", "  Strength III", "2 more fit but won't stack with current augment."),
+        assertEquals(List.of("Applicable Augments:", "  Attack AOE I, II, III", "  Strength III", "2 more fit but won't stack with equipped augments"),
                 lines.stream().map(Component::getString).toList());
         var slot = menu.getSlot(FIRST_AUGMENT + 1);
         var size = DocCanvas.tooltipSize(lines);

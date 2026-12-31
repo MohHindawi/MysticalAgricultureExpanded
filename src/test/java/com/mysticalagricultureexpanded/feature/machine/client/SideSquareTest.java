@@ -88,7 +88,7 @@ class SideSquareTest {
         var square = square(SideMode.INPUT_OUTPUT, Direction.NORTH, RelativeSide.LEFT);
         var tooltip = TestGui.draw(square, X + 5, Y + 5).tooltip();
 
-        assertEquals(List.of("Left (East): Input/Output", "Takes the machine's inputs and gives out what it made.",
+        assertEquals(List.of("Left (East): Input/Output", "Takes the machine's inputs and gives out what it made",
                 "Left-click: next mode, right-click: previous"), tooltip);
     }
 

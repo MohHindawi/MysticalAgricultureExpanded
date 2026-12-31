@@ -33,16 +33,16 @@ in its tier's colour, and a padlock on the slots it doesn't have.
 A slot no augment can usefully fill, because none fits the equipment or none would add anything to the augments
 already on it, is red, and its tooltip says why.
 
-![The screen with an Awakened Supremium Bow. Both augment slots are red with "None exist" under them, and the tooltip over Augment I reads "No augment exists for this slot" in red, then "No augment goes on this item."](docs/images/augmenting-table-no-augment.png)
+![The screen with an Awakened Supremium Bow. Both augment slots are red with "None exist" under them, and the tooltip over Augment I reads "No augment exists for this slot" in red, then "No augment goes on this item"](docs/images/augmenting-table-no-augment.png)
 
 An augment that does nothing, because another of its kind on the item doesn't stack with it, is amber, and its
 tooltip says which one it clashes with and why.
 
-![The screen with an Awakened Supremium Sword holding Strength I in Augment I and Strength III in Augment II. Augment I is amber, and its tooltip, after the augment's own lines, reads "Doesn't stack with Strength III in Augment II. Only the higher tier augment applies."](docs/images/augmenting-table-non-stacking.png)
+![The screen with an Awakened Supremium Sword holding Strength I in Augment I and Strength III in Augment II. Augment I is amber, and its tooltip, after the augment's own lines, reads "Doesn't stack with Strength III in Augment II", then "Only the higher tier augment applies"](docs/images/augmenting-table-non-stacking.png)
 
 Hovering over an empty augment slot lists the augments applicable to the equipment.
 
-![The screen with an Awakened Supremium Sword holding Strength II in Augment I. The tooltip over the empty Augment II reads "Applicable Augments:", then "Attack AOE I, II, III" and "Strength III", then "2 more fit but won't stack with current augment." in grey](docs/images/augmenting-table-applicable.png)
+![The screen with an Awakened Supremium Sword holding Strength II in Augment I. The tooltip over the empty Augment II reads "Applicable Augments:", then "Attack AOE I, II, III" and "Strength III", then "2 more fit but won't stack with equipped augments" in grey](docs/images/augmenting-table-applicable.png)
 
 The equipment and its augments lie on the table's top, the equipment's top pointing away from where you stood when
 you placed it.
@@ -113,13 +113,13 @@ random tick once per cycle, about every 10 seconds (MA's `growthAcceleratorCoold
   both off, machines react to redstone as in their own mods.
 - **While stopped**: the machine shows its off face, keeps burning fuel into its energy and keeps its progress.
 
-![The Essence Furnace's rearranged screen with the redstone mode tab on top, showing a redstone torch, and its tooltip: "Redstone: Pause When Powered. Works until it gets a redstone signal. Left-click: next mode, right-click: previous". Beside it, whether the machine works unpowered and powered in each mode: Ignore Redstone yes and yes, Pause When Powered yes and no, Run When Powered no and yes, Pulse no and once per pulse, Always Off no and no](docs/images/full-redstone-control.png)
+![The Essence Furnace's rearranged screen with the redstone mode tab on top, showing a redstone torch, and its tooltip: "Redstone: Pause When Powered", then "Works until it gets a redstone signal" and "Left-click: next mode, right-click: previous". Beside it, whether the machine works unpowered and powered in each mode: Ignore Redstone yes and yes, Pause When Powered yes and no, Run When Powered no and yes, Pulse no and once per pulse, Always Off no and no](docs/images/full-redstone-control.png)
 
 ![Basic redstone control: an Essence Furnace next to a redstone block. In Mystical Agriculture it keeps working; in MA: Expanded it shows its off face and pauses. Below, a table of the machines that pause on a signal: the Essence Furnace, Seed Reprocessor, Soul Extractor, Ore Infuser, Farmer, Infuser, Crafter, Infusion Altarnator, Awakening Altarnator and Enchanternator go from No to Yes; the Harvester, Soulium Spawner and Fertilizer already did](docs/images/machine-redstone.png)
 
 #### [Show working area](docs/performance-and-behavior-changes.md#show-working-area)
 
-![The top of the Harvester's screen with the Show Working Area tab forward, showing an Eye of Ender, left of the redstone mode tab, and its tooltip: "Show Working Area: On. Shows the blocks this machine works on in white. The block it works on next is green." Below, a Harvester facing a 5 by 5 field of Inferium crops, with a white see-through box over the field and a green box over the next block it checks; the crops before it are harvested and replanted. Beside the field, the tab while off, showing a spyglass](docs/images/working-area.png)
+![The top of the Harvester's screen with the Show Working Area tab forward, showing an Eye of Ender, left of the redstone mode tab, and its tooltip: "Show Working Area: On", then "Shows the blocks this machine works on in white" and "The block it works on next is green" Below, a Harvester facing a 5 by 5 field of Inferium crops, with a white see-through box over the field and a green box over the next block it checks; the crops before it are harvested and replanted. Beside the field, the tab while off, showing a spyglass](docs/images/working-area.png)
 
 - **See what a machine covers**: a tab on top of the Harvester's, Soulium Spawner's and Fertilizer's screens
   shows the blocks the machine works on as a white see-through box in the world. The tab shows an Eye of Ender while
